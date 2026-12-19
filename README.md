@@ -17,9 +17,11 @@ Os emplacamentos da [Fenabrave, p. 40](https://www.fenabrave.org.br/portal/files
 
 A [FENAUTO](https://www.fenauto.org.br/news/venda-de-usados-supera-173-milhoes-e-se-aproxima-de-novo-recorde) registrou 2.603 transferências da família Volvo FH em novembro de 2026, líder entre comerciais pesados usados. A publicação não separa potências nem trações.
 
-## Primeira coleta de anúncios
+## Base histórica de anúncios
 
-Em 19 de dezembro de 2026, três estoques públicos forneceram **16 anúncios no recorte**. Oito passaram pela triagem. Cinco estavam sem preço, um exibia uma entrada e dois tinham informações conflitantes. Os oito restantes cobrem diferentes anos e quilometragens. Uma média entre eles misturaria veículos pouco comparáveis.
+Em 19/12/2026 percorremos seis páginas de três estoques públicos. Entre os **33 anúncios**, 18 passaram pela triagem inicial, 11 estavam sem preço e quatro exigiram revisão. Dois pares podem representar duplicatas. Os veículos têm diferentes anos e quilometragens.
+
+O [histórico local](HISTORICO.md) acompanha ofertas, preços, ausências e possíveis republicações. O painel é gerado em `.local/relatorios/painel.html` e funciona sem servidor.
 
 Veja a [metodologia e as limitações](METODOLOGIA.md), o [recorte selecionado](dados/piloto.csv), o [ranking de novos](dados/emplacamentos.csv), as [transferências de usados](dados/transferencias.csv) e a frota [nacional](dados/frota.csv) e [por UF](dados/frota_uf.csv).
 
@@ -42,10 +44,10 @@ python -m openpesados.frota
 python -m openpesados.piloto
 
 # Consultar os estoques atuais, sujeitos a mudanças
-python -m openpesados.anuncios
+python -m openpesados.historico coletar
 ```
 
-O módulo de frota baixa cerca de 137 MB na primeira execução e lê o ZIP em fluxo. Os documentos ficam em `.local/fontes/`. Os anúncios individuais ficam em `.local/anuncios/AAAA-MM-DD.csv`, fora do Git. Uma coleta já concluída no dia é reutilizada. Nenhuma tarefa está agendada.
+O módulo de frota baixa cerca de 137 MB na primeira execução e lê o ZIP em fluxo. Os documentos ficam em `.local/fontes/`. As ofertas ficam no banco SQLite `.local/openpesados.sqlite3`, fora do Git. Cada loja já consultada com sucesso no dia é reutilizada. Veja como [importar arquivos antigos, agendar a rotina e consultar o banco](HISTORICO.md).
 
 ## Como contribuir
 

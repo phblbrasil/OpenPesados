@@ -1,0 +1,81 @@
+# Base histórica de ofertas
+
+O banco SQLite fica em `.local/openpesados.sqlite3`. Qualquer pessoa pode reproduzir o processo em uma instalação própria. Os anúncios individuais, as cópias locais e os relatórios não entram no Git. O histórico de uma nova instalação começa na primeira consulta ou importação.
+
+## Operação
+
+Na raiz, com o ambiente Python do [README](README.md) ativo, use os seguintes comandos.
+
+```sh
+# Opcional. Incorporar os arquivos antigos de .local/anuncios/AAAA-MM-DD.csv
+python -m openpesados.historico importar
+
+# Atualizar as três fontes, gravar no banco e gerar os relatórios
+python -m openpesados.historico coletar
+
+# Consultar a data mais recente ou reconstruir os relatórios sem acessar as lojas
+python -m openpesados.historico resumo
+python -m openpesados.historico exportar
+```
+
+Abra `.local/relatorios/painel.html` em um navegador para filtrar por dia, modelo, tração, fonte e triagem. O arquivo contém as observações e funciona sem servidor. Recarregue a página após a coleta. O link de cada oferta abre a página pública do anunciante.
+
+Uma visita bem-sucedida por dia de São Paulo e por loja é suficiente. A rotina grava uma loja por transação. Se uma falha interromper a coleta, as demais lojas continuam e o processo termina com código 1. Executar `coletar` outra vez no mesmo dia tenta somente as pendentes.
+
+## Rotina diária opcional no Linux
+
+O [instalador](scripts/instalar-coleta.sh) requer systemd de usuário e um ambiente Python em `.venv`. Ele cria as unidades `openpesados-coleta.service` e `openpesados-coleta.timer` na configuração do usuário atual. Não precisa de sudo.
+
+```sh
+./scripts/instalar-coleta.sh
+systemctl --user list-timers openpesados-coleta.timer
+journalctl --user -u openpesados-coleta.service -n 30
+
+# Para suspender a rotina e eventuais novas tentativas
+systemctl --user disable --now openpesados-coleta.timer
+systemctl --user stop openpesados-coleta.service
+```
+
+A coleta está programada para 9h em America/Sao_Paulo. Em caso de erro, o serviço tenta novamente após 15 minutos, com limite de três partidas por hora. A máquina precisa de rede, do serviço de usuário ativo e deste checkout disponível no mesmo caminho. Se o computador estiver desligado, o timer persistente pode executar a coleta ao voltar. Dias perdidos não são preenchidos retroativamente. Não há execução no GitHub.
+
+## Modelo de dados
+
+A chave é a combinação da loja com o identificador do anúncio. Nos estoques Volvo usamos o parâmetro `veiculo`. Na DAF usamos o sufixo alfanumérico final do endereço. Uma mudança de código pode originar um novo registro mesmo se o veículo continuar o mesmo.
+
+O [esquema SQL](openpesados/historico.sql) contém as tabelas `coletas` e `observacoes`. A primeira registra cada tentativa, origem, horário de gravação, número de páginas de listagem concluídas e falha, quando houver. A segunda preserva a ficha de cada anúncio naquela coleta e valores em centavos inteiros. O preço candidato fica nulo nos registros que exigem revisão ou estão sem valor. Na importação, a data do CSV é a data da observação, e o horário de gravação indica apenas a entrada no banco.
+
+Os relatórios CSV em `.local/relatorios/` correspondem às seguintes consultas.
+
+| Arquivo | O que mostra |
+|---|---|
+| `coletas.csv` | Tentativas, erros e cobertura de páginas por origem |
+| `historico.csv` | Uma observação por anúncio e dia. A visita ampliada tem prioridade sobre a amostra importada da mesma loja e data |
+| `anuncios.csv` | Primeira e última observação, número de dias vistos e janela entre os extremos, inclusive |
+| `cobertura.csv` | Anúncios, candidatos, revisões e preços ausentes por dia, loja, modelo e tração |
+| `variacoes.csv` | Mudanças entre preços candidatos do mesmo anúncio, modelo, tração e ano. Uma lacuna sem preço é ignorada |
+| `movimentos.csv` | Primeira ausência após observação e primeiro retorno após ausência, apenas nas visitas ampliadas bem-sucedidas |
+| `possiveis_republicacoes.csv` | Anúncios distintos com mesmo modelo, tração, ano, tipo de ano e km positivos na última leitura. Janelas sobrepostas sugerem duplicata. Um intervalo de até 30 dias sugere republicação |
+
+O intervalo de 30 dias é uma hipótese de triagem ajustável. Os pares não são fundidos automaticamente. Dias observados não medem o tempo até a venda. Mudanças de anúncio, de estoque ou da página podem afetar a série. Uma ausência nunca confirma uma venda.
+
+## Consultas de exemplo
+
+Abra o arquivo com `sqlite3 .local/openpesados.sqlite3` ou um cliente SQLite.
+
+```sql
+-- Anúncios candidatos de cada configuração no último dia
+SELECT modelo, tracao, count(*) AS anuncios, count(DISTINCT fonte) AS lojas
+FROM historico
+WHERE dia = (SELECT max(dia) FROM coletas) AND status = 'candidato'
+GROUP BY modelo, tracao
+ORDER BY anuncios DESC;
+
+-- Reduções observadas entre dois preços candidatos
+SELECT dia, fonte, codigo, anterior_brl, atual_brl, variacao_pct
+FROM variacoes WHERE variacao_brl < 0 ORDER BY dia DESC;
+
+-- Auditar as tentativas antes de interpretar ausências
+SELECT dia, fonte, paginas, erro FROM coletas ORDER BY id DESC LIMIT 15;
+```
+
+O banco é local. Para preservar a auditoria em uma migração, faça uma cópia consistente com o comando `.backup` do SQLite para um destino privado e confira a cópia com `PRAGMA integrity_check;`. Os CSVs de análise não substituem o banco bruto.

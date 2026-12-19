@@ -1,0 +1,233 @@
+"""Histórico local de ofertas. Uma coleta publicada por fonte, origem e dia."""
+
+import argparse
+import csv
+import json
+import os
+import re
+import sqlite3
+import sys
+from collections import defaultdict
+from contextlib import closing
+from datetime import date, datetime
+from decimal import Decimal
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+from zoneinfo import ZoneInfo
+
+from .anuncios import FONTES
+from .estoques import coletar_fonte
+from .fontes import LOCAL
+
+BANCO = LOCAL / "openpesados.sqlite3"
+FUSO = ZoneInfo("America/Sao_Paulo")
+VISOES = (
+    "historico",
+    "anuncios",
+    "cobertura",
+    "variacoes",
+    "movimentos",
+    "possiveis_republicacoes",
+    "coletas",
+)
+
+
+def conectar(caminho=BANCO):
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(caminho, timeout=15)
+    db.execute("PRAGMA foreign_keys=ON")
+    versao = db.execute("PRAGMA user_version").fetchone()[0]
+    if versao == 0:
+        sql = Path(__file__).with_suffix(".sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    elif versao != 1:
+        db.close()
+        raise ValueError("Versão de banco incompatível")
+    return db
+
+
+def codigo(fonte, url):
+    partes = urlsplit(url)
+    if partes.scheme != "https" or partes.netloc != urlsplit(FONTES[fonte][0]).netloc:
+        raise ValueError("Origem inesperada para a oferta")
+    if fonte == "caminho":
+        resultado = re.fullmatch(r"/seminovos/[\w-]+-([A-Za-z0-9]+)/?", partes.path)
+        if resultado:
+            return resultado[1]
+    elif partes.path.lower() == "/15/detalhesveiculo.aspx":
+        ids = parse_qs(partes.query).get("veiculo", [])
+        if len(ids) == 1 and ids[0].isdigit():
+            return ids[0]
+    raise ValueError("Anúncio sem identificador reconhecido")
+
+
+def centavos(texto):
+    if not texto:
+        return None
+    if not re.fullmatch(r"\d+(?:\.\d{1,2})?", texto):
+        raise ValueError("Esperado preço em reais com até duas casas decimais")
+    return int(Decimal(texto) * 100)
+
+
+def registrar(db, dia, fonte, origem, paginas, linhas, erro=None):
+    if date.fromisoformat(dia).isoformat() != dia or fonte not in FONTES:
+        raise ValueError("Data ou fonte inválida")
+    if erro and linhas:
+        raise ValueError("Falha de coleta não pode ter observações")
+    with db:
+        coleta = db.execute(
+            """INSERT INTO coletas (dia, fonte, origem, registrado_em, paginas, erro)
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (
+                dia,
+                fonte,
+                origem,
+                datetime.now(FUSO).isoformat(timespec="seconds"),
+                paginas,
+                erro,
+            ),
+        ).lastrowid
+        for r in linhas:
+            if r["data_coleta"] != dia or r["fonte"] != fonte:
+                raise ValueError("Data ou fonte diferente da coleta")
+            db.execute(
+                """INSERT INTO observacoes
+                   (coleta_id, codigo, modelo, tracao, ano_informado, tipo_ano, km,
+                    url, status, exibido_centavos, preco_centavos)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    coleta,
+                    codigo(fonte, r["url"]),
+                    r["modelo"],
+                    r["tracao"],
+                    int(r["ano_informado"]),
+                    r["tipo_ano"],
+                    int(r["km"]) if r["km"] else None,
+                    r["url"],
+                    r["status"],
+                    centavos(r["valor_exibido_brl"]),
+                    centavos(r["preco_anunciado_brl"]),
+                ),
+            )
+
+
+def concluida(db, dia, fonte, origem):
+    return (
+        db.execute(
+            "SELECT 1 FROM coletas WHERE dia=? AND fonte=? AND origem=? AND erro IS NULL",
+            (dia, fonte, origem),
+        ).fetchone()
+        is not None
+    )
+
+
+def importar(db, pasta=LOCAL / "anuncios"):
+    """Importa somente amostras antigas no formato AAAA-MM-DD.csv, por fonte."""
+    total = 0
+    for arquivo in sorted(pasta.glob("????-??-??.csv")):
+        grupos = defaultdict(list)
+        with arquivo.open(encoding="utf-8-sig", newline="") as f:
+            for linha in csv.DictReader(f):
+                grupos[linha["fonte"]].append(linha)
+        for fonte, linhas in grupos.items():
+            if not concluida(db, arquivo.stem, fonte, "csv"):
+                registrar(db, arquivo.stem, fonte, "csv", 1, linhas)
+                total += len(linhas)
+    return total
+
+
+def coletar(db, dia, consultar=coletar_fonte):
+    falhas = []
+    for fonte in FONTES:
+        if concluida(db, dia, fonte, "site"):
+            continue
+        try:
+            paginas, linhas = consultar(fonte, dia)
+            if not linhas:
+                raise ValueError(
+                    "Nenhuma oferta no recorte. Verifique o estoque e os seletores."
+                )
+            registrar(db, dia, fonte, "site", paginas, linhas)
+            print(f"{fonte} — {paginas} página(s), {len(linhas)} anúncios")
+        except Exception as exc:  # noqa: BLE001 — limite entre coletores independentes
+            # Isola a falha por loja. Nunca persistir HTML ou informações de contato no log.
+            falhas.append(fonte)
+            motivo = type(exc).__name__
+            if hasattr(exc, "code"):
+                motivo += f" {exc.code}"
+            registrar(db, dia, fonte, "site", 0, [], erro=motivo)
+            print(f"{fonte} — falha {motivo}", file=sys.stderr)
+    return falhas
+
+
+def resumo(db):
+    print("Dia | Fonte | Origem | Anúncios | Candidatos | Sem preço | Revisão")
+    for linha in db.execute("""
+        SELECT h.dia,h.fonte,h.origem,count(*),count(preco_anunciado_brl),
+               sum(status='sem_preco'), sum(status NOT IN ('sem_preco','candidato'))
+        FROM historico h
+        WHERE dia=(SELECT max(dia) FROM coletas)
+        GROUP BY h.dia,h.fonte,h.origem ORDER BY h.fonte
+    """):
+        print(" | ".join(map(str, linha)))
+    for fonte, erro in db.execute("""
+        SELECT fonte, erro FROM coletas WHERE dia=(SELECT max(dia) FROM coletas)
+        AND erro IS NOT NULL AND id IN (SELECT max(id) FROM coletas WHERE origem='site' GROUP BY fonte)
+    """):
+        print(f"{fonte} — pendente ({erro})")
+
+
+def painel(db, pasta):
+    dados = {}
+    for nome, consulta in {
+        "coletas": "SELECT dia, fonte, origem, erro FROM coletas ORDER BY id",
+        "historico": """SELECT h.*, v.variacao_brl, v.dia_anterior
+            FROM historico h LEFT JOIN variacoes v USING (fonte, codigo, dia)
+            ORDER BY modelo, tracao, ano_informado DESC, km""",
+    }.items():
+        cursor = db.execute(consulta)
+        campos = [c[0] for c in cursor.description]
+        dados[nome] = [dict(zip(campos, linha, strict=True)) for linha in cursor]
+    template = Path(__file__).with_name("painel.html").read_text(encoding="utf-8")
+    conteudo = json.dumps(dados, ensure_ascii=False).replace("<", r"\u003c")
+    tmp = pasta / "painel.tmp"
+    tmp.write_text(template.replace("__DADOS__", conteudo), encoding="utf-8")
+    tmp.replace(pasta / "painel.html")
+
+
+def exportar(db, pasta=LOCAL / "relatorios"):
+    pasta.mkdir(parents=True, exist_ok=True)
+    for tabela in VISOES:
+        cursor = db.execute(f"SELECT * FROM {tabela} ORDER BY 1, 2, 3")
+        destino = pasta / f"{tabela}.csv"
+        temporario = destino.with_suffix(".tmp")
+        with temporario.open("w", encoding="utf-8", newline="") as f:
+            writer = csv.writer(f, lineterminator="\n")
+            writer.writerow([campo[0] for campo in cursor.description])
+            writer.writerows(cursor)
+        temporario.replace(destino)
+    painel(db, pasta)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "comando", choices=["importar", "coletar", "resumo", "exportar"]
+    )
+    args = parser.parse_args()
+    os.umask(0o077)
+    with closing(conectar()) as db:
+        falhas = []
+        if args.comando == "importar":
+            print(f"{importar(db)} observações importadas")
+        elif args.comando == "coletar":
+            falhas = coletar(db, datetime.now(FUSO).date().isoformat())
+        if args.comando != "resumo":
+            exportar(db)
+        resumo(db)
+        if falhas:
+            raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

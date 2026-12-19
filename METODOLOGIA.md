@@ -31,23 +31,23 @@ Os quatro modelos somam 167.550 registros mapeados. São Paulo (33.184), Paraná
 
 ## 3. Anúncios e controle de qualidade
 
-Consultamos a primeira página pública de [Treviso](https://trevisoseminovos.com.br/15/Estoque.aspx), [Caminhões Usados Seminovos de Campo Mourão](https://www.caminhoesusadosseminovos.com.br/15/estoque.aspx?marca=30&tipo=1) e [DAF Caminho](https://www.dafcaminho.com.br/seminovos). A escolha foi por disponibilidade de atributos verificáveis. Trata-se de uma amostra de conveniência.
+A primeira amostra de 16 anúncios usou apenas uma página por loja. No mesmo dia ampliamos a coleta para três páginas da [Treviso](https://trevisoseminovos.com.br/15/Estoque.aspx), duas da [Caminhões Usados Seminovos de Campo Mourão](https://www.caminhoesusadosseminovos.com.br/15/estoque.aspx?marca=30&tipo=1) e uma da [DAF Caminho](https://www.dafcaminho.com.br/seminovos). A escolha foi por disponibilidade de atributos verificáveis. Trata-se de uma amostra de conveniência.
 
 1. Filtrar cavalos mecânicos do piloto com tração explícita 6x2 ou 6x4. Descartar descrições com implemento ou tração ambígua.
-2. Unificar URLs idênticas na mesma fonte e coleta. O mesmo veículo ainda pode aparecer em URLs diferentes ou em vários dias.
+2. Conferir a sequência e o número de cartões nas páginas dos dois estoques paginados. A loja DAF exibe uma listagem sem total verificável. Identificar cada anúncio pelo código dentro da fonte e priorizar a visita ampliada no resumo diário.
 3. Para Volvo, conferir título, preço e descrição da página individual quando há preço. Para DAF, cruzar cartão e metadados JSON-LD pelo endereço do anúncio. O campo “Ano” da DAF fica como não especificado, sem presumir ano-modelo.
 4. Preservar o preço exibido em reais separadamente. Preencher o preço anunciado candidato apenas quando a triagem passa. “Consultar” gera campo vazio. Descrições de entrada, parcelas ou dados divergentes exigem revisão.
 
 | Modelo e tração | Anúncios | Sem preço | Em revisão | Candidatos |
 |---|---:|---:|---:|---:|
-| FH 540 6x4 | 5 | 4 | 0 | 1 |
-| FH 500 6x2 | 2 | 0 | 0 | 2 |
+| FH 540 6x4 | 10 | 7 | 0 | 3 |
+| FH 500 6x2 | 8 | 2 | 1 | 5 |
 | FH 500 6x4 | 1 | 0 | 0 | 1 |
 | XF 530 6x4 | 3 | 0 | 1 | 2 |
-| FH 460 6x2 | 5 | 1 | 2 | 2 |
-| **Total em 19/12/2026** | **16** | **5** | **3** | **8** |
+| FH 460 6x2 | 11 | 2 | 2 | 7 |
+| **Total em 19/12/2026** | **33** | **11** | **4** | **18** |
 
-Houve um valor de entrada com saldo a assumir, uma divergência de modelo e uma de quilometragem. As regras identificam sinais textuais e podem falhar. “Candidato” significa apto a revisão posterior. Desaparecimento do anúncio não comprova venda.
+Houve um valor de entrada com saldo a assumir, duas divergências de modelo e uma de quilometragem. O [histórico](HISTORICO.md) preserva a coleta inicial sem somá-la à ampliada. Dois pares foram sinalizados por coincidência de atributos, ainda sem confirmação de duplicidade. As regras identificam sinais textuais e podem falhar. “Candidato” significa apto a revisão posterior. Desaparecimento do anúncio não comprova venda.
 
 Antes de estimar preços, precisamos ampliar a diversidade de vendedores, validar ano e localização, detectar republicações e separar anúncios de transações e leilões. Uma referência publicável deve detalhar amostra, dispersão, limitações e erro medido em transações posteriores.
 
