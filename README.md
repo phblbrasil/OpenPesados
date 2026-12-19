@@ -1,1 +1,60 @@
 # OpenPesados
+
+Projeto colaborativo para construir referências auditáveis de preços de ativos pesados no Brasil. A primeira etapa identifica quais **cavalos mecânicos usados 6x2 e 6x4** pesquisar. Ainda não há uma tabela de preços.
+
+## Quais modelos acompanhar primeiro?
+
+Selecionamos os três primeiros modelos do ranking de pesados com versões mapeadas no recorte. A quarta vaga vai para a maior frota mapeada entre os demais modelos do top 10. Essa regra traz o **FH 460** para a amostra. Ele foi o segundo mais emplacado em 2025 e aparece em oitavo no acumulado até novembro de 2026.
+
+| Modelo | Posição em pesados | Emplacamentos jan–nov/2026 | Frota 6x2 | Frota 6x4 |
+|---|---:|---:|---:|---:|
+| Volvo FH 540 | 1º | 5.076 | 918 | 73.423 |
+| Volvo FH 500 | 2º | 3.411 | 12.942 | 3.522 |
+| DAF XF 530 | 3º | 2.838 | 3.389 | 18.137 |
+| Volvo FH 460 | 8º | 1.655 | 48.726 | 6.493 |
+
+Os emplacamentos da [Fenabrave, p. 40](https://www.fenabrave.org.br/portal/files/2026_11_02.pdf#page=40) incluem todas as configurações do modelo no segmento Pesado. As duas últimas colunas contam apenas as versões identificadas no [RENAVAM de outubro de 2026](https://dados.transportes.gov.br/dataset/registro-nacional-de-veiculos-automotores-renavam). Cada coluna mede um universo diferente.
+
+A [FENAUTO](https://www.fenauto.org.br/news/venda-de-usados-supera-173-milhoes-e-se-aproxima-de-novo-recorde) registrou 2.603 transferências da família Volvo FH em novembro de 2026, líder entre comerciais pesados usados. A publicação não separa potências nem trações.
+
+## Primeira coleta de anúncios
+
+Em 19 de dezembro de 2026, três estoques públicos forneceram **16 anúncios no recorte**. Oito passaram pela triagem. Cinco estavam sem preço, um exibia uma entrada e dois tinham informações conflitantes. Os oito restantes cobrem diferentes anos e quilometragens. Uma média entre eles misturaria veículos pouco comparáveis.
+
+Veja a [metodologia e as limitações](METODOLOGIA.md), o [recorte selecionado](dados/piloto.csv), o [ranking de novos](dados/emplacamentos.csv), as [transferências de usados](dados/transferencias.csv) e a frota [nacional](dados/frota.csv) e [por UF](dados/frota_uf.csv).
+
+## Como reproduzir
+
+Use Python 3.11 ou superior e execute na raiz. Para extrair as tabelas dos boletins, instale também o comando `pdftotext` do Poppler (pacote `poppler-utils` no Debian e Ubuntu).
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+
+# Testar e reproduzir a seleção com os CSVs versionados, sem rede
+python -m unittest discover -s tests
+python -m openpesados.piloto
+
+# Opcionalmente, reconstruir as bases a partir das edições indicadas
+python -m openpesados.mercado
+python -m openpesados.frota
+python -m openpesados.piloto
+
+# Consultar os estoques atuais, sujeitos a mudanças
+python -m openpesados.anuncios
+```
+
+O módulo de frota baixa cerca de 137 MB na primeira execução e lê o ZIP em fluxo. Os documentos ficam em `.local/fontes/`. Os anúncios individuais ficam em `.local/anuncios/AAAA-MM-DD.csv`, fora do Git. Uma coleta já concluída no dia é reutilizada. Nenhuma tarefa está agendada.
+
+## Como contribuir
+
+1. **Mercado e engenharia** — revise as descrições do [catálogo](dados/modelos.csv) com fichas de fabricantes. Para incluir uma versão, apresente a descrição do registro e a evidência de que se trata de um cavalo 6x2 ou 6x4.
+2. **Dados e desenvolvimento** — proponha uma fonte com condições de uso verificadas, exemplos sintéticos e testes de anúncios incompletos ou duplicados. Priorize uma segunda fonte para o XF 530 e o FH 540.
+3. **Estatística** — proponha critérios de suficiência por modelo, tração, ano, região e diversidade de vendedores. Mostre como validar os preços contra transações independentes.
+
+Abra uma issue ou um pull request descrevendo a hipótese, a fonte e o impacto nos resultados. Não anexe contatos, placas, chassis, anúncios integrais nem dados confidenciais de parceiros.
+
+## Licença
+
+A escolha da licença do código está em discussão. Os dados de terceiros seguem as condições de cada fonte.

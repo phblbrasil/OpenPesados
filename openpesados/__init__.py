@@ -1,0 +1,1 @@
+"""Coleta exploratória do OpenPesados."""
