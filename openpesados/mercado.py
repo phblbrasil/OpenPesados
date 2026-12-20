@@ -85,11 +85,18 @@ def emplacamentos(texto, periodo):
     secoes = re.split(r"(?m)^\s*Pesado\s*$", texto)
     if len(secoes) != 2:
         raise ValueError("Seção Pesado ausente ou ambígua")
+    linhas = ler_segmento(secoes[1], periodo, total)
+    for linha in linhas:
+        linha["total_pesados"] = total
+    return linhas
+
+
+def ler_segmento(tabela, periodo, total):
     linhas = []
-    for linha in secoes[1].splitlines():
+    for linha in tabela.splitlines():
         if not re.match(r"\s*\d+[º°]", linha):
             continue
-        ordem, resto = linha.split(maxsplit=1)
+        ordem, resto = " ".join(linha.split()).replace(" = ", " ").split(maxsplit=1)
         modelo, _, mes, acumulado, participacao = resto.rsplit(maxsplit=4)
         quantidade = int(acumulado.replace(".", ""))
         percentual = float(participacao.removesuffix("%").replace(",", "."))
@@ -102,7 +109,6 @@ def emplacamentos(texto, periodo):
                 "modelo": modelo,
                 "emplacamentos_mes": int(mes.replace(".", "")),
                 "emplacamentos_acumulados": quantidade,
-                "total_pesados": total,
             }
         )
     if [r["posicao"] for r in linhas] != list(range(1, 11)):

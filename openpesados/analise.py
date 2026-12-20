@@ -7,6 +7,7 @@ from statistics import median, quantiles
 from urllib.parse import urlsplit
 
 from .maquinas import ROTA
+from .ranking import ranking
 
 REGIOES = {
     uf: regiao
@@ -88,7 +89,10 @@ def preparar(dados):
     for r in dados["historico"]:
         r["uf"] = localidade(r)
         r["regiao"] = REGIOES.get(r["uf"], "Não informada")
-    dados["analise"] = resumir(dados["historico"])
+    dados["analise"] = resumir(
+        r for r in dados["historico"] if r.get("origem") != "top20"
+    )
+    dados["ranking"] = ranking()
     with (Path(__file__).resolve().parents[1] / "dados/emplacamentos.csv").open(
         encoding="utf-8"
     ) as arquivo:

@@ -34,7 +34,12 @@ def painel(db, dia=None):
     coletas = dicionarios(
         db.execute("SELECT dia, fonte, origem, erro FROM coletas ORDER BY id")
     )
-    dias = {c["dia"] for c in coletas}
+    buscas = dicionarios(
+        db.execute(
+            "SELECT dia, fonte, busca, modelo, erro FROM buscas_top20 ORDER BY registrado_em"
+        )
+    )
+    dias = {c["dia"] for c in coletas + buscas}
     if dia is None:
         dia = max(dias, default=None)
     elif dia not in dias:
@@ -43,7 +48,7 @@ def painel(db, dia=None):
         db.execute(
             """
         SELECT h.*, v.variacao_brl, v.dia_anterior
-        FROM historico h LEFT JOIN variacoes v USING (fonte,codigo,dia)
+        FROM amostra h LEFT JOIN variacoes v USING (fonte,codigo,dia)
         WHERE h.dia=%s ORDER BY modelo,tracao,ano_informado DESC,km
     """,
             (dia,),
@@ -58,6 +63,7 @@ def painel(db, dia=None):
         "publicacoes": publicacoes,
         "fontes": catalogo(),
         "coletas": coletas,
+        "buscas": buscas,
         "historico": linhas,
         "diaServidor": dia,
     }
@@ -119,12 +125,14 @@ class Painel(Resposta):
 
 
 class Rotina(Resposta):
+    executar = staticmethod(coletar)
+
     def do_GET(self):
         if not autorizado(self.headers.get("Authorization")):
             return self.enviar(401, "Acesso não autorizado.")
         try:
             dia = datetime.now(FUSO).date().isoformat()
-            resultado = coletar(dia)
+            resultado = self.executar(dia)
             codigo = 503 if "erro" in resultado.values() else 200
             self.enviar(
                 codigo,

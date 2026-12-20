@@ -10,12 +10,14 @@ def preco_brl(texto):
     return ""
 
 
-def tracao(texto):
-    opcoes = set(re.findall(r"\b[468]\s*[x×]\s*[24]\b", texto.lower()))
+def tracao(texto, piloto=True):
+    opcoes = set(re.findall(r"\b[468]\s*[x×]\s*[246]\b", texto.lower()))
     normalizadas = {re.sub(r"\s", "", t.replace("×", "x")) for t in opcoes}
     if len(normalizadas) == 1:
         valor = normalizadas.pop()
-        if valor in {"6x2", "6x4"}:
+        if valor in {"6x2", "6x4"} or (
+            not piloto and valor in {"4x2", "4x4", "6x6", "8x2", "8x4", "8x6"}
+        ):
             return valor
     return ""
 

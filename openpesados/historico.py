@@ -26,6 +26,9 @@ from .rodolatina import ROTA as ROTA_RODOLATINA
 BANCO = LOCAL / "openpesados.sqlite3"
 FUSO = ZoneInfo("America/Sao_Paulo")
 VISOES = (
+    "amostra",
+    "buscas_top20",
+    "ofertas_top20",
     "publicacoes",
     "historico",
     "anuncios",
@@ -48,7 +51,10 @@ def conectar(caminho=BANCO):
     if versao in (0, 1):
         sql = Path(__file__).with_name("publicacoes.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
-    elif versao != 2:
+    if versao in (0, 1, 2):
+        sql = Path(__file__).with_name("top20.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    elif versao != 3:
         db.close()
         raise ValueError("Versão de banco incompatível")
     return db
@@ -201,10 +207,11 @@ def resumo(db):
 def painel(db, pasta):
     dados = {"fontes": catalogo()}
     for nome, consulta in {
+        "buscas": "SELECT dia, fonte, busca, modelo, erro FROM buscas_top20 ORDER BY registrado_em",
         "coletas": "SELECT dia, fonte, origem, erro FROM coletas ORDER BY id",
         "publicacoes": "SELECT fonte, codigo, modelo, publicado_em, consultado_em FROM publicacoes ORDER BY publicado_em",
         "historico": """SELECT h.*, v.variacao_brl, v.dia_anterior
-            FROM historico h LEFT JOIN variacoes v USING (fonte, codigo, dia)
+            FROM amostra h LEFT JOIN variacoes v USING (fonte, codigo, dia)
             ORDER BY modelo, tracao, ano_informado DESC, km""",
     }.items():
         cursor = db.execute(consulta)

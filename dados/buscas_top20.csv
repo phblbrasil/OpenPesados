@@ -1,0 +1,38 @@
+fonte,modelo,marca,busca,titulo
+maquinas,VW TRUCK E BUS/11.180,volkswagen,12014,VW 11180
+maquinas,M.BENZ/ACCELO 1117,mercedes-benz,338,MB 1117
+maquinas,VOLVO/VM 290,volvo,26420,VOLVO VM 290
+maquinas,VW TRUCK E BUS/26.260,volkswagen,587,VW 26260
+maquinas,M.BENZ/ATEGO 2429,mercedes-benz,5369,MB 2429
+maquinas,M.BENZ/ATEGO 1719,mercedes-benz,5365,MB 1719
+maquinas,VW TRUCK E BUS/17.210,volkswagen,266,VW 17210
+maquinas,VOLVO/VM 360,volvo,26140,VOLVO VM 360
+maquinas,SCANIA/R 460,scania,26528,SCANIA R460
+maquinas,SCANIA/R560,scania,26740,SCANIA R560
+maquinas,DAF/XF 480,daf,24853,DAF XF 480
+maquinas,DAF/XF 480,daf,26659,DAF XF FT 480
+maquinas,DAF/XF 480,daf,26655,DAF XF FTS 480
+maquinas,DAF/XF 480,daf,26653,DAF XF FTT 480
+maquinas,VW TRUCK E BUS/9.180,volkswagen,26470,VW 9180
+maquinas,VW TRUCK E BUS/26.320,volkswagen,26294,VW 26320
+maquinas,VW TRUCK E BUS/18.260,volkswagen,27112,VW 18260
+maquinas,M.BENZ/ATEGO 3033,mercedes-benz,26132,MB 3033
+trucadao,VW TRUCK E BUS/11.180,volkswagen,vw-11180,11-180 Delivery
+trucadao,M.BENZ/ACCELO 1117,mercedes-benz,accelo-1117,Accelo 1117
+trucadao,VOLVO/VM 290,volvo,volvo-vm-290,Volvo VM 290
+trucadao,VW TRUCK E BUS/26.260,volkswagen,vw-26260,26-260
+trucadao,VW TRUCK E BUS/26.260,volkswagen,vw-26260-e-constel-6x4,26-260 E Constel. 6x4
+trucadao,VW TRUCK E BUS/26.260,volkswagen,vw-26260-constellation-6x2-e6,26-260 Constellation 6x2 (E6)
+trucadao,M.BENZ/ATEGO 2429,mercedes-benz,atego-2429,Atego 2429
+trucadao,M.BENZ/ATEGO 1719,mercedes-benz,atego-1719,Atego 1719
+trucadao,VW TRUCK E BUS/17.210,volkswagen,vw-17210,VW 17210
+trucadao,VOLVO/VM 360,volvo,vm-360,VM360
+trucadao,SCANIA/R 460,scania,r460,R460
+trucadao,SCANIA/R560,scania,r560-super,R560 Super
+trucadao,DAF/XF 480,daf,XF-480,XF 480
+trucadao,VW TRUCK E BUS/9.180,volkswagen,vw-9180,VW 9180
+trucadao,M.BENZ/AXOR 2545S,mercedes-benz,axor-2545-s,Axor 2545 S
+trucadao,M.BENZ/AXOR 2545S,mercedes-benz,axor-2545s,Axor 2545S
+trucadao,VW TRUCK E BUS/26.320,volkswagen,vw-26320,VW 26320
+trucadao,VW TRUCK E BUS/18.260,volkswagen,vw-18260,VW 18260
+trucadao,M.BENZ/ATEGO 3033,mercedes-benz,atego-3033,Atego 3033

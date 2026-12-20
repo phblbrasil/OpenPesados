@@ -11,13 +11,14 @@ from pathlib import Path
 
 import psycopg
 
-from . import historico
+from . import historico, top20
 from .anuncios import FONTES
 from .estoques import coletar_fonte
 from .publicacoes import CAMPOS as PUBLICACOES
 
 RAIZ = Path(__file__).resolve().parents[1]
 MIGRACAO = RAIZ / "supabase/migrations/20261220000100_historico.sql"
+MIGRACAO_TOP20 = MIGRACAO.with_name("20261220000300_top20.sql")
 MIGRACAO_PUBLICACOES = MIGRACAO.with_name("20261220000200_publicacoes.sql")
 COLETAS = "id, dia, fonte, origem, registrado_em, paginas, erro"
 OBS = (
@@ -58,7 +59,7 @@ def registros(cursor):
 
 
 def conferir(local, remoto):
-    """Comparar as duas tabelas e todas as visões, preservando inclusive os nulos."""
+    """Comparar as tabelas e todas as visões, preservando inclusive os nulos."""
     for nome in ("observacoes", *historico.VISOES):
         consulta = f"SELECT * FROM {nome}"
         a = local.execute(consulta).fetchall()
@@ -92,6 +93,16 @@ def migrar(local):
                     f"INSERT INTO publicacoes ({PUBLICACOES}) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)",
                     local.execute(f"SELECT {PUBLICACOES} FROM publicacoes"),
                 )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.buscas_top20')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_TOP20.read_text(encoding="utf-8"))
+            with remoto.cursor() as cursor:
+                for tabela in top20.TABELAS:
+                    cursor.executemany(
+                        top20.inserir(tabela, "%s"),
+                        local.execute(f"SELECT * FROM {tabela}"),
+                    )
         conferir(local, remoto)
 
 
@@ -116,6 +127,15 @@ def sincronizar(local):
             f"INSERT INTO publicacoes ({PUBLICACOES}) VALUES (?,?,?,?,?,?,?,?,?)",
             sorted(arquivo - locais),
         )
+        for tabela in top20.TABELAS:
+            consulta = f"SELECT * FROM {tabela}"
+            arquivo = set(registros(remoto.execute(consulta)))
+            locais = set(local.execute(consulta))
+            if not locais <= arquivo:
+                raise ValueError(
+                    f"Cópia local divergente em {tabela}. Cópia preservada."
+                )
+            local.executemany(top20.inserir(tabela, "?"), arquivo - locais)
         novas = coletas[len(iniciais) :]
         if novas:
             local.executemany(
@@ -183,6 +203,17 @@ def coletar(dia, consultar=coletar_fonte):
                 gravar(fonte, dia, 0, [], type(exc).__name__)
                 resultado[fonte] = "erro"
     return resultado
+
+
+def coletar_top20(dia, janela=165, consultar_busca=top20.consultar):
+    with transacao() as db:
+        anteriores = top20.historico_buscas(db, dia, "%s")
+
+    def gravar(*args):
+        with transacao() as db:
+            top20.registrar(db, dia, *args, marcador="%s")
+
+    return top20.coletar(dia, anteriores, gravar, consultar_busca, janela)
 
 
 def main():

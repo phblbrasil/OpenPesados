@@ -1,0 +1,10 @@
+dia,segmento,tipo_veiculo,modelos,anuncios,com_valor_exibido,candidatos_piloto
+2026-12-20,Leve,Caminhão rígido,1,13,13,0
+2026-12-20,Médio,Caminhão rígido,2,40,40,0
+2026-12-20,Pesado,Caminhão rígido,3,29,28,0
+2026-12-20,Pesado,Cavalo mecânico,8,329,282,112
+2026-12-20,Pesado,Em revisão,4,28,21,0
+2026-12-20,Pesado,Não informado,2,3,3,0
+2026-12-20,Semi-Pesado,Caminhão rígido,8,127,119,0
+2026-12-20,Semi-Pesado,Em revisão,4,5,5,0
+2026-12-20,Semi-Pesado,Não informado,2,2,2,0
