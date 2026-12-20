@@ -2,7 +2,20 @@
 
 Projeto colaborativo para construir referências auditáveis de preços de ativos pesados no Brasil. A primeira etapa identifica quais **cavalos mecânicos usados 6x2 e 6x4** pesquisar. Ainda não há uma tabela de preços.
 
-## Quais modelos acompanhar primeiro?
+## Top 20 nacional de caminhões
+
+Em 20/12/2026, encontramos **576 anúncios de 19 dos 20 modelos** mais emplacados de janeiro a novembro. A ampliação acrescentou 324 ofertas aos 252 anúncios do piloto. O Axor 2545 S ficou sem oferta confirmada. Os 513 valores exibidos incluem anúncios em revisão. Somente os 112 preços candidatos do piloto seguem para a análise de suficiência.
+
+| Segmento da Fenabrave | Modelos com anúncio / selecionados | Anúncios | Com valor exibido |
+|---|---:|---:|---:|
+| Pesado | 8 / 9 | 389 | 334 |
+| Semi-Pesado | 8 / 8 | 134 | 126 |
+| Médio | 2 / 2 | 40 | 40 |
+| Leve | 1 / 1 | 13 | 13 |
+
+A [metodologia do Top 20](TOP20.md) explica a diferença entre segmento, tipo de veículo, carroceria e tração. Consulte o [ranking calculado](dados/top20.csv), a [cobertura por modelo](dados/cobertura_top20.csv) e as [categorias dos anúncios](dados/categorias.csv).
+
+## Como escolhemos os quatro cavalos mecânicos do piloto?
 
 Selecionamos os três primeiros modelos do ranking de pesados com versões mapeadas no recorte. A quarta vaga vai para a maior frota mapeada entre os demais modelos do top 10. Essa regra traz o **FH 460** para a amostra. Ele foi o segundo mais emplacado em 2025 e aparece em oitavo no acumulado até novembro de 2026.
 
@@ -17,7 +30,7 @@ Os emplacamentos da [Fenabrave, p. 40](https://www.fenabrave.org.br/portal/files
 
 A [FENAUTO](https://www.fenauto.org.br/news/venda-de-usados-supera-173-milhoes-e-se-aproxima-de-novo-recorde) registrou 2.603 transferências da família Volvo FH em novembro de 2026, líder entre comerciais pesados usados. A publicação não separa potências nem trações.
 
-## Base histórica de anúncios
+## Base histórica de anúncios do piloto
 
 Em 20/12/2026, a coleta passou a cobrir **252 anúncios em 22 fontes**. Na [fase 2](FASE2.md) iniciamos a análise de preços pedidos por modelo, tração e ano-modelo. Encontramos 30 anúncios de DAF XF 530 6x2 e 15 preços candidatos. A concentração em uma loja ainda impede calcular uma mediana para esse recorte.
 
@@ -51,11 +64,13 @@ python -m openpesados.piloto
 
 # Opcionalmente, reconstruir as bases a partir das edições indicadas
 python -m openpesados.mercado
+python -m openpesados.ranking
 python -m openpesados.frota
 python -m openpesados.piloto
 
 # Apenas em instalações locais independentes. Para uma réplica, veja NUVEM.md
 python -m openpesados.historico coletar
+python -m openpesados.top20
 # Opcional. Levantamento de datas de publicação em 2026
 python -m openpesados.publicacoes
 

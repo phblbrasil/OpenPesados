@@ -14,15 +14,18 @@ python -m openpesados.historico importar
 
 # Atualizar as fontes cadastradas, gravar no banco e gerar os relatórios
 python -m openpesados.historico coletar
+python -m openpesados.top20
 
 # Consultar a data mais recente ou reconstruir os relatórios sem acessar as fontes
 python -m openpesados.historico resumo
 python -m openpesados.historico exportar
 ```
 
-Abra `.local/relatorios/painel.html` em um navegador para filtrar por dia, modelo, tração, região, UF, canal, fonte e triagem. O arquivo contém as observações e funciona sem servidor. Recarregue a página após a coleta. O link de cada oferta abre a página pública do anunciante.
+Abra `.local/relatorios/painel.html` em um navegador para filtrar por dia, segmento, tipo de veículo, carroceria, modelo, tração, região, UF, canal, fonte e triagem. O arquivo contém as observações e funciona sem servidor. Recarregue a página após a coleta. O link de cada oferta abre a página pública do anunciante.
 
 Uma visita bem-sucedida por dia de São Paulo e por fonte é suficiente. A rotina grava uma fonte por transação. Se uma falha interromper a coleta, as demais fontes continuam e o processo termina com código 1. Executar `coletar` outra vez no mesmo dia tenta somente as pendentes.
+
+O [Top 20](TOP20.md) usa a versão 3 do SQLite. A abertura pelo coletor migra as versões anteriores sem alterar as observações. A visão `amostra` une o piloto e a ampliação. As visões de preço, variação e movimento continuam restritas ao piloto. A retomada da ampliação é por dia, portal e filtro.
 
 ## Rotina diária opcional no Linux
 

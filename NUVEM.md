@@ -26,6 +26,8 @@ As tabelas ficam no esquema privado `openpesados`, com RLS habilitada. Os papéi
 
 Depois da migração, `python -m openpesados.publicacoes --supabase` consulta os registros públicos da [fase 2](FASE2.md) e os armazena em `openpesados.publicacoes`. Essa rotina é avulsa. Em seguida, execute `python -m openpesados.postgres sincronizar` e `python -m openpesados.postgres conferir`. O painel oferece um CSV privado dessas publicações na aba Mercado 2026.
 
+A [migração do Top 20](supabase/migrations/20261220000300_top20.sql) cria as tabelas privadas de buscas e ofertas, políticas de leitura e inserção e a visão `amostra`. Aplique `python -m openpesados.postgres migrar` antes de publicar a nova versão. A sincronização e a conferência incluem os dois recortes.
+
 ## Publicação e operação
 
 Faça o deploy de produção com `vercel deploy --prod` a partir da raiz vinculada. Confirme a proteção do domínio e a lista de Cron Jobs. Não inclua arquivos locais, bancos, chaves ou relatórios no deploy. Os arquivos de configuração no Git não habilitam a proteção de acesso da Vercel por conta própria.
@@ -34,9 +36,13 @@ Faça o deploy de produção com `vercel deploy --prod` a partir da raiz vincula
 |---|---|
 | `/` | Exibe a data mais recente. A seleção de outro dia consulta o servidor |
 | `/api/painel?csv=historico` | Exporta o histórico completo em CSV. O seletor aceita apenas a lista de relatórios definida no código |
+| `/api/top20` | Executa as buscas pendentes da ampliação com a mesma autorização do Cron |
+| `/api/painel?csv=amostra` | Reúne ofertas do piloto e do Top 20 com segmento e tipo de veículo |
 | `/api/coleta` | Verifica a autorização do Cron e busca as fontes ainda pendentes no dia |
 
-O [agendamento](vercel.json) está em UTC. A coleta inicia às 9h de Brasília, com duas verificações às 9h15 e 9h30. Fontes já concluídas no dia são ignoradas. Até três domínios diferentes podem ser consultados em paralelo. Cada fonte usa uma sessão com requisições em série, respeitando `robots.txt` e intervalo de pelo menos um segundo. A rotina grava cada resultado completo assim que ele chega. Se uma execução atingir o limite de 300 segundos, a próxima tentativa retoma as fontes pendentes. Monitore falhas em `coletas.csv` e nos logs da Vercel. Uma falha de rede ou de layout não indica retirada ou venda.
+O [agendamento](vercel.json) está em UTC. O [Top 20](TOP20.md) roda das 8h às 8h50 de Brasília em seis janelas a cada dez minutos. Cada domínio processa seus filtros em série. A rotina deixa de iniciar buscas após 165 segundos e interrompe buscas longas antes de iniciar outra requisição após 200 segundos. Uma busca interrompida continua pendente. Consulte `buscas_top20.csv` para conferir sucessos e falhas. Para uma retomada manual no mesmo dia, use `python -m openpesados.top20 --supabase`.
+
+A coleta do piloto inicia às 9h de Brasília, com duas verificações às 9h15 e 9h30. Fontes já concluídas no dia são ignoradas. Até três domínios diferentes podem ser consultados em paralelo. Cada fonte usa uma sessão com requisições em série, respeitando `robots.txt` e intervalo de pelo menos um segundo. A rotina grava cada resultado completo assim que ele chega. Se uma execução atingir o limite de 300 segundos, a próxima tentativa retoma as fontes pendentes. Monitore falhas em `coletas.csv` e nos logs da Vercel. Uma falha de rede ou de layout não indica retirada ou venda.
 
 ## Manter uma cópia local
 
