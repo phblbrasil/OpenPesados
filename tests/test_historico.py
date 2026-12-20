@@ -7,8 +7,10 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
-from openpesados.anuncios import CAMINHO, TREVISO
+from openpesados.anuncios import CAMINHO, FONTES, TREVISO
+from openpesados.cobertura import agregar
 from openpesados.estoques import coletar_fonte
 from openpesados.historico import (
     VISOES,
@@ -135,6 +137,10 @@ class TestHistorico(unittest.TestCase):
             )
         self.assertEqual(self.linhas("select count(*) from observacoes"), [(0,)])
 
+    @patch(
+        "openpesados.historico.FONTES",
+        {k: FONTES[k] for k in ("treviso", "campo_mourao", "caminho")},
+    )
     def test_retoma_so_a_loja_pendente(self):
         tentativas = []
 
@@ -161,6 +167,28 @@ class TestHistorico(unittest.TestCase):
             self.assertTrue((self.raiz / f"{nome}.csv").read_text())
         self.assertEqual(
             len((self.raiz / "movimentos.csv").read_text().splitlines()), 1
+        )
+
+    def test_cobertura_publica_sem_anuncios_individuais(self):
+        self.dia(1, [1], origem="csv")
+        self.dia(1, [1, 2])
+        sem_preco = oferta(3, preco="", fonte="caminho")
+        registrar(self.db, "2026-12-01", "caminho", "site", 1, [sem_preco])
+        self.assertEqual(
+            agregar(self.db),
+            [
+                {
+                    "dia": "2026-12-01",
+                    "canal": "Concessionária",
+                    "modelo": "VOLVO/FH 540",
+                    "tracao": "6x4",
+                    "fontes": 2,
+                    "anuncios": 3,
+                    "candidatos": 2,
+                    "sem_preco": 1,
+                    "revisao": 0,
+                }
+            ],
         )
 
     def test_chave_por_anuncio_independe_de_slug(self):

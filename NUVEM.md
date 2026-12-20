@@ -30,9 +30,9 @@ Faça o deploy de produção com `vercel deploy --prod` a partir da raiz vincula
 |---|---|
 | `/` | Exibe a data mais recente. A seleção de outro dia consulta o servidor |
 | `/api/painel?csv=historico` | Exporta o histórico completo em CSV. O seletor aceita apenas a lista de relatórios definida no código |
-| `/api/coleta` | Verifica a autorização do Cron e busca as lojas ainda pendentes no dia |
+| `/api/coleta` | Verifica a autorização do Cron e busca as fontes ainda pendentes no dia |
 
-O [agendamento](vercel.json) está em UTC. A coleta inicia às 9h de Brasília, com duas verificações às 9h15 e 9h30. Lojas já concluídas no dia são ignoradas. Monitore falhas em `coletas.csv` e nos logs da Vercel. Uma falha de rede ou de layout não indica retirada ou venda.
+O [agendamento](vercel.json) está em UTC. A coleta inicia às 9h de Brasília, com duas verificações às 9h15 e 9h30. Fontes já concluídas no dia são ignoradas. Até três domínios diferentes podem ser consultados em paralelo. Cada fonte usa uma sessão com requisições em série, respeitando `robots.txt` e intervalo de pelo menos um segundo. A rotina grava cada resultado completo assim que ele chega. Se uma execução atingir o limite de 300 segundos, a próxima tentativa retoma as fontes pendentes. Monitore falhas em `coletas.csv` e nos logs da Vercel. Uma falha de rede ou de layout não indica retirada ou venda.
 
 ## Manter uma cópia local
 

@@ -19,7 +19,16 @@ A [FENAUTO](https://www.fenauto.org.br/news/venda-de-usados-supera-173-milhoes-e
 
 ## Base histórica de anúncios
 
-Em 19/12/2026 percorremos seis páginas de três estoques públicos. Entre os **33 anúncios**, 18 passaram pela triagem inicial, 11 estavam sem preço e quatro exigiram revisão. Dois pares podem representar duplicatas. Os veículos têm diferentes anos e quilometragens.
+Em 20/12/2026 registramos **178 anúncios em 19 fontes**. A expansão acrescentou 145 anúncios e 57 preços candidatos às três fontes iniciais. A diferença de volume entre dias reflete a mudança de cobertura.
+
+| Canal | Fontes | Anúncios | Preços candidatos | Sem preço | Em revisão |
+|---|---:|---:|---:|---:|---:|
+| Concessionárias | 6 | 51 | 19 | 23 | 9 |
+| Revendas | 11 | 48 | 26 | 0 | 22 |
+| Marketplaces | 2 | 79 | 30 | 0 | 49 |
+| **Total** | **19** | **178** | **75** | **23** | **80** |
+
+O [CSV de cobertura](dados/cobertura_ofertas.csv) mostra as contagens por dia, canal, modelo e tração. Quatro pares foram sinalizados como possíveis duplicatas. Uma oferta pode aparecer em mais de um canal e o preço pedido pode diferir do valor de venda. Consulte as [fontes e regras de coleta](METODOLOGIA.md#4-expansão-de-20122026) antes de comparar os grupos.
 
 O [histórico de ofertas](HISTORICO.md) acompanha ofertas, preços, ausências e possíveis republicações. A [instalação em nuvem](NUVEM.md) usa Supabase e Vercel com acesso restrito. A versão local gera `.local/relatorios/painel.html` e funciona sem servidor.
 
@@ -45,14 +54,17 @@ python -m openpesados.piloto
 
 # Apenas em instalações locais independentes. Para uma réplica, veja NUVEM.md
 python -m openpesados.historico coletar
+
+# Regenerar as contagens públicas a partir da base local ou da réplica
+python -m openpesados.cobertura
 ```
 
-O módulo de frota baixa cerca de 137 MB na primeira execução e lê o ZIP em fluxo. Os documentos ficam em `.local/fontes/`. As ofertas ficam no banco SQLite `.local/openpesados.sqlite3`, fora do Git. Cada loja já consultada com sucesso no dia é reutilizada. Veja como [importar arquivos antigos, agendar a rotina e consultar o banco](HISTORICO.md).
+O módulo de frota baixa cerca de 137 MB na primeira execução e lê o ZIP em fluxo. Os documentos ficam em `.local/fontes/`. As ofertas ficam no banco SQLite `.local/openpesados.sqlite3`, fora do Git. Cada fonte já consultada com sucesso no dia é reutilizada. Veja como [importar arquivos antigos, agendar a rotina e consultar o banco](HISTORICO.md).
 
 ## Como contribuir
 
 1. **Mercado e engenharia** — revise as descrições do [catálogo](dados/modelos.csv) com fichas de fabricantes. Para incluir uma versão, apresente a descrição do registro e a evidência de que se trata de um cavalo 6x2 ou 6x4.
-2. **Dados e desenvolvimento** — proponha uma fonte com condições de uso verificadas, exemplos sintéticos e testes de anúncios incompletos ou duplicados. Priorize uma segunda fonte para o XF 530 e o FH 540.
+2. **Dados e desenvolvimento** — proponha uma fonte com condições de uso verificadas, exemplos sintéticos e testes de anúncios incompletos ou duplicados. Procure ofertas de XF 530 e FH 540 6x2 com ano, km, tração e preço verificáveis.
 3. **Estatística** — proponha critérios de suficiência por modelo, tração, ano, região e diversidade de vendedores. Mostre como validar os preços contra transações independentes.
 
 Abra uma issue ou um pull request descrevendo a hipótese, a fonte e o impacto nos resultados. Não anexe contatos, placas, chassis, anúncios integrais nem dados confidenciais de parceiros.

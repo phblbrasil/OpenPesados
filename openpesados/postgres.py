@@ -3,6 +3,7 @@
 import argparse
 import os
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import closing, contextmanager
 from datetime import date, datetime
 from decimal import Decimal
@@ -141,20 +142,26 @@ def coletar(dia, consultar=coletar_fonte):
                 (dia,),
             )
         }
-    resultado = {}
-    for fonte in FONTES:
-        if fonte in feitas:
-            resultado[fonte] = "concluida"
-            continue
-        try:
-            paginas, linhas = consultar(fonte, dia)
-            if not linhas:
-                raise ValueError("Amostra vazia")
-            gravar(fonte, dia, paginas, linhas)
-            resultado[fonte] = len(linhas)
-        except Exception as exc:  # noqa: BLE001 — isolar falhas por loja, sem expor conteúdo
-            gravar(fonte, dia, 0, [], type(exc).__name__)
-            resultado[fonte] = "erro"
+    resultado = {fonte: "concluida" for fonte in FONTES if fonte in feitas}
+    # Cada fonte usa um domínio distinto e uma sessão própria. Só as leituras
+    # de rede são paralelas. Gravar cada fonte assim que ela terminar.
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        pendentes = {
+            pool.submit(consultar, fonte, dia): fonte
+            for fonte in FONTES
+            if fonte not in feitas
+        }
+        for tarefa in as_completed(pendentes):
+            fonte = pendentes[tarefa]
+            try:
+                paginas, linhas = tarefa.result()
+                if not linhas:
+                    raise ValueError("Amostra vazia")
+                gravar(fonte, dia, paginas, linhas)
+                resultado[fonte] = len(linhas)
+            except Exception as exc:  # noqa: BLE001 — isolar falhas por fonte
+                gravar(fonte, dia, 0, [], type(exc).__name__)
+                resultado[fonte] = "erro"
     return resultado
 
 

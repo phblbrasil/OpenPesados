@@ -10,6 +10,7 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from .anuncios import catalogo
 from .historico import FUSO, VISOES
 from .postgres import coletar, registros, transacao
 
@@ -47,7 +48,12 @@ def painel(db, dia=None):
             (dia,),
         )
     )
-    dados = {"coletas": coletas, "historico": linhas, "diaServidor": dia}
+    dados = {
+        "fontes": catalogo(),
+        "coletas": coletas,
+        "historico": linhas,
+        "diaServidor": dia,
+    }
     modelo = Path(__file__).with_name("painel.html").read_text(encoding="utf-8")
     for tabela in VISOES:
         modelo = modelo.replace(

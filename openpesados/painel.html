@@ -25,7 +25,8 @@ article:nth-child(2){background:#e1f4eb;border-color:#c1e4d5}
 article:nth-child(2) strong{color:#146650}
 nav{justify-content:flex-start;align-items:end;padding-bottom:16px}
 label{font-size:12px;font-weight:600;color:#4d636b;display:flex;flex-direction:column;gap:6px}
-nav label{flex:1}
+nav label{flex:1 1 130px;min-width:0}
+nav label.fonte{flex:1.4 1 195px}
 select,button{border:1px solid #becdc9;color:#1b363b;font:14px system-ui;border-radius:7px;background:white;padding:9px 10px;cursor:pointer;height:41px}
 button{background:#173c45;color:#fff;border:none;padding:0 16px}
 .table{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
@@ -40,7 +41,26 @@ td span{font-size:12px;font-weight:600;border-radius:4px;padding:4px 8px;backgro
 .sem_preco{background:#ecf0f1;color:#525d65}
 a{color:#00685d;font-weight:600;text-underline-offset:3px}
 footer{margin:16px 0 42px}
-@media(max-width:680px){section{grid-template-columns:1fr 1fr;gap:8px}article{padding:10px 12px}article strong{font-size:26px}nav label{min-width:42%}nav{gap:8px}header span{font-size:10px}}
+@media(max-width:680px){
+ header span{font-size:10px}
+ .title{margin-top:18px}
+ h1{font-size:22px}
+ section{grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+ article{padding:10px;font-size:13px;display:flex;flex-direction:column}
+ article strong{font-size:26px;order:-1;margin:0 0 3px}
+ nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ nav label.fonte{order:1}button{order:2}
+ .table{border:0;background:transparent}
+ table,tbody{display:block}
+ thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:8px 12px;
+    margin-bottom:10px;background:white;border:1px solid #d9e1df;border-radius:10px}
+ td,td:nth-child(4),td:nth-child(5){padding:8px 0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+ td:first-child{font-weight:600}td:nth-child(even){padding-left:5px;text-align:right}
+ td:nth-child(3)::before{content:"Ano "}td:nth-child(4)::after{content:" km"}
+ td:nth-child(5)::before{content:"Preço candidato";font-size:12px;display:block;color:#526871;font-weight:400}
+ td:last-child{border:0;grid-column:1/-1}
+}
 </style>
 <header><div><strong>Open<b>Pesados</b></strong><span>BASE LOCAL / CAVALOS MECÂNICOS</span></div></header>
 <main>
@@ -48,7 +68,7 @@ footer{margin:16px 0 42px}
 <p>Preços pedidos em reais. A triagem identifica anúncios para análise. Nenhum valor representa uma venda confirmada.</p>
 <div id="alerta" role="status"></div>
 <section aria-live="polite">
-<article>Anúncios<strong id="total"></strong></article>
+<article><span>Anúncios <span id="fontes"></span></span><strong id="total"></strong></article>
 <article>Preços candidatos<strong id="validos"></strong></article>
 <article>Sem preço<strong id="sem"></strong></article>
 <article>Em revisão<strong id="pendentes"></strong></article>
@@ -56,45 +76,57 @@ footer{margin:16px 0 42px}
 <nav aria-label="Filtros">
 <label>Modelo<select id="modelo"></select></label>
 <label>Tração<select id="tracao"></select></label>
-<label>Loja<select id="fonte"></select></label>
+<label>Canal<select id="canal"></select></label>
+<label class="fonte">Fonte<select id="fonte"></select></label>
 <label>Triagem<select id="triagem"><option value="">Todas</option><option value="candidato">Candidato</option><option value="sem_preco">Sem preço</option><option value="revisao">Em revisão</option></select></label>
 <button id="limpar">Limpar filtros</button>
 </nav>
 <div class="table"><table>
-<thead><tr><th>Modelo e tração</th><th>Loja</th><th>Ano</th><th>Km</th><th>Preço candidato</th><th>Triagem</th><th>Origem</th></tr></thead>
+<thead><tr><th>Modelo e tração</th><th>Fonte</th><th>Ano</th><th>Km</th><th>Preço candidato</th><th>Triagem</th><th>Origem</th></tr></thead>
 <tbody id="linhas"></tbody>
 </table></div>
 <footer>
 <p id="nota"></p>
-<p><a href="historico.csv">Histórico em CSV</a> · <a href="variacoes.csv">Alterações de preço</a> · <a href="movimentos.csv">Ausências e retornos</a> · <a href="possiveis_republicacoes.csv">Possíveis duplicatas</a> · <a href="coletas.csv">Coletas</a></p>
+<p><a href="historico.csv">Histórico em CSV</a> · <a href="cobertura.csv">Cobertura por fonte</a> · <a href="variacoes.csv">Alterações de preço</a> · <a href="movimentos.csv">Ausências e retornos</a> · <a href="possiveis_republicacoes.csv">Possíveis duplicatas</a> · <a href="coletas.csv">Coletas</a></p>
 </footer></main>
 <script>
 const dados = __DADOS__;
 const el = id => document.getElementById(id);
-const locais = {caminho:'DAF Caminho',treviso:'Treviso',campo_mourao:'Campo Mourão'};
+const nome = f => dados.fontes[f]?.nome || f;
+for (const r of dados.historico) r.canal=dados.fontes[r.fonte]?.canal || 'Outro';
 const statusNome = {candidato:'Candidato',sem_preco:'Sem preço',entrada_ou_parcelas:'Entrada ou parcelas',
  modelo_divergente:'Modelo divergente',km_divergente:'Km divergente',preco_divergente:'Preço divergente',
+ sem_ficha:'Somente vitrine',combustivel_divergente:'Combustível divergente',km_atipico:'Km atípico',
+ com_implemento:'Com implemento',condicao_atipica:'Condição especial',
  modelo_ou_ano_divergente:'Modelo ou ano divergente',km_ausente:'Sem km',sem_descricao:'Sem descrição',tracao_divergente:'Tração divergente'};
 const moeda = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:0,maximumFractionDigits:2});
 const numero = new Intl.NumberFormat('pt-BR');
-const campos = ['modelo','tracao','fonte'];
+const campos = ['modelo','tracao','canal','fonte'];
 const dias = [...new Set(dados.coletas.map(c=>c.dia))].sort().reverse();
 for(const dia of dias) el('dia').add(new Option(dia.split('-').reverse().join('/'),dia));
-for(const campo of campos) {
- el(campo).add(new Option(campo==='modelo'?'Todos':'Todas',''));
- for(const v of [...new Set(dados.historico.map(r=>r[campo]))].sort())
-   el(campo).add(new Option(locais[v] || v.replace('/',' '),v));
+function opcoes(campo,linhas) {
+ const select=el(campo), anterior=select.value;
+ const rotulo=v=>campo==='fonte'?nome(v):v.replace('/',' ');
+ const valores=[...new Set(linhas.map(r=>r[campo]))].sort((a,b)=>rotulo(a).localeCompare(rotulo(b),'pt-BR'));
+ select.replaceChildren(new Option(['modelo','canal'].includes(campo)?'Todos':'Todas',''));
+ for(const v of valores) select.add(new Option(rotulo(v),v));
+ if(valores.includes(anterior)) select.value=anterior;
 }
 function categoria(r){return ['candidato','sem_preco'].includes(r.status)?r.status:'revisao'}
 function render(){
  const dia=el('dia').value;
- const amostra=dados.historico.filter(r=>r.dia===dia && campos.every(k=>!el(k).value||r[k]===el(k).value)
+ const hoje=dados.historico.filter(r=>r.dia===dia);
+ for(const k of ['modelo','tracao','canal']) opcoes(k,hoje);
+ opcoes('fonte',hoje.filter(r=>!el('canal').value||r.canal===el('canal').value));
+ const amostra=hoje.filter(r=>campos.every(k=>!el(k).value||r[k]===el(k).value)
     && (!el('triagem').value || categoria(r)===el('triagem').value));
  const erros=new Map();
  for(const c of dados.coletas.filter(c=>c.dia===dia && c.origem==='site')) erros.set(c.fonte,c.erro);
- const falhas=[...erros].filter(([,erro])=>erro).map(([f])=>locais[f]||f);
+ const falhas=[...erros].filter(([,erro])=>erro).map(([f])=>nome(f));
  el('alerta').textContent=falhas.length?'Coleta incompleta em '+falhas.join(', '):'';
  el('total').textContent=amostra.length;
+ const fontes=new Set(amostra.map(r=>r.fonte)).size;
+ el('fontes').textContent=fontes?'em '+fontes+(fontes===1?' fonte':' fontes'):'';
  for(const [id,tipo] of [['validos','candidato'],['sem','sem_preco'],['pendentes','revisao']])
    el(id).textContent=amostra.filter(r=>categoria(r)===tipo).length;
  el('linhas').replaceChildren();
@@ -102,7 +134,7 @@ function render(){
    const tr=el('linhas').insertRow();
    const cell=v=>{const td=tr.insertCell();td.textContent=v;return td};
    cell(r.modelo.replace('/',' ')+' · '+r.tracao);
-   cell(locais[r.fonte]||r.fonte);
+   const canal=document.createElement('small');canal.textContent=r.canal;cell(nome(r.fonte)).append(canal);
    cell(r.ano_informado+(r.tipo_ano==='modelo'?'':'*'));
    cell(r.km===null?'—':numero.format(r.km));
    const preco=cell(r.preco_anunciado_brl===null?'—':moeda.format(r.preco_anunciado_brl));
@@ -111,10 +143,14 @@ function render(){
      small.textContent=(r.variacao_brl>0?'+':'')+moeda.format(r.variacao_brl)+' desde '+r.dia_anterior.split('-').reverse().join('/');
      preco.append(small);
    }
-   const tag=document.createElement('span'); tag.className=categoria(r);tag.textContent=statusNome[r.status]||'Revisar';cell('').append(tag);
+   const tag=document.createElement('span'); tag.className=categoria(r);tag.textContent=statusNome[r.status]||'Revisar';
+   const triagem=cell('');triagem.append(tag);
+   if(categoria(r)==='revisao' && r.valor_exibido_brl!=null){
+     const texto=document.createElement('small');texto.textContent=moeda.format(r.valor_exibido_brl)+' na página';triagem.append(texto);
+   }
    const a=document.createElement('a');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Ver oferta';cell('').append(a);
  }
- el('nota').textContent=amostra.length?'* A loja informa apenas o ano, sem indicar se é de fabricação ou de modelo. Os totais contam anúncios, que podem se referir ao mesmo veículo.':'Nenhum anúncio para estes filtros.';
+ el('nota').textContent=amostra.length?'* Ano informado sem distinguir fabricação de modelo. Um veículo pode aparecer em vários anúncios. Nos marketplaces, a posição na busca ou na vitrine pode mudar a cada coleta.':'Nenhum anúncio para estes filtros.';
 }
 document.querySelectorAll('select').forEach(s=>s.onchange=render);
 if(dados.diaServidor){

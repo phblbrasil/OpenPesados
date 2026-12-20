@@ -29,18 +29,26 @@ class TestNuvem(unittest.TestCase):
             [("2026-12-20", 1.25, None)],
         )
 
+    @patch("openpesados.postgres.FONTES", ("treviso", "campo_mourao", "caminho"))
     @patch("openpesados.postgres.gravar")
     @patch("openpesados.postgres.transacao")
     def test_coleta_pula_sucessos_isola_falhas(self, transacao, gravar):
         db = transacao.return_value.__enter__.return_value
         db.execute.return_value = [("treviso",)]
-        consultar = Mock(side_effect=[TimeoutError(), (1, [{"item": "sintetico"}])])
+
+        def ler(fonte, dia):
+            if fonte == "campo_mourao":
+                raise TimeoutError
+            return 1, [{"item": "sintetico"}]
+
+        consultar = Mock(side_effect=ler)
         resultado = postgres.coletar("2026-12-20", consultar)
         self.assertEqual(
             resultado, {"treviso": "concluida", "campo_mourao": "erro", "caminho": 1}
         )
         self.assertEqual(consultar.call_count, 2)
-        self.assertEqual(gravar.call_args_list[0].args[-1], "TimeoutError")
+        gravar.assert_any_call("campo_mourao", "2026-12-20", 0, [], "TimeoutError")
+        gravar.assert_any_call("caminho", "2026-12-20", 1, [{"item": "sintetico"}])
 
     @patch("openpesados.postgres.transacao")
     def test_recusa_sobrescrever_historico_divergente(self, transacao):

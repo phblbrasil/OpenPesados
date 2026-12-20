@@ -15,9 +15,10 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 
-from .anuncios import FONTES
+from .anuncios import FONTES, catalogo
 from .estoques import coletar_fonte
 from .fontes import LOCAL
+from .marketplaces import ROTA_CARRETAS, ROTA_TRUCADAO
 
 BANCO = LOCAL / "openpesados.sqlite3"
 FUSO = ZoneInfo("America/Sao_Paulo")
@@ -48,12 +49,16 @@ def conectar(caminho=BANCO):
 
 def codigo(fonte, url):
     partes = urlsplit(url)
-    if partes.scheme != "https" or partes.netloc != urlsplit(FONTES[fonte][0]).netloc:
+    if partes.scheme != "https" or partes.netloc != urlsplit(FONTES[fonte].url).netloc:
         raise ValueError("Origem inesperada para a oferta")
     if fonte == "caminho":
         resultado = re.fullmatch(r"/seminovos/[\w-]+-([A-Za-z0-9]+)/?", partes.path)
         if resultado:
             return resultado[1]
+    elif fonte in ("trucadao", "carretas"):
+        rota = ROTA_TRUCADAO if fonte == "trucadao" else ROTA_CARRETAS
+        if resultado := rota.fullmatch(partes.path):
+            return resultado.groups()[-1]
     elif partes.path.lower() == "/15/detalhesveiculo.aspx":
         ids = parse_qs(partes.query).get("veiculo", [])
         if len(ids) == 1 and ids[0].isdigit():
@@ -181,7 +186,7 @@ def resumo(db):
 
 
 def painel(db, pasta):
-    dados = {}
+    dados = {"fontes": catalogo()}
     for nome, consulta in {
         "coletas": "SELECT dia, fonte, origem, erro FROM coletas ORDER BY id",
         "historico": """SELECT h.*, v.variacao_brl, v.dia_anterior

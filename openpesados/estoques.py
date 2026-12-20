@@ -8,6 +8,7 @@ from bs4 import BeautifulSoup
 
 from .anuncios import FONTES, estoque, extrair
 from .fontes import AGENTE, verificar_acesso
+from .marketplaces import listar_trucadao, trucadao
 
 
 def sessao():
@@ -45,7 +46,10 @@ def proxima(soup):
 
 def coletar_fonte(fonte, dia, ler=None):
     ler = ler or sessao()
-    url, parser = FONTES[fonte]
+    url, parser = FONTES[fonte].url, FONTES[fonte].parser
+    if parser is trucadao:
+        paginas, html = listar_trucadao(ler)
+        return paginas, extrair(fonte, html, dia, ler)
     html = ler(url)
     if parser is not estoque:
         return 1, extrair(fonte, html, dia, ler)

@@ -39,6 +39,33 @@ class TestAnuncios(unittest.TestCase):
         self.assertEqual(r["status"], "entrada_ou_parcelas")
         self.assertEqual(r["preco_anunciado_brl"], "")
 
+    def test_sigla_daf_deve_conferir_com_a_tracao(self):
+        for sigla, tracao_certa in [("FTS", "6x2"), ("FTT", "6x4")]:
+            titulo = f"DAF XF {sigla} 530"
+            card = CARD.replace("VOLVO FH 460", titulo).replace("6x2", tracao_certa)
+            ficha = FICHA.replace("VOLVO FH 460", titulo).replace("FH460", "XF 530")
+            (r,) = extrair("artur", card, DIA, lambda _, ficha=ficha: ficha)
+            self.assertEqual((r["modelo"], r["status"]), ("DAF/XF 530", "candidato"))
+            errada = "6x4" if tracao_certa == "6x2" else "6x2"
+            (r,) = extrair("artur", card.replace(tracao_certa, errada), DIA, self.fail)
+            self.assertEqual(r["status"], "tracao_divergente")
+            self.assertFalse(r["preco_anunciado_brl"])
+            (r,) = extrair(
+                "artur",
+                card,
+                DIA,
+                lambda _, ficha=ficha: ficha.replace("2020/", "2021/"),
+            )
+            self.assertEqual(r["status"], "modelo_ou_ano_divergente")
+
+    def test_combustivel_suspeito_nao_vira_preco_candidato(self):
+        (r,) = extrair("dipesul", CARD, DIA, lambda _: FICHA)
+        self.assertEqual(r["status"], "candidato")
+        card = CARD.replace("</a>", "<strong>GASOLINA</strong></a>")
+        (r,) = extrair("dipesul", card, DIA, self.fail)
+        self.assertEqual(r["status"], "combustivel_divergente")
+        self.assertFalse(r["preco_anunciado_brl"])
+
     def test_sem_preco_ou_fora_do_recorte(self):
         card = CARD.replace("R$ 400.000,00", "(consultar)")
         (r,) = extrair("treviso", card, DIA, self.fail)

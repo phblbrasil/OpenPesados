@@ -1,8 +1,10 @@
-"""Uma listagem por loja, com verificação dos detalhes. O histórico de ofertas individuais fica fora do Git."""
+"""Normalização e triagem de ofertas públicas. Anúncios individuais ficam fora do Git."""
 
 import json
 import re
 from collections import Counter
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 from urllib.parse import urljoin, urlsplit
@@ -11,6 +13,8 @@ from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 
 from .fontes import LOCAL, abrir, salvar, verificar_acesso
+from .marketplaces import BUSCAS_TRUCADAO, CARRETAS, carretas, trucadao
+from .normalizacao import modelo_estoque, preco_brl, revisar_atributos, tracao
 from .piloto import piloto
 
 TREVISO = "https://trevisoseminovos.com.br/15/Estoque.aspx"
@@ -18,38 +22,28 @@ CAMPO = "https://www.caminhoesusadosseminovos.com.br/15/estoque.aspx?marca=30&ti
 CAMINHO = "https://www.dafcaminho.com.br/seminovos"
 
 
-def preco_brl(texto):
-    valor = re.fullmatch(r"R\$\s*(\d{1,3}(?:\.\d{3})+|\d+),(\d{2})", texto)
-    if valor and int(valor[1].replace(".", "")) > 0:
-        return valor[1].replace(".", "") + "." + valor[2]
-    return ""
-
-
-def tracao(texto):
-    opcoes = set(re.findall(r"\b[468]\s*[x×]\s*[24]\b", texto.lower()))
-    normalizadas = {re.sub(r"\s", "", t.replace("×", "x")) for t in opcoes}
-    if len(normalizadas) == 1:
-        valor = normalizadas.pop()
-        if valor in {"6x2", "6x4"}:
-            return valor
-    return ""
-
-
-def estoque(soup, base):
+def estoque(soup, base, buscar=None):
     cards = soup.select("a.card[href]")
     if not cards:
         raise ValueError("Não há anúncios no estoque. Revise o layout.")
     for card in cards:
         titulo = card.select_one(".card__title").get_text(strip=True)
-        dados = re.fullmatch(r"VOLVO (FH \d{3}) (\d{4})/(\d{4})", titulo)
+        dados = re.fullmatch(r"(.+) (\d{4})/(\d{4})", titulo)
         atributos = [s.get_text(strip=True) for s in card.select("strong")]
-        if not dados or "Cavalo Mecânico" not in atributos:
+        if (
+            not dados
+            or not modelo_estoque(dados[1])
+            or "Cavalo Mecânico" not in atributos
+        ):
             continue
         km = next((s for s in atributos if s.isdecimal()), "")
         preco = card.select_one(".card__sell__value")
+        eixos = tracao(" ".join(atributos))
         yield {
-            "modelo": "VOLVO/" + dados[1],
-            "tracao": tracao(" ".join(atributos)),
+            "modelo": modelo_estoque(dados[1]),
+            "titulo_estoque": titulo,
+            "revisao": revisar_atributos(titulo, eixos, atributos),
+            "tracao": eixos,
             "ano_informado": dados[3],
             "tipo_ano": "modelo",
             "km": km,
@@ -59,7 +53,7 @@ def estoque(soup, base):
         }
 
 
-def caminho(soup, base):
+def caminho(soup, base, buscar=None):
     produtos = {}
     for script in soup.select('script[type="application/ld+json"]'):
         bloco = json.loads(script.get_text())
@@ -101,11 +95,109 @@ def caminho(soup, base):
         }
 
 
+@dataclass(frozen=True)
+class Fonte:
+    nome: str
+    canal: str
+    url: str
+    parser: Callable
+
+
 FONTES = {
-    "treviso": (TREVISO, estoque),
-    "campo_mourao": (CAMPO, estoque),
-    "caminho": (CAMINHO, caminho),
+    "trucadao": Fonte("Trucadão", "Marketplace", BUSCAS_TRUCADAO[0], trucadao),
+    "carretas": Fonte("Caminhões e Carretas", "Marketplace", CARRETAS, carretas),
+    "treviso": Fonte("Treviso", "Concessionária", TREVISO, estoque),
+    "campo_mourao": Fonte("Campo Mourão", "Revenda", CAMPO, estoque),
+    "caminho": Fonte("DAF Caminho", "Concessionária", CAMINHO, caminho),
+    "nors": Fonte(
+        "Nors São Paulo",
+        "Concessionária",
+        "https://www.autosuecoseminovos.com.br/15/Estoque.aspx",
+        estoque,
+    ),
+    "dipesul": Fonte(
+        "Dipesul",
+        "Concessionária",
+        "https://www.dipesulseminovos.com.br/15/Estoque.aspx",
+        estoque,
+    ),
+    "laponia": Fonte(
+        "Lapônia",
+        "Concessionária",
+        "https://www.laponiaseminovos.com.br/15/Estoque.aspx",
+        estoque,
+    ),
+    "nordica": Fonte(
+        "Nórdica",
+        "Concessionária",
+        "https://www.nordicaseminovos.com.br/15/Estoque.aspx",
+        estoque,
+    ),
+    "artur": Fonte(
+        "Artur Caminhões",
+        "Revenda",
+        "https://www.arturcaminhoes.com.br/15/Estoque.aspx",
+        estoque,
+    ),
+    "mf": Fonte(
+        "MF Caminhões",
+        "Revenda",
+        "https://www.mfcaminhoes.com.br/15/Estoque.aspx?marca=30&tipo=1",
+        estoque,
+    ),
+    "ln": Fonte(
+        "LN Caminhões",
+        "Revenda",
+        "https://www.lncaminhoes.com.br/15/estoque.aspx",
+        estoque,
+    ),
+    "ccm": Fonte(
+        "CCM Caminhões",
+        "Revenda",
+        "https://www.ccmcaminhoes.com.br/15/Estoque.aspx?tipo=1",
+        estoque,
+    ),
+    "santarita": Fonte(
+        "Santa Rita Caminhões",
+        "Revenda",
+        "https://www.santaritacaminhoes.com.br/15/Estoque.aspx?tipo=1",
+        estoque,
+    ),
+    "gil": Fonte(
+        "Gil Caminhões",
+        "Revenda",
+        "https://www.gilcaminhoes.com/15/Estoque.aspx",
+        estoque,
+    ),
+    "imperio": Fonte(
+        "Império Caminhões",
+        "Revenda",
+        "https://www.imperiocaminhoes.com.br/15/Estoque.aspx",
+        estoque,
+    ),
+    "vilson": Fonte(
+        "Vilson Caminhões",
+        "Revenda",
+        "https://www.vilsoncaminhoesecarretas.com.br/15/Estoque.aspx",
+        estoque,
+    ),
+    "geracao": Fonte(
+        "Geração Caminhões",
+        "Revenda",
+        "https://www.geracaocaminhoesecarretas.com.br/15/Estoque.aspx",
+        estoque,
+    ),
+    "sten": Fonte(
+        "Sten Caminhões",
+        "Revenda",
+        "https://www.stencaminhoes.com.br/15/Estoque.aspx",
+        estoque,
+    ),
 }
+
+
+def catalogo():
+    return {k: {"nome": f.nome, "canal": f.canal} for k, f in FONTES.items()}
 
 
 def baixar(url):
@@ -119,11 +211,23 @@ def triagem(item, descricao):
     if not descricao:
         return "sem_descricao"
     if re.search(
-        r"assumir|transferir dívida|entrada mais|de entrada|entrada de R\$|\d+ parcelas de",
+        r"assumir|transferir dívida|entrada mais|de entrada|entrada de R\$|\d+ parcelas de|saldo devedor",
         descricao,
         re.IGNORECASE,
     ):
         return "entrada_ou_parcelas"
+    if re.search(
+        r"\b(?:s[oó] vende engatado|valor do conjunto|com (?:a )?carreta inclusa|somente (?:o )?conjunto)\b",
+        descricao,
+        re.IGNORECASE,
+    ):
+        return "com_implemento"
+    if re.search(
+        r"\b(?:recuperado de sinistro|sinistrado|repasse sem garantia|repasse,? s/ garantia)\b",
+        descricao,
+        re.IGNORECASE,
+    ):
+        return "condicao_atipica"
     potencia = item["modelo"].split()[-1]
     for numero in re.findall(
         r"\b(?:FH|XF(?: FTT| FTS)?)\s*(\d{3})\b", descricao, re.IGNORECASE
@@ -132,6 +236,12 @@ def triagem(item, descricao):
             return "modelo_divergente"
     if not tracao(item["tracao"] + " " + descricao):
         return "tracao_divergente"
+    for reais in re.findall(
+        r"R\$\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{2}))?\b", descricao, re.IGNORECASE
+    ):
+        declarado = reais[0].replace(".", "") + "." + (reais[1] or "00")
+        if item.get("preco_brl") and Decimal(declarado) != Decimal(item["preco_brl"]):
+            return "preco_divergente"
     if not item["km"]:
         return "km_ausente"
     for km in re.findall(
@@ -144,8 +254,12 @@ def triagem(item, descricao):
 
 def conferir(item, buscar):
     descricao = item.pop("descricao")
+    esperado = item.pop("titulo_estoque", None)
+    revisao = item.pop("revisao", "")
     if not item["preco_brl"]:
         return "sem_preco"
+    if revisao:
+        return revisao
     if descricao is None:
         if not re.fullmatch(
             r"/15/DetalhesVeiculo\.aspx\?&?veiculo=\d+",
@@ -157,10 +271,7 @@ def conferir(item, buscar):
         titulo = ficha.select_one(".vehicle__title")
         if not preco or preco_brl(preco.get_text(strip=True)) != item["preco_brl"]:
             return "preco_divergente"
-        esperado = item["modelo"].replace("/", " ")
-        if not titulo or not re.fullmatch(
-            esperado + r" \d{4}/" + item["ano_informado"], titulo.get_text(strip=True)
-        ):
+        if not titulo or titulo.get_text(strip=True) != esperado:
             return "modelo_ou_ano_divergente"
         detalhes = ficha.select_one(".vehicle__details__content")
         descricao = detalhes.get_text(" ", strip=True) if detalhes else ""
@@ -168,10 +279,11 @@ def conferir(item, buscar):
 
 
 def extrair(fonte, html, data, buscar=baixar):
-    base, ler = FONTES[fonte]
+    fonte_atual = FONTES[fonte]
+    base = fonte_atual.url
     alvos = {r["modelo"] for r in piloto()}
     vistos = {}
-    for item in ler(BeautifulSoup(html, "html.parser"), base):
+    for item in fonte_atual.parser(BeautifulSoup(html, "html.parser"), base, buscar):
         if item["modelo"] not in alvos or not item["tracao"]:
             continue
         url = item["url"]
@@ -187,6 +299,12 @@ def extrair(fonte, html, data, buscar=baixar):
     linhas = []
     for item in vistos.values():
         status = conferir(item, buscar)
+        if (
+            status == "candidato"
+            and int(item["km"]) < 10000
+            and int(data[:4]) - int(item["ano_informado"]) >= 2
+        ):
+            status = "km_atipico"
         exibido = item.pop("preco_brl")
         linhas.append(
             dict(
@@ -202,14 +320,17 @@ def extrair(fonte, html, data, buscar=baixar):
 
 
 def main():
+    from .estoques import coletar_fonte
+
     data = datetime.now(ZoneInfo("America/Sao_Paulo")).date().isoformat()
     destino = LOCAL / "anuncios" / f"{data}.csv"
     if destino.exists():
         print(f"Já existe uma coleta para hoje em {destino}")
         return
     linhas = []
-    for fonte, (url, _) in FONTES.items():
-        linhas.extend(extrair(fonte, baixar(url), data))
+    for fonte in FONTES:
+        _, ofertas = coletar_fonte(fonte, data)
+        linhas.extend(ofertas)
     salvar(destino, linhas)
     print(dict(Counter(r["status"] for r in linhas)))
 

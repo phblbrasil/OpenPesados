@@ -12,17 +12,17 @@ Na raiz, com o ambiente Python do [README](README.md) ativo, use os seguintes co
 # Opcional. Incorporar os arquivos antigos de .local/anuncios/AAAA-MM-DD.csv
 python -m openpesados.historico importar
 
-# Atualizar as três fontes, gravar no banco e gerar os relatórios
+# Atualizar as fontes cadastradas, gravar no banco e gerar os relatórios
 python -m openpesados.historico coletar
 
-# Consultar a data mais recente ou reconstruir os relatórios sem acessar as lojas
+# Consultar a data mais recente ou reconstruir os relatórios sem acessar as fontes
 python -m openpesados.historico resumo
 python -m openpesados.historico exportar
 ```
 
-Abra `.local/relatorios/painel.html` em um navegador para filtrar por dia, modelo, tração, fonte e triagem. O arquivo contém as observações e funciona sem servidor. Recarregue a página após a coleta. O link de cada oferta abre a página pública do anunciante.
+Abra `.local/relatorios/painel.html` em um navegador para filtrar por dia, modelo, tração, canal, fonte e triagem. O arquivo contém as observações e funciona sem servidor. Recarregue a página após a coleta. O link de cada oferta abre a página pública do anunciante.
 
-Uma visita bem-sucedida por dia de São Paulo e por loja é suficiente. A rotina grava uma loja por transação. Se uma falha interromper a coleta, as demais lojas continuam e o processo termina com código 1. Executar `coletar` outra vez no mesmo dia tenta somente as pendentes.
+Uma visita bem-sucedida por dia de São Paulo e por fonte é suficiente. A rotina grava uma fonte por transação. Se uma falha interromper a coleta, as demais fontes continuam e o processo termina com código 1. Executar `coletar` outra vez no mesmo dia tenta somente as pendentes.
 
 ## Rotina diária opcional no Linux
 
@@ -42,7 +42,7 @@ A coleta está programada para 9h em America/Sao_Paulo. Em caso de erro, o servi
 
 ## Modelo de dados
 
-A chave é a combinação da loja com o identificador do anúncio. Nos estoques Volvo usamos o parâmetro `veiculo`. Na DAF usamos o sufixo alfanumérico final do endereço. Uma mudança de código pode originar um novo registro mesmo se o veículo continuar o mesmo.
+A chave é a combinação da fonte com o identificador do anúncio. Nos estoques paginados usamos o parâmetro `veiculo`. Na DAF Caminho usamos o sufixo alfanumérico do endereço. No Trucadão e em Caminhões e Carretas usamos o código numérico no fim do caminho da URL. Códigos iguais de fontes distintas permanecem separados. Uma mudança de código pode originar um novo registro mesmo se o veículo continuar o mesmo.
 
 O [esquema SQL](openpesados/historico.sql) contém as tabelas `coletas` e `observacoes`. A primeira registra cada tentativa, origem, horário de gravação, número de páginas de listagem concluídas e falha, quando houver. A segunda preserva a ficha de cada anúncio naquela coleta e valores em centavos inteiros. O preço candidato fica nulo nos registros que exigem revisão ou estão sem valor. Na importação, a data do CSV é a data da observação, e o horário de gravação indica apenas a entrada no banco.
 
@@ -51,12 +51,16 @@ Os relatórios CSV em `.local/relatorios/` correspondem às seguintes consultas.
 | Arquivo | O que mostra |
 |---|---|
 | `coletas.csv` | Tentativas, erros e cobertura de páginas por origem |
-| `historico.csv` | Uma observação por anúncio e dia. A visita ampliada tem prioridade sobre a amostra importada da mesma loja e data |
+| `historico.csv` | Uma observação por anúncio e dia. A visita ampliada tem prioridade sobre a amostra importada da mesma fonte e data |
 | `anuncios.csv` | Primeira e última observação, número de dias vistos e janela entre os extremos, inclusive |
-| `cobertura.csv` | Anúncios, candidatos, revisões e preços ausentes por dia, loja, modelo e tração |
+| `cobertura.csv` | Anúncios, candidatos, revisões e preços ausentes por dia, fonte, modelo e tração |
 | `variacoes.csv` | Mudanças entre preços candidatos do mesmo anúncio, modelo, tração e ano. Uma lacuna sem preço é ignorada |
 | `movimentos.csv` | Primeira ausência após observação e primeiro retorno após ausência, apenas nas visitas ampliadas bem-sucedidas |
 | `possiveis_republicacoes.csv` | Anúncios distintos com mesmo modelo, tração, ano, tipo de ano e km positivos na última leitura. Janelas sobrepostas sugerem duplicata. Um intervalo de até 30 dias sugere republicação |
+
+Para gerar o [CSV público de cobertura](dados/cobertura_ofertas.csv), rode `python -m openpesados.cobertura` após a coleta ou sincronização. O comando lê o SQLite em modo de consulta e agrupa contagens por dia, canal, modelo e tração. Os relatórios em `.local/` continuam privados.
+
+Em marketplaces, a oferta pode sair da vitrine ou do limite de páginas monitoradas. Interprete `nao_observado` e `reapareceu` somente em relação ao recorte descrito na [metodologia](METODOLOGIA.md).
 
 O intervalo de 30 dias é uma hipótese de triagem ajustável. Os pares não são fundidos automaticamente. Dias observados não medem o tempo até a venda. Mudanças de anúncio, de estoque ou da página podem afetar a série. Uma ausência nunca confirma uma venda.
 
@@ -66,7 +70,7 @@ Abra o arquivo com `sqlite3 .local/openpesados.sqlite3` ou um cliente SQLite.
 
 ```sql
 -- Anúncios candidatos de cada configuração no último dia
-SELECT modelo, tracao, count(*) AS anuncios, count(DISTINCT fonte) AS lojas
+SELECT modelo, tracao, count(*) AS anuncios, count(DISTINCT fonte) AS fontes
 FROM historico
 WHERE dia = (SELECT max(dia) FROM coletas) AND status = 'candidato'
 GROUP BY modelo, tracao
