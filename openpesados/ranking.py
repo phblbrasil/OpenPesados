@@ -26,6 +26,11 @@ def ranking():
         return list(csv.DictReader(arquivo))
 
 
+def mapa_buscas():
+    with (DADOS / "buscas_top20.csv").open(encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
 def selecionar(linhas):
     if len({r["modelo"] for r in linhas}) != 50:
         raise ValueError("São necessários 50 modelos distintos")

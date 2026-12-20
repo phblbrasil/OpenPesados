@@ -1,6 +1,5 @@
 """Buscas por versão nos dois portais. Só as fichas conferidas entram na ampliação."""
 
-import csv
 import re
 from decimal import Decimal
 from urllib.parse import quote, urlencode, urljoin
@@ -11,7 +10,7 @@ from .analise import REGIOES
 from .maquinas import BASE, dados
 from .marketplaces import produto_trucadao, texto
 from .normalizacao import preco_brl, tracao
-from .ranking import DADOS, ranking
+from .ranking import mapa_buscas, ranking
 
 TRUCADAO = "https://www.trucadao.com.br/venda/caminhoes-usados"
 CAVALO = "Cavalo mecânico"
@@ -21,8 +20,7 @@ INDEFINIDO = "Não informado"
 
 def buscas():
     segmentos = {r["modelo"]: r["segmento"] for r in ranking()}
-    with (DADOS / "buscas_top20.csv").open(encoding="utf-8") as f:
-        return [dict(r, segmento=segmentos[r["modelo"]]) for r in csv.DictReader(f)]
+    return [dict(r, segmento=segmentos[r["modelo"]]) for r in mapa_buscas()]
 
 
 def endereco(b):
