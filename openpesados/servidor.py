@@ -10,6 +10,7 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from .analise import preparar
 from .anuncios import catalogo
 from .historico import FUSO, VISOES
 from .postgres import coletar, registros, transacao
@@ -48,7 +49,13 @@ def painel(db, dia=None):
             (dia,),
         )
     )
+    publicacoes = dicionarios(
+        db.execute(
+            "SELECT fonte, codigo, modelo, publicado_em, consultado_em FROM publicacoes ORDER BY publicado_em"
+        )
+    )
     dados = {
+        "publicacoes": publicacoes,
         "fontes": catalogo(),
         "coletas": coletas,
         "historico": linhas,
@@ -60,7 +67,8 @@ def painel(db, dia=None):
             f'href="{tabela}.csv"', f'href="/api/painel?csv={tabela}"'
         )
     return modelo.replace("BASE LOCAL /", "SUPABASE /").replace(
-        "__DADOS__", json.dumps(dados, ensure_ascii=False).replace("<", r"\u003c")
+        "__DADOS__",
+        json.dumps(preparar(dados), ensure_ascii=False).replace("<", r"\u003c"),
     )
 
 

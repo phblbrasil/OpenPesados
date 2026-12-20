@@ -1,6 +1,6 @@
 # Como escolhemos o piloto
 
-Versão experimental de 20/12/2026. O objetivo é decidir onde investir na coleta de preços. A unidade de análise futura será um cavalo mecânico com modelo, tração, ano-modelo, quilometragem, região e data de observação conhecidos.
+Versão experimental de 20/12/2026. Veja a [análise estatística e as séries mensais de 2026](FASE2.md). O objetivo é decidir onde investir na coleta de preços. A unidade de análise futura será um cavalo mecânico com modelo, tração, ano-modelo, quilometragem, região e data de observação conhecidos.
 
 ## 1. Três medidas de mercado
 
@@ -51,7 +51,9 @@ Houve um valor de entrada com saldo a assumir, duas divergências de modelo e um
 
 Antes de estimar preços, precisamos ampliar a diversidade de vendedores, validar ano e localização, detectar republicações e separar anúncios de transações e leilões. Uma referência publicável deve detalhar amostra, dispersão, limitações e erro medido em transações posteriores.
 
-## 4. Expansão de 20/12/2026
+## 4. Primeira expansão de 20/12/2026
+
+A [fase 2](FASE2.md) registra a expansão regional posterior e os critérios das estatísticas. As tabelas abaixo preservam o ponto de partida da fase 2.
 
 Mantivemos os quatro modelos e as duas trações do piloto. As 16 fontes novas somaram 145 anúncios. O canal indica onde observamos a oferta. Um marketplace pode incluir vendedores que também anunciam no próprio site. A coluna de páginas conta listagens, excluindo as fichas individuais.
 
@@ -106,6 +108,6 @@ A [cobertura agregada](dados/cobertura_ofertas.csv) contém somente grupos obser
 
 ## 5. Proveniência e atualização
 
-Os PDFs e o ZIP têm hashes SHA-256 fixados no código. A notícia e os estoques HTML podem mudar. Os CSVs agregados registram esta edição. Para atualizar, confira o novo boletim, período, totais, layout, mapeamento e hashes, regenere os resultados e revise as diferenças em pull request.
+Os PDFs e o ZIP têm hashes SHA-256 fixados no código. As notícias e os estoques HTML podem mudar. Os CSVs agregados registram esta edição. Para atualizar, confira o novo boletim, período, totais, layout, mapeamento e hashes, regenere os resultados e revise as diferenças em pull request.
 
 As fontes externas mantêm suas condições de uso. O portal do RENAVAM indica domínio público para a base. Não presumimos licença de redistribuição dos anúncios. O coletor consulta robots.txt, limita a frequência por domínio e não requer login. Verifique os termos de cada fonte antes de ampliar a coleta. Dados individuais, HTML, fotos e contatos não devem ser enviados ao repositório.

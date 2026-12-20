@@ -14,9 +14,11 @@ import psycopg
 from . import historico
 from .anuncios import FONTES
 from .estoques import coletar_fonte
+from .publicacoes import CAMPOS as PUBLICACOES
 
 RAIZ = Path(__file__).resolve().parents[1]
 MIGRACAO = RAIZ / "supabase/migrations/20261220000100_historico.sql"
+MIGRACAO_PUBLICACOES = MIGRACAO.with_name("20261220000200_publicacoes.sql")
 COLETAS = "id, dia, fonte, origem, registrado_em, paginas, erro"
 OBS = (
     "coleta_id, codigo, modelo, tracao, ano_informado, tipo_ano, km, url, "
@@ -81,6 +83,15 @@ def migrar(local):
                 )
             remoto.execute("""SELECT setval('coletas_id_seq', coalesce(max(id),1),
                               max(id) IS NOT NULL) FROM coletas""")
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.publicacoes')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_PUBLICACOES.read_text(encoding="utf-8"))
+            with remoto.cursor() as cursor:
+                cursor.executemany(
+                    f"INSERT INTO publicacoes ({PUBLICACOES}) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                    local.execute(f"SELECT {PUBLICACOES} FROM publicacoes"),
+                )
         conferir(local, remoto)
 
 
@@ -96,6 +107,15 @@ def sincronizar(local):
         )
         if iniciais != coletas[: len(iniciais)]:
             raise ValueError("Histórico local divergente. Cópia preservada.")
+        consulta = f"SELECT {PUBLICACOES} FROM publicacoes"
+        arquivo = set(registros(remoto.execute(consulta)))
+        locais = set(local.execute(consulta))
+        if not locais <= arquivo:
+            raise ValueError("Publicações locais divergentes. Cópia preservada.")
+        local.executemany(
+            f"INSERT INTO publicacoes ({PUBLICACOES}) VALUES (?,?,?,?,?,?,?,?,?)",
+            sorted(arquivo - locais),
+        )
         novas = coletas[len(iniciais) :]
         if novas:
             local.executemany(
@@ -177,13 +197,15 @@ def main():
         with closing(historico.conectar()) as db:
             print(f"{sincronizar(db)} coletas novas")
         return
+    if args.acao == "migrar":
+        with closing(historico.conectar()) as db:
+            db.execute("BEGIN")
+            migrar(db)
+        return
     with closing(sqlite3.connect(f"file:{historico.BANCO}?mode=ro", uri=True)) as db:
         db.execute("BEGIN")
-        if args.acao == "migrar":
-            migrar(db)
-        else:
-            with transacao() as remoto:
-                conferir(db, remoto)
+        with transacao() as remoto:
+            conferir(db, remoto)
 
 
 if __name__ == "__main__":

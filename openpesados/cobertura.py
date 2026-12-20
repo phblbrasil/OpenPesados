@@ -4,6 +4,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
+from .analise import REGIOES, localidade
 from .anuncios import FONTES
 from .fontes import salvar
 from .historico import BANCO
@@ -25,6 +26,25 @@ def agregar(db):
     return [dict(zip(campos, linha, strict=True)) for linha in cursor]
 
 
+def regional(db):
+    db.create_function("uf_anuncio", 2, lambda f, u: localidade({"fonte": f, "url": u}))
+    cursor = db.execute("""
+        SELECT dia, uf_anuncio(fonte,url) AS uf, count(*), count(preco_anunciado_brl)
+        FROM historico GROUP BY dia, uf ORDER BY dia, uf
+    """)
+    return [
+        {
+            "dia": dia,
+            "regiao": REGIOES.get(uf, "Não informada"),
+            "uf": uf,
+            "anuncios": n,
+            "candidatos": c,
+        }
+        for dia, uf, n, c in cursor
+    ]
+
+
 if __name__ == "__main__":
     with closing(sqlite3.connect(f"file:{BANCO}?mode=ro", uri=True)) as db:
         salvar(Path("dados/cobertura_ofertas.csv"), agregar(db))
+        salvar(Path("dados/cobertura_uf.csv"), regional(db))

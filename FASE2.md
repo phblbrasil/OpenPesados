@@ -1,0 +1,68 @@
+# Fase 2 · Distribuição dos preços pedidos
+
+A pergunta inicial é quanto os vendedores pedem por caminhões de mesmo modelo, tração e ano-modelo em uma data. Uma referência de venda exigirá dados de transações e validação fora da amostra. O [código estatístico](openpesados/analise.py) e os [testes sintéticos](tests/test_fase2.py) permitem revisar as escolhas.
+
+## 1. Cobertura de 20/12/2026
+
+A expansão regional acrescentou 74 anúncios e 37 preços candidatos aos 178 anúncios já observados no dia. A coleta consolidada cobre 22 fontes e 60 páginas de listagem. Os dados individuais ficam no ambiente privado. As [contagens por canal e configuração](dados/cobertura_ofertas.csv) e a [cobertura por UF](dados/cobertura_uf.csv) são públicas.
+
+| Região do anúncio | Anúncios | Candidatos | UFs identificadas |
+|---|---:|---:|---|
+| Norte | 3 | 1 | PA, RO |
+| Nordeste | 22 | 11 | BA, CE, PE, RN |
+| Centro-Oeste | 22 | 6 | DF, GO, MS |
+| Sudeste | 61 | 31 | MG, RJ, SP |
+| Sul | 36 | 12 | PR, RS, SC |
+| Sem UF explícita | 108 | 51 | — |
+| **Total** | **252** | **112** | **15 UFs** |
+
+A UF vem do endereço público do anúncio nos três marketplaces. Em Máquinas de Construção conferimos também o estado declarado no cartão. Mantemos a UF vazia quando só conhecemos a sede da rede. A localização do anúncio, o estado de registro e a área de operação do caminhão são informações distintas.
+
+### Fontes acrescentadas
+
+- [Máquinas de Construção](https://www.maquinasdeconstrucao.com.br/venda/caminhao/daf/daf%20xf%20fts%20530/modelo/26656) forneceu 65 anúncios, dos quais 31 passaram na triagem. A rotina lê a primeira página nacional do XF FTS 530 e a primeira página de cada filtro estadual vinculado a essa busca. Para Volvo consultamos também BA, CE, DF, RJ e RN. Para DAF incluímos PE e RO. Exemplos regionais incluem [Ceará](https://www.maquinasdeconstrucao.com.br/venda-em-ce/caminhao/caminhao/volvo/marca/30) e [Rondônia](https://www.maquinasdeconstrucao.com.br/venda-em-ro/caminhao/caminhao/daf/marca/936). A rotina [confere cartões e fichas](openpesados/maquinas.py) e elimina repetições pelo identificador antes de visitar as fichas. Anúncios contraditórios entre listagens interrompem a fonte.
+- [Rodolatina](https://rodolatinaseminovos.com.br/seminovos/) forneceu seis anúncios candidatos de XF 530. Conferimos configuração, ano, km e valor. Um ano isolado fica como tipo não especificado. A chave local é o trecho final do endereço da oferta.
+- [Luvep](https://www.luvepseminovos.com.br/15/Estoque.aspx) acrescentou três ofertas em revisão por quilometragem ausente ou atípica.
+
+Trata-se de uma amostra de conveniência. A ordem nas buscas, os estoques das redes e a disponibilidade dos campos influenciam os resultados. Uma mesma unidade pode aparecer em mais de uma fonte. Não há ponderação por frota ou população.
+
+## 2. O que fazer com os 30 DAF XF 530 6x2
+
+A busca acrescentou 28 anúncios à configuração que antes tinha dois. São 15 preços candidatos, 11 anúncios sem preço e quatro em revisão. Entre os candidatos, 11 veículos de ano-modelo 2025 vieram de uma mesma loja e exibiram o mesmo preço. Outros três são de ano-modelo 2022. Um tem ano informado sem distinção entre fabricação e modelo.
+
+Nenhum grupo do XF 530 6x2 atingiu simultaneamente os critérios de volume e diversidade de origens. A prioridade é obter mais vendedores independentes para os mesmos anos, especialmente fora do Sudeste. Somar todos os anos em uma única mediana faria o resultado refletir principalmente a composição desse estoque.
+
+## 3. Como calculamos
+
+1. Trabalhamos com um dia de cada vez. Selecionamos anúncios candidatos com ano-modelo explícito e km positivos. Mantemos fora do cálculo leituras abaixo de 10 mil km quando a diferença entre ano de coleta e ano-modelo é de dois anos ou mais. A observação bruta permanece disponível.
+2. Agrupamos por modelo, tração e ano-modelo. Se a mesma quilometragem aparece mais de uma vez no grupo, retiramos todas as linhas coincidentes do cálculo. Essa regra conservadora pode excluir unidades distintas, sobretudo quando o vendedor arredonda os km.
+3. Contamos origens observáveis. Em Máquinas de Construção usamos o identificador textual da loja no endereço. Cada outra fonte forma um bloco. Um marketplace pode reunir vários vendedores e uma rede pode aparecer em canais diferentes. A contagem aproxima a diversidade e não comprova independência.
+4. Exibimos estatísticas quando sobram ao menos cinco ofertas de três origens e a maior origem responde por até metade das ofertas. Esses limites são hipóteses operacionais para a exploração. Não conferem precisão estatística por si sós.
+5. Para os preços ordenados, a mediana é o valor central ou a média dos dois centrais. Os quartis usam interpolação linear inclusiva na posição `(n - 1) × p`, com índice inicial zero e `p` igual a 0,25 ou 0,75. O intervalo entre os quartis descreve a metade central dos preços pedidos. Ele não mede a incerteza de uma previsão.
+
+O painel privado apresenta a distribuição nacional na aba **Análise de preços**. Os filtros geográficos valem para a aba **Ofertas**. A data selecionada controla as duas abas. Quatro dos 36 grupos com candidatos de ano e km elegíveis passaram nos filtros de diversidade e volume em 20/12.
+
+## 4. Mercado de 2026 e datas dos anúncios
+
+| Série | Cobertura | Interpretação |
+|---|---|---|
+| [Emplacamentos](dados/emplacamentos.csv) | Janeiro a novembro de 2026, além da edição de dezembro de 2025 | Top 10 acumulado de pesados em cada boletim da Fenabrave. A coluna mensal vem do boletim do próprio mês. Uma versão fora do top 10 fica sem observação. |
+| [Transferências da família Volvo FH](dados/transferencias_fh.csv) | Janeiro a novembro de 2026 | 31.217 transferências somando os onze boletins da FENAUTO. Cada linha contém a fonte original. A série não distingue potência nem tração. |
+| [Publicações recuperadas](dados/publicacoes_2026.csv) | Maio, junho, agosto, outubro e dezembro de 2026 | Nove publicações com data verificável. Meses ausentes são lacunas. |
+| Histórico privado de preços pedidos | 19 e 20 de dezembro de 2026 | 285 observações diárias. A mudança na quantidade de fontes impede interpretar a diferença entre dias como tendência de mercado. |
+
+Os [boletins da Fenabrave](https://www.fenabrave.org.br/portalv2/Conteudo/Emplacamentos) foram conferidos na página 40. O [extrator](openpesados/mercado.py) guarda os hashes e os totais acumulados por edição. A [edição de outubro](https://www.fenabrave.org.br/portal/files/2026_10_02%202.pdf#page=40) usa um nome de arquivo diferente. Preservamos as colunas mensais publicadas porque revisões podem alterar acumulados anteriores. Em [novembro](https://www.fenabrave.org.br/portal/files/2026_11_02.pdf#page=40), o XF 530 acumulava 2.838 unidades em todas as configurações. O dado não permite isolar o 6x2.
+
+No [boletim da FENAUTO de fevereiro](https://www.fenauto.org.br/news/mercado-de-veiculos-usados-mantem-ritmo-de-alta-em-fevereiro), o FH aparece em um bloco rotulado como comerciais leves. Usamos as 2.504 unidades atribuídas nominalmente ao FH e sinalizamos a inconsistência. O [boletim de janeiro](https://www.fenauto.org.br/news/vendas-de-veiculos-usados-recuam-no-inicio-de-2025) traz 2025 no endereço e 2026 no conteúdo. Conferimos competência e data de publicação.
+
+### O que foi possível recuperar
+
+A [rotina retrospectiva](openpesados/publicacoes.py) usa o campo de publicação indicado pela página pública de cada produto da Rodolatina e a data visível em três páginas institucionais do Sicoob. Entre estas há uma venda em conjunto com implementos. As fichas têm coberturas diferentes e permanecem fora da série diária retrospectiva. As seis ofertas da Rodolatina também aparecem na coleta corrente e são contadas só uma vez no dia.
+
+A tabela privada `publicacoes` registra `publicado_em`, `consultado_em` e `valor_na_consulta_centavos`. O valor consultado não comprova o preço original nem o fechamento. As capturas identificadas no Internet Archive para três sites não puderam ser lidas. Não imputamos preços anteriores nem tratamos data de atualização, ano-modelo, cadastro do anunciante ou ausência do anúncio como prova de transação.
+
+## 5. Próxima etapa matemática
+
+A primeira comparação deve usar a mediana do grupo como referência. Quando houver mais datas, anos e vendedores, testar uma regressão para o logaritmo do preço pedido com idade, quilometragem, modelo, tração, região e mês. Medir separadamente o efeito do envelhecimento e o da composição dos estoques. Evitar contar cada dia que uma oferta se repete como uma nova unidade independente.
+
+Reservar meses posteriores para teste e impedir que republicações do mesmo caminhão apareçam no treino e no teste. Repetir a avaliação retirando uma rede de cada vez. Comparar o erro absoluto mediano em reais e o erro percentual absoluto mediano com os da referência. Para estimar preço de venda, será necessária uma validação adicional com valores efetivamente transacionados.

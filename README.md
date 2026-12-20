@@ -19,16 +19,18 @@ A [FENAUTO](https://www.fenauto.org.br/news/venda-de-usados-supera-173-milhoes-e
 
 ## Base histórica de anúncios
 
-Em 20/12/2026 registramos **178 anúncios em 19 fontes**. A expansão acrescentou 145 anúncios e 57 preços candidatos às três fontes iniciais. A diferença de volume entre dias reflete a mudança de cobertura.
+Em 20/12/2026, a coleta passou a cobrir **252 anúncios em 22 fontes**. Na [fase 2](FASE2.md) iniciamos a análise de preços pedidos por modelo, tração e ano-modelo. Encontramos 30 anúncios de DAF XF 530 6x2 e 15 preços candidatos. A concentração em uma loja ainda impede calcular uma mediana para esse recorte.
 
 | Canal | Fontes | Anúncios | Preços candidatos | Sem preço | Em revisão |
 |---|---:|---:|---:|---:|---:|
-| Concessionárias | 6 | 51 | 19 | 23 | 9 |
-| Revendas | 11 | 48 | 26 | 0 | 22 |
-| Marketplaces | 2 | 79 | 30 | 0 | 49 |
-| **Total** | **19** | **178** | **75** | **23** | **80** |
+| Concessionárias | 7 | 54 | 19 | 23 | 12 |
+| Revendas | 12 | 54 | 32 | 0 | 22 |
+| Marketplaces | 3 | 144 | 61 | 19 | 64 |
+| **Total** | **22** | **252** | **112** | **42** | **98** |
 
-O [CSV de cobertura](dados/cobertura_ofertas.csv) mostra as contagens por dia, canal, modelo e tração. Quatro pares foram sinalizados como possíveis duplicatas. Uma oferta pode aparecer em mais de um canal e o preço pedido pode diferir do valor de venda. Consulte as [fontes e regras de coleta](METODOLOGIA.md#4-expansão-de-20122026) antes de comparar os grupos.
+Os CSVs de [cobertura por configuração](dados/cobertura_ofertas.csv) e [cobertura por região e UF](dados/cobertura_uf.csv) mostram o alcance da coleta. Há 144 anúncios com UF explícita em 15 unidades da Federação, nas cinco regiões. Quatro pares foram sinalizados como possíveis duplicatas.
+
+A série de 2026 reúne [emplacamentos mensais e acumulados](dados/emplacamentos.csv), [transferências da família Volvo FH](dados/transferencias_fh.csv) e [datas de publicação recuperadas](dados/publicacoes_2026.csv). A diferença no número de ofertas entre os dias 19 e 20 resulta da expansão das fontes. As datas de publicação não comprovam preços anteriores.
 
 O [histórico de ofertas](HISTORICO.md) acompanha ofertas, preços, ausências e possíveis republicações. A [instalação em nuvem](NUVEM.md) usa Supabase e Vercel com acesso restrito. A versão local gera `.local/relatorios/painel.html` e funciona sem servidor.
 
@@ -54,12 +56,14 @@ python -m openpesados.piloto
 
 # Apenas em instalações locais independentes. Para uma réplica, veja NUVEM.md
 python -m openpesados.historico coletar
+# Opcional. Levantamento de datas de publicação em 2026
+python -m openpesados.publicacoes
 
 # Regenerar as contagens públicas a partir da base local ou da réplica
 python -m openpesados.cobertura
 ```
 
-O módulo de frota baixa cerca de 137 MB na primeira execução e lê o ZIP em fluxo. Os documentos ficam em `.local/fontes/`. As ofertas ficam no banco SQLite `.local/openpesados.sqlite3`, fora do Git. Cada fonte já consultada com sucesso no dia é reutilizada. Veja como [importar arquivos antigos, agendar a rotina e consultar o banco](HISTORICO.md).
+O módulo de frota baixa cerca de 137 MB na primeira execução e lê o ZIP em fluxo. O arquivo de publicações é separado da coleta diária. Os documentos ficam em `.local/fontes/`. As ofertas ficam no banco SQLite `.local/openpesados.sqlite3`, fora do Git. Cada fonte já consultada com sucesso no dia é reutilizada. Veja como [importar arquivos antigos, agendar a rotina e consultar o banco](HISTORICO.md).
 
 ## Como contribuir
 

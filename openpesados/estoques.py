@@ -8,6 +8,7 @@ from bs4 import BeautifulSoup
 
 from .anuncios import FONTES, estoque, extrair
 from .fontes import AGENTE, verificar_acesso
+from .maquinas import maquinas
 from .marketplaces import listar_trucadao, trucadao
 
 
@@ -50,6 +51,17 @@ def coletar_fonte(fonte, dia, ler=None):
     if parser is trucadao:
         paginas, html = listar_trucadao(ler)
         return paginas, extrair(fonte, html, dia, ler)
+    if parser is maquinas:
+        paginas = 1
+
+        def consultar(link):
+            nonlocal paginas
+            if "/veiculo/" not in link:
+                paginas += 1
+            return ler(link)
+
+        linhas = extrair(fonte, ler(url), dia, consultar)
+        return paginas, linhas
     html = ler(url)
     if parser is not estoque:
         return 1, extrair(fonte, html, dia, ler)

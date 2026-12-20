@@ -15,14 +15,18 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 
+from .analise import preparar
 from .anuncios import FONTES, catalogo
 from .estoques import coletar_fonte
 from .fontes import LOCAL
+from .maquinas import ROTA as ROTA_MAQUINAS
 from .marketplaces import ROTA_CARRETAS, ROTA_TRUCADAO
+from .rodolatina import ROTA as ROTA_RODOLATINA
 
 BANCO = LOCAL / "openpesados.sqlite3"
 FUSO = ZoneInfo("America/Sao_Paulo")
 VISOES = (
+    "publicacoes",
     "historico",
     "anuncios",
     "cobertura",
@@ -41,7 +45,10 @@ def conectar(caminho=BANCO):
     if versao == 0:
         sql = Path(__file__).with_suffix(".sql").read_text(encoding="utf-8")
         db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
-    elif versao != 1:
+    if versao in (0, 1):
+        sql = Path(__file__).with_name("publicacoes.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    elif versao != 2:
         db.close()
         raise ValueError("Versão de banco incompatível")
     return db
@@ -55,6 +62,12 @@ def codigo(fonte, url):
         resultado = re.fullmatch(r"/seminovos/[\w-]+-([A-Za-z0-9]+)/?", partes.path)
         if resultado:
             return resultado[1]
+    elif fonte == "rodolatina":
+        if resultado := ROTA_RODOLATINA.fullmatch(partes.path):
+            return resultado[1]
+    elif fonte == "maquinas":
+        if resultado := ROTA_MAQUINAS.fullmatch(partes.path):
+            return resultado["id"]
     elif fonte in ("trucadao", "carretas"):
         rota = ROTA_TRUCADAO if fonte == "trucadao" else ROTA_CARRETAS
         if resultado := rota.fullmatch(partes.path):
@@ -189,6 +202,7 @@ def painel(db, pasta):
     dados = {"fontes": catalogo()}
     for nome, consulta in {
         "coletas": "SELECT dia, fonte, origem, erro FROM coletas ORDER BY id",
+        "publicacoes": "SELECT fonte, codigo, modelo, publicado_em, consultado_em FROM publicacoes ORDER BY publicado_em",
         "historico": """SELECT h.*, v.variacao_brl, v.dia_anterior
             FROM historico h LEFT JOIN variacoes v USING (fonte, codigo, dia)
             ORDER BY modelo, tracao, ano_informado DESC, km""",
@@ -197,7 +211,7 @@ def painel(db, pasta):
         campos = [c[0] for c in cursor.description]
         dados[nome] = [dict(zip(campos, linha, strict=True)) for linha in cursor]
     template = Path(__file__).with_name("painel.html").read_text(encoding="utf-8")
-    conteudo = json.dumps(dados, ensure_ascii=False).replace("<", r"\u003c")
+    conteudo = json.dumps(preparar(dados), ensure_ascii=False).replace("<", r"\u003c")
     tmp = pasta / "painel.tmp"
     tmp.write_text(template.replace("__DADOS__", conteudo), encoding="utf-8")
     tmp.replace(pasta / "painel.html")

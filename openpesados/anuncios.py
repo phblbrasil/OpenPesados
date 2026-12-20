@@ -13,9 +13,12 @@ from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 
 from .fontes import LOCAL, abrir, salvar, verificar_acesso
+from .maquinas import FTS, maquinas
 from .marketplaces import BUSCAS_TRUCADAO, CARRETAS, carretas, trucadao
 from .normalizacao import modelo_estoque, preco_brl, revisar_atributos, tracao
 from .piloto import piloto
+from .rodolatina import BASE as RODOLATINA
+from .rodolatina import rodolatina
 
 TREVISO = "https://trevisoseminovos.com.br/15/Estoque.aspx"
 CAMPO = "https://www.caminhoesusadosseminovos.com.br/15/estoque.aspx?marca=30&tipo=1"
@@ -105,6 +108,14 @@ class Fonte:
 
 FONTES = {
     "trucadao": Fonte("Trucadão", "Marketplace", BUSCAS_TRUCADAO[0], trucadao),
+    "maquinas": Fonte("Máquinas de Construção", "Marketplace", FTS, maquinas),
+    "rodolatina": Fonte("Rodolatina", "Revenda", RODOLATINA, rodolatina),
+    "luvep": Fonte(
+        "Luvep",
+        "Concessionária",
+        "https://www.luvepseminovos.com.br/15/Estoque.aspx",
+        estoque,
+    ),
     "carretas": Fonte("Caminhões e Carretas", "Marketplace", CARRETAS, carretas),
     "treviso": Fonte("Treviso", "Concessionária", TREVISO, estoque),
     "campo_mourao": Fonte("Campo Mourão", "Revenda", CAMPO, estoque),

@@ -20,6 +20,56 @@ EDICOES = {
         49488,
         "a0be3dcbd504f3774d3facba7882eeccac82b683aeedd5ee1531cb1a05d43eab",
     ),
+    "2026-01": (
+        "Janeiro/2026",
+        2703,
+        "0300494d57f731299645439742fda9484d5cc35637ec7902ae5cb59ce696dbe4",
+    ),
+    "2026-02": (
+        "Fevereiro/2026",
+        5481,
+        "e7d962b956607b7f0005ad0edda8faad5dc2e397381f003bb3b0e257f01808cd",
+    ),
+    "2026-03": (
+        "Março/2026",
+        9618,
+        "2127128785ae5266c384b83e0627299d2e37176f01c3d12fe366f40e708a4515",
+    ),
+    "2026-04": (
+        "Abril/2026",
+        13208,
+        "c0645d4fe2ee5254881a8ba029ef954d345531814278d7a6875f012f89229184",
+    ),
+    "2026-05": (
+        "Maio/2026",
+        16151,
+        "09bb4774998a7cec362b38d54689c3a9a0e97543d9e396fd832ad5529d485d0c",
+    ),
+    "2026-06": (
+        "Junho/2026",
+        20636,
+        "8c9f0e6ce9b0ebd43a201f13eb827de8fcd73543d8adffee671e058aa187ffb7",
+    ),
+    "2026-07": (
+        "Julho/2026",
+        26013,
+        "996d04f814bd176381a50bbc373c5c55a83e56d491eec05ff369e4df297b5a53",
+    ),
+    "2026-08": (
+        "Agosto/2026",
+        30321,
+        "299260bb4bdcf7754fe1d58bd41916368c19e749445d42c3b70e48ac2f1ee630",
+    ),
+    "2026-09": (
+        "Setembro/2026",
+        34769,
+        "5b2e267ea04bd82393b96c7ffb8b61d4abc95373d0c422a7f7e664ab5d6b00af",
+    ),
+    "2026-10": (
+        "Outubro/2026",
+        38908,
+        "5dd0aa3829e0ed34d628b3c5360f63dd3b8670b57d01af4b5379db122777fb64",
+    ),
     "2026-11": (
         "Novembro/2026",
         42339,
@@ -40,7 +90,7 @@ def emplacamentos(texto, periodo):
         if not re.match(r"\s*\d+[º°]", linha):
             continue
         ordem, resto = linha.split(maxsplit=1)
-        modelo, _, _, acumulado, participacao = resto.rsplit(maxsplit=4)
+        modelo, _, mes, acumulado, participacao = resto.rsplit(maxsplit=4)
         quantidade = int(acumulado.replace(".", ""))
         percentual = float(participacao.removesuffix("%").replace(",", "."))
         if abs(percentual - 100 * quantidade / total) > 0.0051:
@@ -50,6 +100,7 @@ def emplacamentos(texto, periodo):
                 "ate": periodo,
                 "posicao": int(ordem[:-1]),
                 "modelo": modelo,
+                "emplacamentos_mes": int(mes.replace(".", "")),
                 "emplacamentos_acumulados": quantidade,
                 "total_pesados": total,
             }
@@ -91,11 +142,74 @@ def transferencias(html):
     return linhas
 
 
+BOLETINS_FH = [
+    "vendas-de-veiculos-usados-recuam-no-inicio-de-2025",
+    "mercado-de-veiculos-usados-mantem-ritmo-de-alta-em-fevereiro",
+    "setor-de-carros-usados-acelera-em-marco",
+    "vendas-de-veiculos-usados-tem-alta",
+    "vendas-de-carros-usados-crescem-em-maio",
+    "mercado-de-veiculos-usados-mantem-estabilidade-em-junho",
+    "mercado-de-carros-usados-cresce-107-em-julho",
+    "mercado-de-veiculos-usados-cresce-64-no-ano-fenauto-espera",
+    "segmento-de-veiculos-usados-registra-pequena-retracao-em-setembro",
+    "mercado-de-veiculos-usados-registra-oscilacao-em-outubro",
+    "venda-de-usados-supera-173-milhoes-e-se-aproxima-de-novo-recorde",
+]
+
+
+def familia_fh(html, mes):
+    """Uma contagem mensal da família. Conferir competência e data do boletim."""
+    texto = " ".join(
+        " ".join(BeautifulSoup(html, "html.parser").stripped_strings).split()
+    )
+    meses = [
+        "janeiro",
+        "fevereiro",
+        "março",
+        "abril",
+        "maio",
+        "junho",
+        "julho",
+        "agosto",
+        "setembro",
+        "outubro",
+        "novembro",
+        "dezembro",
+    ]
+    if meses[mes - 1] not in texto.lower() or not re.search(
+        rf"Press releases \d{{2}} {meses[mes]} 2026", texto, re.IGNORECASE
+    ):
+        raise ValueError("Período inesperado na série da FENAUTO")
+    padrao = r"\bVolvo\s*[-–]?\s*FH\b[^0-9]{0,60}(\d{1,3}\.\d{3})\b"
+    valores = re.findall(padrao, texto, re.IGNORECASE)
+    if len(valores) != 1:
+        raise ValueError("Transferências Volvo FH ausentes ou ambíguas")
+    return int(valores[0].replace(".", ""))
+
+
+def serie_fh():
+    linhas = []
+    for mes, slug in enumerate(BOLETINS_FH, 1):
+        url = "https://www.fenauto.org.br/news/" + slug
+        arquivo = "usados.html" if mes == 11 else f"fenauto_2026_{mes:02}.html"
+        html = documento(arquivo, url).read_text(encoding="utf-8")
+        linhas.append(
+            {
+                "mes": f"2026-{mes:02}",
+                "familia": "VOLVO FH",
+                "transferencias": familia_fh(html, mes),
+                "fonte": url,
+            }
+        )
+    return linhas
+
+
 def main():
     novos = []
     for periodo, (_, _, sha) in EDICOES.items():
         nome = periodo.replace("-", "_") + "_02.pdf"
-        pdf = documento(nome, FENABRAVE + nome, sha)
+        url = FENABRAVE + ("2026_10_02%202.pdf" if periodo == "2026-10" else nome)
+        pdf = documento(nome, url, sha)
         texto = subprocess.check_output(
             ["pdftotext", "-layout", "-f", "40", "-l", "40", pdf, "-"], encoding="utf-8"
         )
@@ -103,6 +217,7 @@ def main():
     usados = transferencias(
         documento("usados.html", FENAUTO).read_text(encoding="utf-8")
     )
+    salvar(Path("dados/transferencias_fh.csv"), serie_fh())
     salvar(Path("dados/emplacamentos.csv"), novos)
     salvar(Path("dados/transferencias.csv"), usados)
 

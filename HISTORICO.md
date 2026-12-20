@@ -20,7 +20,7 @@ python -m openpesados.historico resumo
 python -m openpesados.historico exportar
 ```
 
-Abra `.local/relatorios/painel.html` em um navegador para filtrar por dia, modelo, tração, canal, fonte e triagem. O arquivo contém as observações e funciona sem servidor. Recarregue a página após a coleta. O link de cada oferta abre a página pública do anunciante.
+Abra `.local/relatorios/painel.html` em um navegador para filtrar por dia, modelo, tração, região, UF, canal, fonte e triagem. O arquivo contém as observações e funciona sem servidor. Recarregue a página após a coleta. O link de cada oferta abre a página pública do anunciante.
 
 Uma visita bem-sucedida por dia de São Paulo e por fonte é suficiente. A rotina grava uma fonte por transação. Se uma falha interromper a coleta, as demais fontes continuam e o processo termina com código 1. Executar `coletar` outra vez no mesmo dia tenta somente as pendentes.
 
@@ -44,12 +44,21 @@ A coleta está programada para 9h em America/Sao_Paulo. Em caso de erro, o servi
 
 A chave é a combinação da fonte com o identificador do anúncio. Nos estoques paginados usamos o parâmetro `veiculo`. Na DAF Caminho usamos o sufixo alfanumérico do endereço. No Trucadão e em Caminhões e Carretas usamos o código numérico no fim do caminho da URL. Códigos iguais de fontes distintas permanecem separados. Uma mudança de código pode originar um novo registro mesmo se o veículo continuar o mesmo.
 
-O [esquema SQL](openpesados/historico.sql) contém as tabelas `coletas` e `observacoes`. A primeira registra cada tentativa, origem, horário de gravação, número de páginas de listagem concluídas e falha, quando houver. A segunda preserva a ficha de cada anúncio naquela coleta e valores em centavos inteiros. O preço candidato fica nulo nos registros que exigem revisão ou estão sem valor. Na importação, a data do CSV é a data da observação, e o horário de gravação indica apenas a entrada no banco.
+O [esquema SQL](openpesados/historico.sql) define as tabelas diárias `coletas` e `observacoes`. A primeira registra cada tentativa, origem, horário de gravação, número de páginas de listagem concluídas e falha, quando houver. A segunda preserva a ficha de cada anúncio naquela coleta e valores em centavos inteiros. O preço candidato fica nulo nos registros que exigem revisão ou estão sem valor. Na importação, a data do CSV é a data da observação, e o horário de gravação indica apenas a entrada no banco.
+
+### Publicações de 2026
+
+A [migração local](openpesados/publicacoes.sql) acrescenta a tabela `publicacoes` ao abrir o SQLite de versão 1. Em instalações locais independentes, `python -m openpesados.publicacoes` registra as publicações recuperadas e gera contagens por mês, fonte, modelo e contexto. Em réplicas, use somente a sincronização. A consulta é avulsa. A chave inclui a fonte, o código e a data de consulta. Para contar publicações em consultas repetidas, use pares distintos de fonte e código.
+
+O valor em centavos corresponde à data da consulta. Uma mesma oferta pode estar tanto nesta tabela quanto nas observações diárias. Não some os dois conjuntos. A [metodologia da fase 2](FASE2.md) detalha a amostragem e as diferenças entre as datas.
+
+## Relatórios
 
 Os relatórios CSV em `.local/relatorios/` correspondem às seguintes consultas.
 
 | Arquivo | O que mostra |
 |---|---|
+| `publicacoes.csv` | Publicação, consulta, contexto, modelo e valor exibido no dia da consulta |
 | `coletas.csv` | Tentativas, erros e cobertura de páginas por origem |
 | `historico.csv` | Uma observação por anúncio e dia. A visita ampliada tem prioridade sobre a amostra importada da mesma fonte e data |
 | `anuncios.csv` | Primeira e última observação, número de dias vistos e janela entre os extremos, inclusive |
@@ -58,7 +67,7 @@ Os relatórios CSV em `.local/relatorios/` correspondem às seguintes consultas.
 | `movimentos.csv` | Primeira ausência após observação e primeiro retorno após ausência, apenas nas visitas ampliadas bem-sucedidas |
 | `possiveis_republicacoes.csv` | Anúncios distintos com mesmo modelo, tração, ano, tipo de ano e km positivos na última leitura. Janelas sobrepostas sugerem duplicata. Um intervalo de até 30 dias sugere republicação |
 
-Para gerar o [CSV público de cobertura](dados/cobertura_ofertas.csv), rode `python -m openpesados.cobertura` após a coleta ou sincronização. O comando lê o SQLite em modo de consulta e agrupa contagens por dia, canal, modelo e tração. Os relatórios em `.local/` continuam privados.
+Para gerar o [CSV público de cobertura](dados/cobertura_ofertas.csv), rode `python -m openpesados.cobertura` após a coleta ou sincronização. O comando lê o SQLite em modo de consulta e agrupa contagens por dia, canal, modelo e tração. Também gera [contagens regionais](dados/cobertura_uf.csv). Os relatórios em `.local/` continuam privados.
 
 Em marketplaces, a oferta pode sair da vitrine ou do limite de páginas monitoradas. Interprete `nao_observado` e `reapareceu` somente em relação ao recorte descrito na [metodologia](METODOLOGIA.md).
 

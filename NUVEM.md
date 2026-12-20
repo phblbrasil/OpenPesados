@@ -18,9 +18,13 @@ python -m openpesados.postgres migrar
 python -m openpesados.postgres conferir
 ```
 
-O primeiro comando aplica [a migração](supabase/migrations/20261220000100_historico.sql) em transação e copia tentativas, inclusive falhas, e observações, mantendo os identificadores. Só cria o esquema quando ele ainda não existe. Em caso de divergência na carga inicial, a transação é revertida. Repetir o comando com o esquema existente apenas confere os dados. O segundo comando compara tabelas e consultas usando o papel da aplicação.
+O primeiro comando aplica [a migração do histórico](supabase/migrations/20261220000100_historico.sql) em transação e copia tentativas, inclusive falhas, e observações, mantendo os identificadores. Só cria o esquema quando ele ainda não existe. A [migração de publicações](supabase/migrations/20261220000200_publicacoes.sql) também se aplica a instalações existentes, em transação, quando a tabela ainda não existe. Antes de atualizar uma instalação com histórico remoto, sincronize a réplica na versão anterior e faça backup. Em caso de divergência na carga inicial, a transação é revertida. Repetir o comando com o esquema existente apenas confere os dados. O segundo comando compara tabelas e consultas usando o papel da aplicação.
 
 As tabelas ficam no esquema privado `openpesados`, com RLS habilitada. Os papéis `anon` e `authenticated` não recebem acesso ao esquema. As transações da aplicação assumem o papel `openpesados_app`, limitado a leitura e inclusão. A integração fornece credenciais administrativas ao servidor, portanto somente código revisado deve ser publicado. As conexões verificam a identidade do servidor com o [certificado público da Supabase](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt).
+
+### Recuperar datas de publicação
+
+Depois da migração, `python -m openpesados.publicacoes --supabase` consulta os registros públicos da [fase 2](FASE2.md) e os armazena em `openpesados.publicacoes`. Essa rotina é avulsa. Em seguida, execute `python -m openpesados.postgres sincronizar` e `python -m openpesados.postgres conferir`. O painel oferece um CSV privado dessas publicações na aba Mercado 2026.
 
 ## Publicação e operação
 
