@@ -21,7 +21,7 @@ A [FENAUTO](https://www.fenauto.org.br/news/venda-de-usados-supera-173-milhoes-e
 
 Em 19/12/2026 percorremos seis páginas de três estoques públicos. Entre os **33 anúncios**, 18 passaram pela triagem inicial, 11 estavam sem preço e quatro exigiram revisão. Dois pares podem representar duplicatas. Os veículos têm diferentes anos e quilometragens.
 
-O [histórico local](HISTORICO.md) acompanha ofertas, preços, ausências e possíveis republicações. O painel é gerado em `.local/relatorios/painel.html` e funciona sem servidor.
+O [histórico de ofertas](HISTORICO.md) acompanha ofertas, preços, ausências e possíveis republicações. A [instalação em nuvem](NUVEM.md) usa Supabase e Vercel com acesso restrito. A versão local gera `.local/relatorios/painel.html` e funciona sem servidor.
 
 Veja a [metodologia e as limitações](METODOLOGIA.md), o [recorte selecionado](dados/piloto.csv), o [ranking de novos](dados/emplacamentos.csv), as [transferências de usados](dados/transferencias.csv) e a frota [nacional](dados/frota.csv) e [por UF](dados/frota_uf.csv).
 
@@ -43,7 +43,7 @@ python -m openpesados.mercado
 python -m openpesados.frota
 python -m openpesados.piloto
 
-# Consultar os estoques atuais, sujeitos a mudanças
+# Apenas em instalações locais independentes. Para uma réplica, veja NUVEM.md
 python -m openpesados.historico coletar
 ```
 

@@ -1,5 +1,7 @@
 # Base histórica de ofertas
 
+Este guia descreve a operação local independente. Se a coleta já roda na Vercel, use [a sincronização do Supabase](NUVEM.md) para atualizar a cópia local.
+
 O banco SQLite fica em `.local/openpesados.sqlite3`. Qualquer pessoa pode reproduzir o processo em uma instalação própria. Os anúncios individuais, as cópias locais e os relatórios não entram no Git. O histórico de uma nova instalação começa na primeira consulta ou importação.
 
 ## Operação

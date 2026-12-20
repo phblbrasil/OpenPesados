@@ -88,27 +88,30 @@ def registrar(db, dia, fonte, origem, paginas, linhas, erro=None):
             ),
         ).lastrowid
         for r in linhas:
-            if r["data_coleta"] != dia or r["fonte"] != fonte:
-                raise ValueError("Data ou fonte diferente da coleta")
             db.execute(
                 """INSERT INTO observacoes
                    (coleta_id, codigo, modelo, tracao, ano_informado, tipo_ano, km,
                     url, status, exibido_centavos, preco_centavos)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (
-                    coleta,
-                    codigo(fonte, r["url"]),
-                    r["modelo"],
-                    r["tracao"],
-                    int(r["ano_informado"]),
-                    r["tipo_ano"],
-                    int(r["km"]) if r["km"] else None,
-                    r["url"],
-                    r["status"],
-                    centavos(r["valor_exibido_brl"]),
-                    centavos(r["preco_anunciado_brl"]),
-                ),
+                (coleta, *valores(dia, fonte, r)),
             )
+
+
+def valores(dia, fonte, r):
+    if r["data_coleta"] != dia or r["fonte"] != fonte:
+        raise ValueError("Data ou fonte diferente da coleta")
+    return (
+        codigo(fonte, r["url"]),
+        r["modelo"],
+        r["tracao"],
+        int(r["ano_informado"]),
+        r["tipo_ano"],
+        int(r["km"]) if r["km"] else None,
+        r["url"],
+        r["status"],
+        centavos(r["valor_exibido_brl"]),
+        centavos(r["preco_anunciado_brl"]),
+    )
 
 
 def concluida(db, dia, fonte, origem):

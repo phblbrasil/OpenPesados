@@ -1,0 +1,11 @@
+.local/
+.venv/
+.env*
+*.sqlite3*
+**/__pycache__/
+tests/
+.ruff_cache/
+scripts/
+**/*.md
+supabase/
+__pycache__/

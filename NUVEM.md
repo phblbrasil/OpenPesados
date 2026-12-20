@@ -1,0 +1,46 @@
+# OpenPesados na Vercel e no Supabase
+
+A instalação em nuvem usa o PostgreSQL do Supabase como fonte do histórico. A Vercel serve o painel privado e executa os coletores. A [versão SQLite](HISTORICO.md) pode funcionar de forma independente ou como cópia local. Use um único coletor principal.
+
+## Configurar um ambiente próprio
+
+1. Use um projeto Supabase dedicado. No projeto Vercel, habilite **Vercel Authentication** com escopo **All Deployments** antes de publicar. A autenticação do painel e das exportações depende desse controle do projeto. Publicar sem ele expõe os anúncios.
+2. Conecte a [integração Supabase do Marketplace](https://supabase.com/docs/guides/integrations/vercel-marketplace) a produção e desenvolvimento. Não vincule a base real a previews de código de terceiros. O projeto operado pelo OpenPesados usa a região de São Paulo.
+3. Na raiz, use o ambiente Python do [README](README.md). Confira o destino com `vercel whoami`, `vercel link` e `vercel env ls`. Baixe as variáveis de desenvolvimento com `vercel env pull .env.local`. Mantenha esse arquivo privado.
+4. Verifique as chaves `POSTGRES_URL_NON_POOLING` para a migração e `POSTGRES_URL` para consultas e gravações. Confira se elas apontam para o mesmo projeto. Defina `CRON_SECRET` como segredo aleatório em produção, sem prefixo público. A [Vercel envia o segredo automaticamente](https://vercel.com/docs/cron-jobs/manage-cron-jobs) nas chamadas agendadas.
+
+## Carga inicial e conferência
+
+Suspenda qualquer agendamento local de coleta durante a migração. Preserve um backup privado. Para iniciar sem histórico, `python -m openpesados.historico resumo` cria o SQLite vazio.
+
+```sh
+python -m openpesados.postgres migrar
+python -m openpesados.postgres conferir
+```
+
+O primeiro comando aplica [a migração](supabase/migrations/20261220000100_historico.sql) em transação e copia tentativas, inclusive falhas, e observações, mantendo os identificadores. Só cria o esquema quando ele ainda não existe. Em caso de divergência na carga inicial, a transação é revertida. Repetir o comando com o esquema existente apenas confere os dados. O segundo comando compara tabelas e consultas usando o papel da aplicação.
+
+As tabelas ficam no esquema privado `openpesados`, com RLS habilitada. Os papéis `anon` e `authenticated` não recebem acesso ao esquema. As transações da aplicação assumem o papel `openpesados_app`, limitado a leitura e inclusão. A integração fornece credenciais administrativas ao servidor, portanto somente código revisado deve ser publicado. As conexões verificam a identidade do servidor com o [certificado público da Supabase](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt).
+
+## Publicação e operação
+
+Faça o deploy de produção com `vercel deploy --prod` a partir da raiz vinculada. Confirme a proteção do domínio e a lista de Cron Jobs. Não inclua arquivos locais, bancos, chaves ou relatórios no deploy. Os arquivos de configuração no Git não habilitam a proteção de acesso da Vercel por conta própria.
+
+| Rota | Uso |
+|---|---|
+| `/` | Exibe a data mais recente. A seleção de outro dia consulta o servidor |
+| `/api/painel?csv=historico` | Exporta o histórico completo em CSV. O seletor aceita apenas a lista de relatórios definida no código |
+| `/api/coleta` | Verifica a autorização do Cron e busca as lojas ainda pendentes no dia |
+
+O [agendamento](vercel.json) está em UTC. A coleta inicia às 9h de Brasília, com duas verificações às 9h15 e 9h30. Lojas já concluídas no dia são ignoradas. Monitore falhas em `coletas.csv` e nos logs da Vercel. Uma falha de rede ou de layout não indica retirada ou venda.
+
+## Manter uma cópia local
+
+```sh
+python -m openpesados.postgres sincronizar
+python -m openpesados.postgres conferir
+# Opcional em Linux com systemd de usuário
+./scripts/instalar-coleta.sh replica
+```
+
+A sincronização acrescenta registros do Supabase ao SQLite, sem realizar nova raspagem, e atualiza os relatórios locais. O comando interrompe a cópia se os metadados das coletas locais divergirem da sequência remota. O modo `replica` substitui a rotina local anterior e executa às 9h40 de Brasília. Se o computador estiver desligado, o histórico continua sendo formado na nuvem. Preservar a cópia local é útil para recuperação, mas uma cópia incremental sozinha não substitui backups periódicos independentes.

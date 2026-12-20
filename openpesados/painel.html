@@ -117,6 +117,10 @@ function render(){
  el('nota').textContent=amostra.length?'* A loja informa apenas o ano, sem indicar se é de fabricação ou de modelo. Os totais contam anúncios, que podem se referir ao mesmo veículo.':'Nenhum anúncio para estes filtros.';
 }
 document.querySelectorAll('select').forEach(s=>s.onchange=render);
+if(dados.diaServidor){
+ el('dia').value=dados.diaServidor;
+ el('dia').onchange=()=>location.assign('/?dia='+encodeURIComponent(el('dia').value));
+}
 el('limpar').onclick=()=>{for(const k of [...campos,'triagem']) el(k).value='';render()};
 render();
 </script>

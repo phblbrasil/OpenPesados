@@ -9,7 +9,19 @@ cd "$raiz"
 case "$raiz" in
   *[%\"\\\$]*) echo 'O caminho do projeto contém caracteres reservados do systemd.' >&2; exit 1 ;;
 esac
-.venv/bin/python -c 'import openpesados.historico'
+case "${1:-local}" in
+    local)
+        .venv/bin/python -c 'import openpesados.historico'
+        tarefa="openpesados.historico coletar"
+        horario="09:00:00"
+        ;;
+    replica)
+        .venv/bin/python -m openpesados.postgres sincronizar
+        tarefa="openpesados.postgres sincronizar"
+        horario="09:40:00"
+        ;;
+    *) echo "Uso: $0 [local|replica]" >&2; exit 1 ;;
+esac
 mkdir -p "$destino"
 for tipo in service timer; do
     unidade="$destino/$nome.$tipo"
@@ -21,14 +33,14 @@ done
 cat > "$destino/$nome.service" <<UNIT
 # OpenPesados $raiz
 [Unit]
-Description=Coletar anúncios do OpenPesados
+Description=Atualizar a base do OpenPesados
 StartLimitIntervalSec=1h
 StartLimitBurst=3
 
 [Service]
 Type=oneshot
 WorkingDirectory=$raiz
-ExecStart="$raiz/.venv/bin/python" -m openpesados.historico coletar
+ExecStart="$raiz/.venv/bin/python" -m $tarefa
 UMask=0077
 NoNewPrivileges=yes
 TimeoutStartSec=20min
@@ -41,7 +53,7 @@ cat > "$destino/$nome.timer" <<UNIT
 Description=Atualizar diariamente a base local do OpenPesados
 
 [Timer]
-OnCalendar=*-*-* 09:00:00 America/Sao_Paulo
+OnCalendar=*-*-* $horario America/Sao_Paulo
 Persistent=true
 AccuracySec=1min
 
@@ -50,5 +62,6 @@ WantedBy=timers.target
 UNIT
 systemd-analyze --user verify "$destino/$nome.service" "$destino/$nome.timer"
 systemctl --user daemon-reload
-systemctl --user enable --now "$nome.timer"
+systemctl --user enable "$nome.timer"
+systemctl --user restart "$nome.timer"
 systemctl --user list-timers "$nome.timer"

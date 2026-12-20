@@ -1,0 +1,122 @@
+"""Painel privado atrás de Vercel Authentication e rotina com segredo próprio."""
+
+import csv
+import hmac
+import io
+import json
+import os
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from .historico import FUSO, VISOES
+from .postgres import coletar, registros, transacao
+
+
+def autorizado(header):
+    segredo = os.environ.get("CRON_SECRET")
+    return bool(
+        segredo
+        and header
+        and hmac.compare_digest(header.encode(), f"Bearer {segredo}".encode())
+    )
+
+
+def dicionarios(cursor):
+    campos = [c.name for c in cursor.description]
+    return [dict(zip(campos, linha, strict=True)) for linha in registros(cursor)]
+
+
+def painel(db, dia=None):
+    coletas = dicionarios(
+        db.execute("SELECT dia, fonte, origem, erro FROM coletas ORDER BY id")
+    )
+    dias = {c["dia"] for c in coletas}
+    if dia is None:
+        dia = max(dias, default=None)
+    elif dia not in dias:
+        raise ValueError("Dia sem coleta")
+    linhas = dicionarios(
+        db.execute(
+            """
+        SELECT h.*, v.variacao_brl, v.dia_anterior
+        FROM historico h LEFT JOIN variacoes v USING (fonte,codigo,dia)
+        WHERE h.dia=%s ORDER BY modelo,tracao,ano_informado DESC,km
+    """,
+            (dia,),
+        )
+    )
+    dados = {"coletas": coletas, "historico": linhas, "diaServidor": dia}
+    modelo = Path(__file__).with_name("painel.html").read_text(encoding="utf-8")
+    for tabela in VISOES:
+        modelo = modelo.replace(
+            f'href="{tabela}.csv"', f'href="/api/painel?csv={tabela}"'
+        )
+    return modelo.replace("BASE LOCAL /", "SUPABASE /").replace(
+        "__DADOS__", json.dumps(dados, ensure_ascii=False).replace("<", r"\u003c")
+    )
+
+
+def relatorio(db, tabela):
+    if tabela not in VISOES:
+        raise ValueError("Relatório desconhecido")
+    consulta = db.execute(f"SELECT * FROM {tabela} ORDER BY 1, 2, 3")
+    destino = io.StringIO()
+    writer = csv.writer(destino, lineterminator="\n")
+    writer.writerow([c.name for c in consulta.description])
+    writer.writerows(registros(consulta))
+    return destino.getvalue()
+
+
+class Resposta(BaseHTTPRequestHandler):
+    def enviar(self, codigo, texto, tipo="text/plain", arquivo=None):
+        corpo = texto.encode()
+        self.send_response(codigo)
+        self.send_header("Content-Type", tipo + "; charset=utf-8")
+        self.send_header("Cache-Control", "private, no-store")
+        self.send_header("X-Robots-Tag", "noindex, nofollow")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Length", str(len(corpo)))
+        if arquivo:
+            self.send_header(
+                "Content-Disposition", f'attachment; filename="{arquivo}.csv"'
+            )
+        self.end_headers()
+        self.wfile.write(corpo)
+
+
+class Painel(Resposta):
+    def do_GET(self):
+        params = parse_qs(urlsplit(self.path).query)
+        tabela = params.get("csv", [None])[0]
+        dia = params.get("dia", [None])[0]
+        try:
+            with transacao() as db:
+                db.execute("SET TRANSACTION READ ONLY")
+                if tabela:
+                    return self.enviar(200, relatorio(db, tabela), "text/csv", tabela)
+                return self.enviar(200, painel(db, dia), "text/html")
+        except ValueError:
+            self.enviar(400, "Relatório ou dia inválido.")
+        except Exception as exc:  # noqa: BLE001 — não incluir dados de conexão na resposta
+            print("Falha no painel", type(exc).__name__)
+            self.enviar(503, "Painel temporariamente indisponível.")
+
+
+class Rotina(Resposta):
+    def do_GET(self):
+        if not autorizado(self.headers.get("Authorization")):
+            return self.enviar(401, "Acesso não autorizado.")
+        try:
+            dia = datetime.now(FUSO).date().isoformat()
+            resultado = coletar(dia)
+            codigo = 503 if "erro" in resultado.values() else 200
+            self.enviar(
+                codigo,
+                json.dumps({"dia": dia, "fontes": resultado}),
+                "application/json",
+            )
+        except Exception as exc:  # noqa: BLE001 — não imprimir credenciais
+            print("Falha de coleta", type(exc).__name__)
+            self.enviar(503, "Falha de coleta.")

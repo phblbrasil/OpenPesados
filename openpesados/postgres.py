@@ -1,0 +1,183 @@
+"""Acesso transacional ao schema privado do Supabase e cópia local do histórico."""
+
+import argparse
+import os
+import sqlite3
+from contextlib import closing, contextmanager
+from datetime import date, datetime
+from decimal import Decimal
+from pathlib import Path
+
+import psycopg
+
+from . import historico
+from .anuncios import FONTES
+from .estoques import coletar_fonte
+
+RAIZ = Path(__file__).resolve().parents[1]
+MIGRACAO = RAIZ / "supabase/migrations/20261220000100_historico.sql"
+COLETAS = "id, dia, fonte, origem, registrado_em, paginas, erro"
+OBS = (
+    "coleta_id, codigo, modelo, tracao, ano_informado, tipo_ano, km, url, "
+    "status, exibido_centavos, preco_centavos"
+)
+INSERIR = f"INSERT INTO observacoes ({OBS}) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)"
+
+
+@contextmanager
+def transacao(admin=False):
+    chave = "POSTGRES_URL_NON_POOLING" if admin else "POSTGRES_URL"
+    # O pooler aceita apenas opções do libpq. Descartar parâmetros de integração.
+    with psycopg.connect(
+        os.environ[chave].split("?", 1)[0],
+        sslmode="verify-full",
+        sslrootcert=str(Path(__file__).with_name("supabase-ca.crt")),
+        connect_timeout=12,
+        prepare_threshold=None,
+    ) as db:
+        if not admin:
+            db.execute("SET LOCAL ROLE openpesados_app")
+        db.execute("SET LOCAL search_path = openpesados, pg_catalog")
+        db.execute("SET LOCAL TIME ZONE 'America/Sao_Paulo'")
+        yield db
+
+
+def normalizar(valor):
+    if isinstance(valor, (datetime, date)):
+        return valor.isoformat()
+    if isinstance(valor, Decimal):
+        return float(valor)
+    return valor
+
+
+def registros(cursor):
+    return [tuple(map(normalizar, linha)) for linha in cursor]
+
+
+def conferir(local, remoto):
+    """Comparar as duas tabelas e todas as visões, preservando inclusive os nulos."""
+    for nome in ("observacoes", *historico.VISOES):
+        consulta = f"SELECT * FROM {nome}"
+        a = local.execute(consulta).fetchall()
+        b = registros(remoto.execute(consulta))
+        if sorted(a, key=repr) != sorted(b, key=repr):
+            raise ValueError(f"Divergência entre SQLite e Supabase em {nome}")
+        print(f"{nome} — {len(b)}")
+
+
+def migrar(local):
+    """Primeira carga atômica. Só cria o schema se ainda não existir."""
+    with transacao(admin=True) as remoto:
+        if not remoto.execute("SELECT to_regnamespace('openpesados')").fetchone()[0]:
+            remoto.execute(MIGRACAO.read_text(encoding="utf-8"))
+            with remoto.cursor() as cursor:
+                cursor.executemany(
+                    f"INSERT INTO coletas ({COLETAS}) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+                    local.execute(f"SELECT {COLETAS} FROM coletas"),
+                )
+                cursor.executemany(
+                    INSERIR, local.execute(f"SELECT {OBS} FROM observacoes")
+                )
+            remoto.execute("""SELECT setval('coletas_id_seq', coalesce(max(id),1),
+                              max(id) IS NOT NULL) FROM coletas""")
+        conferir(local, remoto)
+
+
+def sincronizar(local):
+    """Acrescentar as visitas remotas na cópia SQLite, sem sobrescrever linhas."""
+    with transacao() as remoto, local:
+        remoto.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+        iniciais = local.execute(
+            f"SELECT {COLETAS} FROM coletas ORDER BY id"
+        ).fetchall()
+        coletas = registros(
+            remoto.execute(f"SELECT {COLETAS} FROM coletas ORDER BY id")
+        )
+        if iniciais != coletas[: len(iniciais)]:
+            raise ValueError("Histórico local divergente. Cópia preservada.")
+        novas = coletas[len(iniciais) :]
+        if novas:
+            local.executemany(
+                f"INSERT INTO coletas ({COLETAS}) VALUES (?,?,?,?,?,?,?)", novas
+            )
+            consulta = remoto.execute(
+                f"SELECT {OBS} FROM observacoes WHERE coleta_id >= %s", (novas[0][0],)
+            )
+            local.executemany(
+                f"INSERT INTO observacoes ({OBS}) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                consulta,
+            )
+    historico.exportar(local)
+    return len(novas)
+
+
+def gravar(fonte, dia, paginas, linhas, erro=None):
+    with transacao() as db:
+        inserida = db.execute(
+            """
+            INSERT INTO coletas (dia, fonte, origem, registrado_em, paginas, erro)
+            VALUES (%s, %s, 'site', now(), %s, %s)
+            ON CONFLICT DO NOTHING RETURNING id
+        """,
+            (dia, fonte, paginas, erro),
+        ).fetchone()
+        if inserida and linhas:
+            with db.cursor() as cursor:
+                cursor.executemany(
+                    INSERIR,
+                    [
+                        (inserida[0], *historico.valores(dia, fonte, linha))
+                        for linha in linhas
+                    ],
+                )
+
+
+def coletar(dia, consultar=coletar_fonte):
+    with transacao() as db:
+        feitas = {
+            r[0]
+            for r in db.execute(
+                "SELECT fonte FROM coletas WHERE dia=%s AND origem='site' AND erro IS NULL",
+                (dia,),
+            )
+        }
+    resultado = {}
+    for fonte in FONTES:
+        if fonte in feitas:
+            resultado[fonte] = "concluida"
+            continue
+        try:
+            paginas, linhas = consultar(fonte, dia)
+            if not linhas:
+                raise ValueError("Amostra vazia")
+            gravar(fonte, dia, paginas, linhas)
+            resultado[fonte] = len(linhas)
+        except Exception as exc:  # noqa: BLE001 — isolar falhas por loja, sem expor conteúdo
+            gravar(fonte, dia, 0, [], type(exc).__name__)
+            resultado[fonte] = "erro"
+    return resultado
+
+
+def main():
+    from dotenv import load_dotenv
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("acao", choices=["migrar", "sincronizar", "conferir"])
+    args = parser.parse_args()
+    os.umask(0o077)
+    load_dotenv(RAIZ / ".env.local", interpolate=False)
+    if args.acao == "sincronizar":
+        with closing(historico.conectar()) as db:
+            print(f"{sincronizar(db)} coletas novas")
+        return
+    with closing(sqlite3.connect(f"file:{historico.BANCO}?mode=ro", uri=True)) as db:
+        db.execute("BEGIN")
+        if args.acao == "migrar":
+            migrar(db)
+        else:
+            with transacao() as remoto:
+                conferir(db, remoto)
+
+
+if __name__ == "__main__":
+    main()

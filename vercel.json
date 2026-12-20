@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "regions": ["gru1"],
+  "functions": {
+    "api/*.py": {
+      "maxDuration": 300,
+      "includeFiles": "{dados/*.csv,openpesados/*.html,openpesados/*.crt}"
+    }
+  },
+  "rewrites": [
+    {"source": "/", "destination": "/api/painel"}
+  ],
+  "crons": [
+    {"path": "/api/coleta", "schedule": "0,15,30 12 * * *"}
+  ]
+}
