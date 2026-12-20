@@ -17,7 +17,7 @@ h1{font-size:clamp(26px,4vw,36px);margin:0;letter-spacing:-1.1px}
 .title{margin:30px 0 12px}
 p{margin:8px 0 18px;line-height:1.55;color:#50626a;font-size:14px}
 #alerta{font-weight:600;color:#934308}
-section{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0;gap:12px}
+section{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:22px 0;gap:12px}
 article,.table{background:#fff;border:1px solid #d9e1df;border-radius:10px}
 article{padding:16px 20px;font-size:14px;color:#526871}
 article strong{display:block;font-size:32px;color:#183940;margin:5px 0 0}
@@ -58,14 +58,14 @@ footer{margin:16px 0 42px}
  td,td:nth-child(4),td:nth-child(5){padding:8px 0;text-align:left;white-space:normal;overflow-wrap:anywhere}
  td:first-child{font-weight:600}td:nth-child(even){padding-left:5px;text-align:right}
  td:nth-child(3)::before{content:"Ano "}td:nth-child(4)::after{content:" km"}
- td:nth-child(5)::before{content:"Preço candidato";font-size:12px;display:block;color:#526871;font-weight:400}
+ td:nth-child(5)::before{content:"Preço pedido";font-size:12px;display:block;color:#526871;font-weight:400}
  td:last-child{border:0;grid-column:1/-1}
 }
 [hidden]{display:none!important}
 .abas{display:flex;gap:22px;border-bottom:1px solid #cfdcd9;margin:20px 0 0;overflow:auto}
 .abas a{font-size:14px;white-space:nowrap;text-decoration:none;padding:10px 1px;color:#50626a;border-bottom:3px solid transparent}
 .abas a[aria-current]{border-color:#087965;color:#075445}
-#ofertas nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) auto;gap:9px}
+#ofertas nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
 #ofertas select{min-width:0;width:100%;text-overflow:ellipsis}
 #ofertas button{padding:0 12px}
 h2{font-size:20px;letter-spacing:-.4px;margin:0 0 8px}
@@ -98,40 +98,76 @@ h2{font-size:20px;letter-spacing:-.4px;margin:0 0 8px}
  .coluna b{grid-row:1;grid-column:3}
  .coluna span{grid-row:1;grid-column:1}
 }
+
+.exploratorio{color:#194e80;background:#edf5fa}
+#top20 .quadro.table{padding:0}
+#top20 .title{margin-top:0}
+#top20 .link{color:#086c60;border:none;background:transparent;height:auto;cursor:pointer}
+#top20 .link:hover{text-decoration:underline}
+#ranking td:nth-child(4){font-weight:700;color:#076347}
+#ranking td:not(:first-child){text-align:right}
+#top20 th:not(:first-child){text-align:right}
+@media(min-width:681px) and (max-width:980px){#top20 table{font-size:12px;white-space:normal} #top20 :is(th,td){padding:10px 6px;white-space:normal}}
+@media(max-width:375px){.abas{gap:9px}.abas a{font-size:12px}}
+@media(max-width:680px){
+ #ranking td::before,#ranking td::after{content:none}
+ #ranking td:not(:first-child)::before{content:attr(data-campo);display:block;font-size:12px;color:#526871}
+ #ranking td:nth-child(odd){text-align:left}
+ #ranking td:last-child{grid-column:auto}
+ #ranking .link{display:inline;text-align:left;white-space:normal}
+}
 </style>
-<header><div><strong>Open<b>Pesados</b></strong><span>BASE LOCAL / CAVALOS MECÂNICOS</span></div></header>
+<header><div><strong>Open<b>Pesados</b></strong><span>BASE LOCAL / CAMINHÕES</span></div></header>
 <main>
 <div class="abas" aria-label="Seções">
-<a href="#ofertas">Ofertas</a><a href="#analise">Análise de preços</a><a href="#mercado">Mercado 2026</a>
+<a href="#ofertas">Ofertas</a><a href="#top20">Top 20</a><a href="#analise">Análise de preços</a><a href="#mercado">Mercado 2026</a>
 </div>
 <div class="title"><h1 id="titulo">Ofertas observadas</h1><label id="dataPainel">Dia da coleta<select id="dia"></select></label></div>
 <div id="ofertas">
-<p>Preços pedidos em reais. A triagem identifica anúncios para análise. Nenhum valor representa uma venda confirmada.</p>
+<p>Preços pedidos em reais. A ampliação tem valores exploratórios. Apenas os preços candidatos do piloto entram na análise. Nenhum valor representa uma venda confirmada.</p>
 <div id="alerta" role="status"></div>
 <section aria-live="polite">
 <article><span>Anúncios <span id="fontes"></span></span><strong id="total"></strong></article>
 <article>Preços candidatos<strong id="validos"></strong></article>
+<article>Exploratórios<strong id="exploratorios"></strong></article>
 <article>Sem preço<strong id="sem"></strong></article>
 <article>Em revisão<strong id="pendentes"></strong></article>
 </section>
 <nav aria-label="Filtros">
+<label>Segmento<select id="segmento"></select></label>
+<label>Tipo de veículo<select id="tipo_veiculo"></select></label>
+<label>Carroceria<select id="carroceria"></select></label>
 <label>Modelo<select id="modelo"></select></label>
 <label>Tração<select id="tracao"></select></label>
 <label>Região<select id="regiao"></select></label>
 <label>UF<select id="uf"></select></label>
 <label>Canal<select id="canal"></select></label>
 <label class="fonte">Fonte<select id="fonte"></select></label>
-<label>Triagem<select id="triagem"><option value="">Todas</option><option value="candidato">Candidato</option><option value="sem_preco">Sem preço</option><option value="revisao">Em revisão</option></select></label>
+<label>Triagem<select id="triagem"><option value="">Todas</option><option value="candidato">Candidato</option><option value="exploratorio">Exploratório</option><option value="sem_preco">Sem preço</option><option value="revisao">Em revisão</option></select></label>
 <button id="limpar">Limpar filtros</button>
 </nav>
 <div class="table"><table>
-<thead><tr><th>Modelo e tração</th><th>Fonte</th><th>Ano</th><th>Km</th><th>Preço candidato</th><th>Triagem</th><th>Origem</th></tr></thead>
+<thead><tr><th>Modelo e tração</th><th>Fonte</th><th>Ano</th><th>Km</th><th>Preço pedido</th><th>Triagem</th><th>Origem</th></tr></thead>
 <tbody id="linhas"></tbody>
 </table></div>
 <p id="nota"></p>
 </div>
+<div id="top20" hidden>
+  <div class="quadro">
+    <div class="title">
+      <h2 id="alcance" aria-live="polite"></h2>
+      <label>Segmento<select id="faixa"><option value="">Todos</option></select></label>
+    </div>
+    <p>O ranking usa os emplacamentos de novos no Brasil de janeiro a novembro de 2026. As ofertas são do dia escolhido. Selecione um modelo para ver seus anúncios.</p>
+  </div>
+  <div class="quadro table"><table aria-label="Cobertura por modelo e tipo de veículo">
+    <thead><tr><th>Posição e modelo</th><th>Segmento</th><th>Emplacados</th><th>Anúncios</th><th>Com valor</th><th>Cavalos</th><th>Rígidos</th><th>A classificar</th></tr></thead>
+    <tbody id="ranking"></tbody>
+  </table></div>
+  <p>O segmento segue o modelo no <a href="https://www.fenabrave.org.br/portal/files/2026_11_02.pdf#page=39" target="_blank" rel="noopener noreferrer">boletim da Fenabrave, pp. 39 e 40</a>. O tipo vem da ficha. Dados ausentes ou conflitantes ficam a classificar. O piloto busca somente cavalos mecânicos 6×2 e 6×4.</p>
+</div>
 <div id="analise" hidden>
-<p>Amostra nacional por modelo, tração e ano-modelo no dia escolhido. Os preços são pedidos pelos vendedores e podem variar com a quilometragem, a condição e a região.</p>
+<p>Amostra do piloto de cavalos 6x2 e 6x4 por modelo, tração e ano-modelo no dia escolhido. Os preços são pedidos pelos vendedores e podem variar com a quilometragem, a condição e a região.</p>
 <div class="quadro">
 <h2>Quando há dados para calcular a mediana?</h2>
 <p id="suficientes"></p>
@@ -164,39 +200,40 @@ h2{font-size:20px;letter-spacing:-.4px;margin:0 0 8px}
 <p>O preço disponível na consulta pode ter mudado desde a publicação. Os meses sem anúncios recuperados representam lacunas de cobertura. <a href="publicacoes.csv">Conferir publicações em CSV</a></p>
 </div></div>
 <footer>
-<p><a href="historico.csv">Histórico em CSV</a> · <a href="cobertura.csv">Cobertura por fonte</a> · <a href="variacoes.csv">Alterações de preço</a> · <a href="movimentos.csv">Ausências e retornos</a> · <a href="possiveis_republicacoes.csv">Possíveis duplicatas</a> · <a href="coletas.csv">Coletas</a></p>
+<p><a href="amostra.csv">Amostra completa</a> · <a href="buscas_top20.csv">Buscas do Top 20</a> · <a href="historico.csv">Histórico do piloto em CSV</a> · <a href="cobertura.csv">Cobertura por fonte</a> · <a href="variacoes.csv">Alterações de preço</a> · <a href="movimentos.csv">Ausências e retornos</a> · <a href="possiveis_republicacoes.csv">Possíveis duplicatas</a> · <a href="coletas.csv">Coletas</a></p>
 </footer></main>
 <script>
 const dados = __DADOS__;
 const el = id => document.getElementById(id);
 const nome = f => dados.fontes[f]?.nome || f;
 for (const r of dados.historico) r.canal=dados.fontes[r.fonte]?.canal || 'Outro';
-const statusNome = {candidato:'Candidato',sem_preco:'Sem preço',entrada_ou_parcelas:'Entrada ou parcelas',
+const statusNome = {exploratorio:'Exploratório',tipo_divergente:'Tipo divergente',preco_atipico:'Preço atípico',candidato:'Candidato',sem_preco:'Sem preço',entrada_ou_parcelas:'Entrada ou parcelas',
  modelo_divergente:'Modelo divergente',km_divergente:'Km divergente',preco_divergente:'Preço divergente',
  sem_ficha:'Somente vitrine',combustivel_divergente:'Combustível divergente',km_atipico:'Km atípico',
  com_implemento:'Com implemento',condicao_atipica:'Condição especial',
  modelo_ou_ano_divergente:'Modelo ou ano divergente',km_ausente:'Sem km',sem_descricao:'Sem descrição',tracao_divergente:'Tração divergente'};
 const moeda = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:2,maximumFractionDigits:2});
 const numero = new Intl.NumberFormat('pt-BR');
-const campos = ['modelo','tracao','regiao','uf','canal','fonte'];
-const dias = [...new Set(dados.coletas.map(c=>c.dia))].sort().reverse();
+const campos = ['segmento','tipo_veiculo','carroceria','modelo','tracao','regiao','uf','canal','fonte'];
+const dias = [...new Set([...dados.coletas,...dados.buscas].map(c=>c.dia))].sort().reverse();
 for(const dia of dias) el('dia').add(new Option(dia.split('-').reverse().join('/'),dia));
 function opcoes(campo,linhas) {
  const select=el(campo), anterior=select.value;
  const rotulo=v=>campo==='fonte'?nome(v):v.replace('/',' ');
  const valores=[...new Set(linhas.map(r=>r[campo]).filter(Boolean))].sort((a,b)=>rotulo(a).localeCompare(rotulo(b),'pt-BR'));
- select.replaceChildren(new Option(['modelo','canal'].includes(campo)?'Todos':'Todas',''));
+ select.replaceChildren(new Option(['segmento','tipo_veiculo','modelo','canal'].includes(campo)?'Todos':'Todas',''));
  for(const v of valores) select.add(new Option(rotulo(v),v));
  if(valores.includes(anterior)) select.value=anterior;
 }
-function categoria(r){return ['candidato','sem_preco'].includes(r.status)?r.status:'revisao'}
+function categoria(r){return ['candidato','exploratorio','sem_preco'].includes(r.status)?r.status:'revisao'}
 function render(){
  const dia=el('dia').value;
  const hoje=dados.historico.filter(r=>r.dia===dia);
- for(const k of ['modelo','tracao','canal','regiao']) opcoes(k,hoje);
+ for(const k of ['segmento','tipo_veiculo','modelo','carroceria','tracao','canal','regiao']) opcoes(k,hoje);
  opcoes('uf',hoje.filter(r=>!el('regiao').value||r.regiao===el('regiao').value));
  el('uf').disabled=el('uf').options.length===1;
  analise(dia);
+ ranking(dia);
  opcoes('fonte',hoje.filter(r=>!el('canal').value||r.canal===el('canal').value));
  const amostra=hoje.filter(r=>campos.every(k=>!el(k).value||r[k]===el(k).value)
     && (!el('triagem').value || categoria(r)===el('triagem').value));
@@ -207,17 +244,21 @@ function render(){
  el('total').textContent=amostra.length;
  const fontes=new Set(amostra.map(r=>r.fonte)).size;
  el('fontes').textContent=fontes?'em '+fontes+(fontes===1?' fonte':' fontes'):'';
- for(const [id,tipo] of [['validos','candidato'],['sem','sem_preco'],['pendentes','revisao']])
+ for(const [id,tipo] of [['validos','candidato'],['exploratorios','exploratorio'],['sem','sem_preco'],['pendentes','revisao']])
    el(id).textContent=amostra.filter(r=>categoria(r)===tipo).length;
  el('linhas').replaceChildren();
  for(const r of amostra){
    const tr=el('linhas').insertRow();
    const cell=v=>{const td=tr.insertCell();td.textContent=v;return td};
-   cell(r.modelo.replace('/',' ')+' · '+r.tracao);
+   const modelo=cell(r.modelo.replace('/',' ')+(r.tracao?' · '+r.tracao:''));
+   const tipo=document.createElement('small');
+   tipo.textContent=[r.segmento,r.tipo_veiculo,r.carroceria].filter(Boolean).join(' · ');
+   modelo.append(tipo);
    const canal=document.createElement('small');canal.textContent=r.canal+(r.uf?' · '+r.uf:'');cell(nome(r.fonte)).append(canal);
    cell(r.ano_informado+(r.tipo_ano==='modelo'?'':'*'));
    cell(r.km===null?'—':numero.format(r.km));
-   const preco=cell(r.preco_anunciado_brl===null?'—':moeda.format(r.preco_anunciado_brl));
+   const pedido=r.status==='exploratorio'?r.valor_exibido_brl:r.preco_anunciado_brl;
+   const preco=cell(pedido===null?'—':moeda.format(pedido));
    if(r.variacao_brl!=null){
      const small=document.createElement('small');
      small.textContent=(r.variacao_brl>0?'+':'')+moeda.format(r.variacao_brl)+' desde '+r.dia_anterior.split('-').reverse().join('/');
@@ -273,8 +314,65 @@ function mercado(){
  el('retrospectiva').textContent=pubs.size+' anúncios localizados em páginas da Rodolatina e do Sicoob com publicação em 2026. A amostra inclui ofertas fora da triagem de preços.';
  barras('publicadas',meses.map((_,i)=>[...pubs.values()].filter(r=>Number(r.publicado_em.slice(5,7))===i+1).length||null));
 }
+if (location.hash) window.addEventListener("load",()=>requestAnimationFrame(()=>window.scrollTo(0,0)));
+for(const faixa of ['Leve','Médio','Semi-Pesado','Pesado']) el('faixa').add(new Option(faixa,faixa));
+el('faixa').onchange=()=>ranking(el('dia').value);
+
+function verModelo(modelo){
+ for(const k of [...campos,'triagem']) el(k).value='';
+ render();
+ el('modelo').value=modelo;
+ render();
+ history.pushState(null,'','#ofertas');
+ aba();
+ el('modelo').focus({preventScroll:true});
+}
+
+function ranking(dia){
+ const itens=dados.ranking.filter(r=>!el('faixa').value||r.segmento===el('faixa').value);
+ const anuncios=dados.historico.filter(r=>r.dia===dia);
+ const consultas=dados.buscas.filter(b=>b.dia===dia && !b.erro);
+ const colunas=Array.from(document.querySelectorAll('#top20 th'),x=>x.textContent);
+ let comOfertas=0,total=0;
+ el('ranking').replaceChildren();
+ for(const r of itens){
+   const ofertas=anuncios.filter(a=>a.modelo===r.modelo);
+   const n=ofertas.length;
+   const feitas=consultas.filter(b=>b.modelo===r.modelo).length;
+   const piloto=!r.buscas_previstas;
+   const parcial=feitas>0 && feitas<r.buscas_previstas;
+   const linha=el('ranking').insertRow();
+   const celula=valor=>{
+     const td=linha.insertCell();td.textContent=valor;
+     td.dataset.campo=colunas[td.cellIndex];return td;
+   };
+   const primeira=celula(r.posicao_geral+'º ');
+   const rotulo=r.modelo.replace('/',' ');
+   if(n){
+     comOfertas++;total+=n;
+     const link=document.createElement('button');
+     link.className='link';link.textContent=rotulo;
+     link.onclick=()=>verModelo(r.modelo);
+     primeira.append(link);
+   }else primeira.append(rotulo);
+   const detalhe=document.createElement('small');
+   detalhe.textContent=r.posicao_segmento+'º no segmento'+(piloto?' · Piloto':parcial?' · Busca parcial':'');
+   primeira.append(detalhe);
+   celula(r.segmento);
+   celula(numero.format(r.emplacamentos_acumulados));
+   const cavalos=ofertas.filter(a=>a.tipo_veiculo==='Cavalo mecânico').length;
+   const rigidos=ofertas.filter(a=>a.tipo_veiculo==='Caminhão rígido').length;
+   const valores=ofertas.filter(a=>a.valor_exibido_brl!=null).length;
+   if(!n && (!feitas||parcial)){
+     celula(!piloto&&dados.buscas.some(b=>b.dia===dia)?'Pendente':'Sem coleta');
+     for(let i=0;i<4;i++) celula('—');
+   }else for(const valor of [n,valores,cavalos,rigidos,n-cavalos-rigidos]) celula(numero.format(valor));
+ }
+ el('alcance').textContent=numero.format(total)+' anúncios em '+comOfertas+' de '+itens.length+' modelos';
+}
+
 function aba(){
- const titulos={ofertas:'Ofertas observadas',analise:'Análise de preços',mercado:'Mercado em 2026'};
+ const titulos={top20:'Top 20 de caminhões',ofertas:'Ofertas observadas',analise:'Análise de preços',mercado:'Mercado em 2026'};
  const atual=Object.hasOwn(titulos,location.hash.slice(1))?location.hash.slice(1):'ofertas';
  for(const k of Object.keys(titulos)) el(k).hidden=k!==atual;
  el('titulo').textContent=titulos[atual];el('dataPainel').hidden=atual==='mercado';

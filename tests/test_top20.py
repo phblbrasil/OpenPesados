@@ -222,3 +222,45 @@ class Historico(unittest.TestCase):
                 ],
                 [],
             )
+
+    def test_ausencia_de_busca_falha_e_zero(self):
+        alvos = [b for b in vitrines.buscas() if b["modelo"] == "M.BENZ/AXOR 2545S"]
+        with (
+            TemporaryDirectory() as temp,
+            closing(historico.conectar(Path(temp) / "hist")) as db,
+        ):
+            top20.registrar(db, DIA, alvos[0], 0, [], "TimeoutError")
+            linhas = {r["modelo"]: r for r in cobertura.top20(db)}
+            self.assertIsNone(linhas["M.BENZ/AXOR 2545S"]["anuncios"])
+            self.assertIsNone(linhas["M.BENZ/ATEGO 1719"]["anuncios"])
+            for b in alvos:
+                top20.registrar(db, DIA, b, 0, [])
+            axor = next(
+                r for r in cobertura.top20(db) if r["modelo"] == "M.BENZ/AXOR 2545S"
+            )
+            self.assertEqual(axor["anuncios"], 0)
+            self.assertEqual(axor["buscas_pendentes_ampliacao"], 0)
+            self.assertIsNone(axor["candidatos_piloto"])
+
+    def test_tempo_esgotado_nao_publica_busca_incompleta(self):
+        alvo = vitrines.buscas()[0]
+        gravar = Mock()
+
+        def demorada(b, ler):
+            return ler(vitrines.endereco(b))
+
+        with (
+            patch.object(top20, "buscas", return_value=[alvo]),
+            patch.object(top20, "sessao") as sessao,
+            patch.object(top20, "monotonic", side_effect=[0, 10, 201]),
+        ):
+            res = top20.coletar(DIA, [], gravar, demorada, janela=165)
+            self.assertEqual(list(res.values()), ["pendente"])
+            gravar.assert_not_called()
+            sessao.return_value.assert_not_called()
+
+    def test_coleta_completa_nao_refaz_consultas(self):
+        feitas = [(b["fonte"], b["busca"], None) for b in vitrines.buscas()]
+        with patch.object(top20, "sessao") as sessao:
+            self.assertEqual(top20.coletar(DIA, feitas, Mock(), janela=165), {})
+            sessao.assert_not_called()
