@@ -114,6 +114,25 @@ No Pará, dois Meteor 29.520 de Santarém encontrados no Trucadão estavam marca
 
 A [automação diária](NUVEM.md#uf-da-oferta-e-catálogos-do-norte-e-nordeste) consulta os quatro catálogos da rodada anterior e os filtros estaduais adicionais. Os anúncios de ampliação não entram na mediana do piloto ou na curva.
 
+### Pará por versão em 21/12/2026
+
+O [coletor do Pará](openpesados/para.py) acrescentou 11 consultas em quatro fontes. A primeira execução terminou sem novas ofertas validadas. O Pará manteve 7 anúncios nos 23 modelos. A amostra nacional permaneceu com 959 anúncios, dos quais 873 têm UF identificada.
+
+| Versão | Frota no PA em outubro | Anúncios confirmados no PA | Referência proporcional |
+|---|---:|---:|---:|
+| Mercedes-Benz Axor 3344 S 6x4 | 382 | 1 | 4,32 |
+| DAF XF 530 | 1.005 | 0 | 2,62 |
+| Volkswagen Meteor 29.520 | 247 | 0 | 2,60 |
+
+A [referência](dados/amostra_uf.csv) aplica a participação do Pará na frota de cada modelo à amostra nacional localizada desse modelo. Ela indica onde ampliar a coleta. Uma lacuna na amostra não permite concluir quantos caminhões estão à venda.
+
+- O [Super Pesados Brasil](https://superpesadosbrasil.com.br/anuncios/cavalo-mecanico) mostrou três cavalos mecânicos de Parauapebas, todos de outra marca. A categoria e as páginas de marcas podem repetir anúncios.
+- O [Mercado Caminhões](https://www.mercadocaminhoes.com.br/buscar?state_id=15) indicou zero resultados com o filtro do Pará aplicado.
+- A [SelecTrucks](https://selectrucks.com.br/seminovos-mercedes-benz/pagina/todos?est_m=DAF) mostrou 307 veículos no país nas três marcas. Nenhum cartão dessas marcas declarou localização no PA.
+- A [Revemar Seminovos](https://www.seminovosrevemar.com.br/seminovos-usados-multimarcas) indicou 13 veículos em Ananindeua, 71 em Marabá e 21 em Belém. Os filtros por modelo e categoria mostraram apenas automóveis.
+
+Uma oferta de Benevides identificada como VW 29520 6x4 permaneceu fora da série por falta de confirmação da família Meteor na ficha. Um XF 530 localizado em uma cópia antiga de anúncio de Parauapebas também ficou fora da coleta diária. As ofertas antigas, vendidas ou sem localização individual confirmada continuam separadas das ativas com UF.
+
 ### Como calcular
 
 1. Agrupar as [descrições mapeadas](dados/frota_mercado.csv) por modelo e UF, somando os anos e as trações. Separar os registros sem UF.

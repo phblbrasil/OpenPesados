@@ -105,6 +105,29 @@ A [função de coleta](api/coletas/portais.py) executa todos os dias na Vercel. 
 
 O [plano](openpesados/norte_nordeste.py) verifica Avanthy, Tracbel e Só Caminhões Virtual, os catálogos de Tião Máquinas, PopAgro e NaPista em BA, PA e MA e as buscas de QueroTruck por UF e versão. O QueroTruck começa por BA, PA e MA. Uma segunda página por UF só é aberta quando a primeira traz 24 cartões. A primeira página completa continua valendo para essa decisão mesmo quando uma nova janela retoma a busca.
 
+Na mesma rotina, as [11 consultas do Pará](openpesados/para.py) procuram Axor 3344 S 6x4, DAF XF 530 e Meteor 29.520 todos os dias, mesmo se a referência de frota já tiver sido atingida. Cada filtro usa uma chave iniciada por `para/` em `buscas_regionais`.
+
+| Fonte | Consultas | Cobertura |
+|---|---:|---|
+| Super Pesados Brasil | 4 | Cavalos mecânicos e três marcas, até três páginas por filtro |
+| Mercado Caminhões | 1 | Primeira página com o estado Pará selecionado |
+| SelecTrucks | 3 | Mercedes-Benz, DAF e Volkswagen com conferência da quantidade por marca |
+| Revemar Seminovos | 3 | Ananindeua, Marabá e Belém, com conferência dos totais por modelo e até seis expansões da listagem quando houver candidato |
+
+O campo `cartoes` mede o volume examinado por filtro, incluindo outras versões, outras UFs nos catálogos nacionais e a contagem por modelo nas unidades da Revemar. Somá-lo pode contar o mesmo veículo mais de uma vez. Para medir entradas, use `novas` nas consultas concluídas. Para medir cobertura, use a [amostra por UF](dados/amostra_uf.csv). A loja selecionada ou a cidade do vendedor, por si só, não validam a localização do veículo.
+
+Para auditar a rodada no banco privado, consulte o dia de interesse. Uma tentativa com erro pode ter sido resolvida em uma janela posterior.
+
+```sql
+SELECT fonte, busca, count(*) AS tentativas,
+       max(cartoes) FILTER (WHERE erro IS NULL) AS examinados,
+       max(novas) FILTER (WHERE erro IS NULL) AS inclusoes
+FROM openpesados.buscas_regionais
+WHERE dia = DATE '2026-12-21' AND busca LIKE 'para/%'
+GROUP BY fonte, busca
+ORDER BY fonte, busca;
+```
+
 Cada filtro concluído grava seus resultados em uma transação própria. A verificação de duplicatas ocorre após a leitura das fichas e dentro da transação. A restrição de unicidade de `buscas_regionais` protege contra novas gravações do mesmo sucesso. Uma falha de rede registra uma tentativa com erro. A próxima janela retoma o filtro. Uma restrição de acesso ou resposta HTTP 403 ou 429 suspende aquela fonte até o dia seguinte nessa rotina. A chamada informa `restrito` para a busca e o banco registra `AcessoRestrito`, preservando os sucessos das demais fontes. O resultado de uma busca interrompida por tempo permanece pendente. Consulte os relatórios privados de buscas e ofertas regionais para conferir a data, o filtro e o resultado por fonte.
 
 O [build do Chromium](openpesados/chromium.py) baixa versões fixas de Chromium e Playwright, confere os arquivos e inclui as dependências compactadas na função. O diretório `openpesados/navegador/` é gerado e fica fora do Git. A função usa armazenamento temporário para os executáveis e um perfil novo por execução. Não requer o computador do mantenedor ligado.

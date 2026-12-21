@@ -22,6 +22,10 @@ FONTES = {
     "avanthy": ("Avanthy Caminhões", "Concessionária"),
     "tiaomaquinas": ("Tião Máquinas", "Revenda"),
     "popagro": ("PopAgro", "Marketplace"),
+    "mercadocaminhoes": ("Mercado Caminhões", "Marketplace"),
+    "superpesados": ("Super Pesados Brasil", "Marketplace"),
+    "selectrucks": ("SelecTrucks", "Concessionária"),
+    "revemar": ("Revemar Seminovos", "Revenda"),
 }
 
 

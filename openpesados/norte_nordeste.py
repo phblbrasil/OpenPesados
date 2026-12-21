@@ -10,7 +10,7 @@ from xml.etree import ElementTree
 
 from bs4 import BeautifulSoup
 
-from . import historico, localizacao, regional
+from . import historico, localizacao, para, regional
 from .amostragem import base_frota, linhas_dia
 from .estoques import sessao
 from .fontes import verificar_acesso
@@ -334,6 +334,7 @@ def plano(cartoes):
     yield "avanthy", "seminovos"
     yield "tracbel", "FH 540"
     yield "scvirtual", "Norte e Nordeste"
+    yield from para.CONSULTAS
     for uf in UFS:
         for fonte in ("tiaomaquinas", "popagro", "napista"):
             yield fonte, "catalogo/" + uf
@@ -348,6 +349,9 @@ def plano(cartoes):
 
 def pesquisar(fonte, busca, ler, render, vistos):
     from .pracas import estadual
+
+    if (fonte, busca) in para.CONSULTAS:
+        return para.pesquisar(fonte, busca, ler, render, vistos)
 
     if fonte == "avanthy":
 
@@ -512,6 +516,8 @@ def importar(db, dia, coletas, marcador="?"):
             continue
         aceitas = []
         for r in itens:
+            if (fonte, busca) in para.CONSULTAS and r["uf"] != "PA":
+                continue
             if r["modelo"] not in catalogo or repetida(fonte, r, ofertas):
                 continue
             if r["uf"] not in ESTADOS and not (fonte == "avanthy" and r["uf"] == "NI"):
@@ -541,6 +547,11 @@ def renderizar(aba, url):
     resposta = aba.goto(url, wait_until="domcontentloaded", timeout=30000)
     if resposta and resposta.status in (403, 429):
         raise PermissionError("Acesso restrito")
+    if url.startswith((para.SELECT, para.REVEMAR)):
+        if not resposta or resposta.status != 200 or aba.url != url:
+            raise ValueError("Redirecionamento inesperado do catálogo")
+        para.preparar(aba, url)
+        return BeautifulSoup(aba.content(), "html.parser")
     if (
         not resposta
         or resposta.status != 200
