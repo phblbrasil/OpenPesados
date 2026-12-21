@@ -2,6 +2,10 @@
 
 Projeto colaborativo para construir referências auditáveis de preços de ativos pesados no Brasil. A primeira etapa identifica quais **cavalos mecânicos usados 6x2 e 6x4** pesquisar. Ainda não há uma tabela de preços.
 
+## Mercado e estatísticas de 23 modelos
+
+O painel combina os vinte modelos selecionados por emplacamentos com o Axor 3344 S, o Volkswagen 25.420 e o Meteor 29.520. Em 21/12/2026 foram verificadas 200 fichas adicionais, com **189 anúncios confirmados em 12 UFs**. Consulte os [critérios de análise](MERCADO.md), a [triagem dos três modelos](dados/cobertura_complementares.csv) e a [série mensal de novos](dados/serie_top20.csv).
+
 ## Estoque de frotistas
 
 Em 21/12/2026, a [Unidas e a Vamos](FROTISTAS.md) reuniram **1.508 anúncios**. Os portais classificaram 717 como caminhões ou cavalos mecânicos. Desse grupo, 36 ofertas de cinco modelos entraram na amostra do Top 20. Os preços de frotistas ficam fora das medianas do piloto. Consulte a [cobertura por categoria](dados/cobertura_frotistas.csv) e os [modelos confirmados](dados/modelos_frotistas.csv).
@@ -76,6 +80,7 @@ python -m openpesados.piloto
 python -m openpesados.historico coletar
 python -m openpesados.top20
 python -m openpesados.inventario
+python -m openpesados.complementares
 # Opcional. Levantamento de datas de publicação em 2026
 python -m openpesados.publicacoes
 

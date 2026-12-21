@@ -1,0 +1,6 @@
+dia,fonte,modelo,tracao,resultado,fichas,exploratorios,km_atipico,possivel_duplicata,tipo_nao_confirmado,ufs
+2026-12-21,unidas,M.BENZ/AXOR 3344S,6x4,confirmado,12,0,0,0,12,3
+2026-12-21,vamos,M.BENZ/AXOR 3344,6x4,sem_sufixo,11,0,0,0,0,3
+2026-12-21,vamos,M.BENZ/AXOR 3344S,6x4,confirmado,74,66,7,0,1,7
+2026-12-21,vamos,VW TRUCK E BUS/25.420,6x2,confirmado,55,43,7,3,2,8
+2026-12-21,vamos,VW TRUCK E BUS/METEOR 29.520,6x4,confirmado,48,45,1,0,2,8

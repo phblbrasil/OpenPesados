@@ -30,6 +30,8 @@ A [migração do Top 20](supabase/migrations/20261220000300_top20.sql) cria as t
 
 A [migração dos frotistas](supabase/migrations/20261221000100_frotistas.sql) acrescenta as visitas por fonte, o inventário privado e a UF declarada na visão `amostra`. Use o mesmo procedimento de sincronização, backup, migração e conferência. Apenas os itens com correspondência de modelo e ficha integram a amostra.
 
+A [migração das fichas complementares](supabase/migrations/20261221000200_complementares.sql) usa o mesmo procedimento. Ela adiciona tentativas por anúncio, uma visão das fichas concluídas e a visão `amostra_expandida`. As consultas originais do Top 20 permanecem disponíveis.
+
 ## Publicação e operação
 
 Faça o deploy de produção com `vercel deploy --prod` a partir da raiz vinculada. Confirme a proteção do domínio e a lista de Cron Jobs. Não inclua arquivos locais, bancos, chaves ou relatórios no deploy. Os arquivos de configuração no Git não habilitam a proteção de acesso da Vercel por conta própria.
@@ -38,6 +40,9 @@ Faça o deploy de produção com `vercel deploy --prod` a partir da raiz vincula
 |---|---|
 | `/` | Exibe a data mais recente. A seleção de outro dia consulta o servidor |
 | `/api/painel?csv=historico` | Exporta o histórico completo em CSV. O seletor aceita apenas a lista de relatórios definida no código |
+| `/api/fichas` | Verifica fichas pendentes dos modelos complementares com autorização do Cron |
+| `/api/painel?csv=complementares&dia=2026-12-21` | Conferências concluídas, inclusive divergências |
+| `/api/painel?csv=amostra_expandida&dia=2026-12-21` | Top 20 e três modelos complementares confirmados |
 | `/api/top20` | Executa as buscas pendentes da ampliação com a mesma autorização do Cron |
 | `/api/frotistas` | Coleta os estoques pendentes da Unidas e da Vamos com autorização do Cron |
 | `/api/painel?csv=estoque_frotistas&dia=2026-12-21` | Exporta o inventário completo do dia escolhido |
@@ -49,6 +54,8 @@ O [agendamento](vercel.json) está em UTC. O [Top 20](TOP20.md) roda das 8h às 
 A coleta do piloto inicia às 9h de Brasília, com duas verificações às 9h15 e 9h30. Fontes já concluídas no dia são ignoradas. Até três domínios diferentes podem ser consultados em paralelo. Cada fonte usa uma sessão com requisições em série, respeitando `robots.txt` e intervalo de pelo menos um segundo. A rotina grava cada resultado completo assim que ele chega. Se uma execução atingir o limite de 300 segundos, a próxima tentativa retoma as fontes pendentes. Monitore falhas em `coletas.csv` e nos logs da Vercel. Uma falha de rede ou de layout não indica retirada ou venda.
 
 Os [frotistas](FROTISTAS.md) iniciam às 7h25 de Brasília, com nova tentativa às 7h40 apenas para fontes pendentes. Uma visita bem-sucedida registra o estoque inteiro daquele portal em uma transação. Consulte `visitas_frotistas.csv` no relatório local ou na rota privada de CSV. Para retomar, use `python -m openpesados.inventario --supabase`. A cobertura do dia fica parcial enquanto as demais rotinas ainda estão em andamento.
+
+Após os estoques, a [validação das fichas](MERCADO.md) roda das 8h06 às 8h56 de Brasília, de dez em dez minutos. Cada janela deixa de iniciar requisições após 195 segundos. Uma transação grava até dez verificações de cada vez e um índice único evita repetir conclusões. Fichas pendentes sem tentativa têm prioridade sobre erros anteriores. Uma resposta de acesso negado ou de limite de requisições interrompe aquele domínio na janela. Para retomar no dia, use `python -m openpesados.complementares --supabase`. Falhas ficam em `fichas_complementares`. Na réplica local independente, execute primeiro o inventário do dia.
 
 ## Manter uma cópia local
 

@@ -58,26 +58,50 @@ def selecionar(linhas):
     return resultado
 
 
-def extrair(texto):
-    if texto.count("acumulado até " + EDICOES[PERIODO][0]) != 2:
+def segmentos(texto, periodo):
+    if texto.count("acumulado até " + EDICOES[periodo][0]) != 2:
         raise ValueError("Período ou páginas incorretos")
     partes = re.split(r"(?m)^\s*(" + "|".join(TOTAIS) + r")\s*$", texto)
     if partes[1::2] != list(TOTAIS):
         raise ValueError("Segmentos incompletos ou fora de ordem")
     linhas = []
     for segmento, tabela in zip(partes[1::2], partes[2::2], strict=True):
-        registros = ler_segmento(tabela, PERIODO, TOTAIS[segmento])
+        total = TOTAIS[segmento] if periodo == PERIODO else None
+        if segmento == "Pesado":
+            total = EDICOES[periodo][1]
+        registros = ler_segmento(tabela, periodo, total)
         valores = [r["emplacamentos_acumulados"] for r in registros]
         if valores != sorted(valores, reverse=True):
             raise ValueError("Acumulados fora de ordem")
         linhas.extend(dict(r, segmento=segmento) for r in registros)
-    return selecionar(linhas)
+    if len({r["modelo"] for r in linhas}) != 50:
+        raise ValueError("Ranking mensal incompleto ou repetido")
+    return linhas
+
+
+def extrair(texto):
+    return selecionar(segmentos(texto, PERIODO))
+
+
+def serie():
+    """Painel fixo de novembro. Ausência em um boletim não equivale a zero."""
+    linhas = []
+    for periodo, (_, _, sha) in EDICOES.items():
+        if not periodo.startswith("2026-"):
+            continue
+        nome = periodo.replace("-", "_") + "_02.pdf"
+        url = FENABRAVE + ("2026_10_02%202.pdf" if periodo == "2026-10" else nome)
+        pdf = documento(nome, url, sha)
+        texto = subprocess.check_output(
+            ["pdftotext", "-layout", "-f", "39", "-l", "40", pdf, "-"], encoding="utf-8"
+        )
+        linhas.extend(segmentos(texto, periodo))
+    atuais = selecionar([r for r in linhas if r["ate"] == PERIODO])
+    modelos = {r["modelo"] for r in atuais}
+    return atuais, [r for r in linhas if r["modelo"] in modelos]
 
 
 if __name__ == "__main__":
-    nome = PERIODO.replace("-", "_") + "_02.pdf"
-    pdf = documento(nome, FENABRAVE + nome, EDICOES[PERIODO][2])
-    texto = subprocess.check_output(
-        ["pdftotext", "-layout", "-f", "39", "-l", "40", pdf, "-"], encoding="utf-8"
-    )
-    salvar(ARQUIVO, extrair(texto))
+    atuais, linhas = serie()
+    salvar(ARQUIVO, atuais)
+    salvar(DADOS / "serie_top20.csv", linhas)

@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from .analise import preparar
 from .anuncios import catalogo
-from .historico import CAMPOS_ESTOQUE, FUSO, VISOES
+from .historico import ESTOQUE, FUSO, VISOES
 from .postgres import coletar, registros, transacao
 
 
@@ -53,7 +53,7 @@ def painel(db, dia=None):
         db.execute(
             """
         SELECT h.*, v.variacao_brl, v.dia_anterior
-        FROM amostra h LEFT JOIN variacoes v USING (fonte,codigo,dia)
+        FROM amostra_expandida h LEFT JOIN variacoes v USING (fonte,codigo,dia)
         WHERE h.dia=%s ORDER BY modelo,tracao,ano_informado DESC,km
     """,
             (dia,),
@@ -70,7 +70,8 @@ def painel(db, dia=None):
         "visitas_frotistas": visitas,
         "estoque": dicionarios(
             db.execute(
-                f"SELECT {CAMPOS_ESTOQUE} FROM estoque_frotistas WHERE dia=%s ORDER BY fonte,categoria,titulo,codigo",
+                ESTOQUE
+                + " WHERE e.dia=%s ORDER BY e.fonte,e.categoria,e.titulo,e.codigo",
                 (dia,),
             )
         ),
@@ -97,7 +98,13 @@ def relatorio(db, tabela, dia=None):
         from datetime import date
 
         if (
-            tabela not in {"amostra", "estoque_frotistas"}
+            tabela
+            not in {
+                "amostra",
+                "estoque_frotistas",
+                "amostra_expandida",
+                "complementares",
+            }
             or date.fromisoformat(dia).isoformat() != dia
         ):
             raise ValueError("Filtro inválido")
