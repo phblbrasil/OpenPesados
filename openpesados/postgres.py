@@ -11,7 +11,7 @@ from pathlib import Path
 
 import psycopg
 
-from . import axor, complementares, frotistas, historico, inventario, top20
+from . import axor, complementares, frotistas, historico, inventario, regional, top20
 from .anuncios import FONTES
 from .estoques import coletar_fonte
 from .publicacoes import CAMPOS as PUBLICACOES
@@ -20,6 +20,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 MIGRACAO = RAIZ / "supabase/migrations/20261220000100_historico.sql"
 MIGRACAO_FROTISTAS = MIGRACAO.with_name("20261221000100_frotistas.sql")
 MIGRACAO_COMPLEMENTARES = MIGRACAO.with_name("20261221000200_complementares.sql")
+MIGRACAO_REGIONAL = MIGRACAO.with_name("20261221000400_regional.sql")
 MIGRACAO_AXOR = MIGRACAO.with_name("20261221000300_axor.sql")
 MIGRACAO_TOP20 = MIGRACAO.with_name("20261220000300_top20.sql")
 MIGRACAO_PUBLICACOES = MIGRACAO.with_name("20261220000200_publicacoes.sql")
@@ -135,6 +136,16 @@ def migrar(local):
                         axor.inserir(tabela, "%s"),
                         local.execute(f"SELECT * FROM {tabela}"),
                     )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.buscas_regionais')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_REGIONAL.read_text(encoding="utf-8"))
+            with remoto.cursor() as cursor:
+                for tabela in regional.TABELAS:
+                    cursor.executemany(
+                        regional.inserir(tabela, "%s"),
+                        local.execute(f"SELECT * FROM {tabela}"),
+                    )
         conferir(local, remoto)
 
 
@@ -179,7 +190,7 @@ def sincronizar(local):
             f"INSERT INTO publicacoes ({PUBLICACOES}) VALUES (?,?,?,?,?,?,?,?,?)",
             sorted(arquivo - locais),
         )
-        for modulo in (top20, axor):
+        for modulo in (top20, axor, regional):
             for tabela in modulo.TABELAS:
                 consulta = f"SELECT * FROM {tabela}"
                 arquivo = set(registros(remoto.execute(consulta)))
@@ -285,6 +296,18 @@ def coletar_axor(dia, janela=165, consultar_busca=axor.consultar):
             axor.registrar(db, dia, *args, marcador="%s")
 
     return axor.coletar(dia, anteriores, gravar, consultar_busca, janela)
+
+
+def coletar_regional(dia, janela=165, consultar_busca=regional.consultar):
+    with transacao() as db:
+        anteriores = regional.anteriores(db, dia, "%s")
+        ofertas = list(regional.linhas_dia(db, dia, "%s"))
+
+    def gravar(*args):
+        with transacao() as db:
+            regional.registrar(db, dia, *args, marcador="%s")
+
+    return regional.coletar(dia, anteriores, ofertas, gravar, consultar_busca, janela)
 
 
 def coletar_frotistas(dia, consultar=frotistas.coletar):

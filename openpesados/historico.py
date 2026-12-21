@@ -36,6 +36,9 @@ ESTOQUE = (
 VISOES = (
     "buscas_axor",
     "ofertas_axor",
+    "amostra_regional",
+    "buscas_regionais",
+    "ofertas_regionais",
     "amostra_geral",
     "fichas_complementares",
     "complementares",
@@ -79,7 +82,10 @@ def conectar(caminho=BANCO):
     if versao in (0, 1, 2, 3, 4, 5):
         sql = Path(__file__).with_name("axor.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
-    elif versao != 6:
+    if versao in range(7):
+        sql = Path(__file__).with_name("regional.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    elif versao != 7:
         db.close()
         raise ValueError("Versão de banco incompatível")
     return db
@@ -239,7 +245,7 @@ def painel(db, pasta):
         "coletas": "SELECT dia, fonte, origem, erro FROM coletas ORDER BY id",
         "publicacoes": "SELECT fonte, codigo, modelo, publicado_em, consultado_em FROM publicacoes ORDER BY publicado_em",
         "historico": """SELECT h.*, v.variacao_brl, v.dia_anterior
-            FROM amostra_geral h LEFT JOIN variacoes v USING (fonte, codigo, dia)
+            FROM amostra_regional h LEFT JOIN variacoes v USING (fonte, codigo, dia)
             ORDER BY modelo, tracao, ano_informado DESC, km""",
     }.items():
         cursor = db.execute(consulta)

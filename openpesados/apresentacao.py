@@ -4,6 +4,7 @@ import json
 from base64 import b64encode
 from pathlib import Path
 
+from .amostragem import cobertura_regional
 from .analise import preparar
 from .distribuicao import distribuicao
 
@@ -33,4 +34,7 @@ def montar_painel(dados, *, visoes_remotas=()):
     )
     html = html.replace("__CAMINHAO__", recurso("cavalo-mecanico.svg", "image/svg+xml"))
     conteudo = json.dumps(preparar(dados), ensure_ascii=False).replace("<", r"\u003c")
+    html = html.replace(
+        "__COBERTURA_REGIONAL__", cobertura_regional(dados["historico"])
+    )
     return html.replace("__DADOS__", conteudo)

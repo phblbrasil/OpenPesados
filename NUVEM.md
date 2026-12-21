@@ -49,7 +49,11 @@ Faça o deploy de produção com `vercel deploy --prod` a partir da raiz vincula
 | `/api/painel?csv=amostra` | Reúne piloto, ampliação e frotistas confirmados. Aceita o filtro opcional `dia` |
 | `/api/axor` | Retoma as buscas do Axor 3344 S 6x4 com a mesma autorização das demais rotinas |
 | `/api/painel?csv=ofertas_axor&dia=2026-12-21` | Fichas adicionais, com o resultado da triagem da fonte |
-| `/api/painel?csv=amostra_geral&dia=2026-12-21` | Todos os anúncios, incluindo a triagem de possíveis duplicatas |
+| `/api/painel?csv=amostra_geral&dia=2026-12-21` | Anúncios antes da busca regional |
+| `/api/regional` | Retoma filtros pendentes por modelo e UF com autorização do Cron |
+| `/api/painel?csv=amostra_regional&dia=2026-12-21` | Todos os anúncios do dia, incluindo a ampliação regional |
+| `/api/painel?csv=buscas_regionais&dia=2026-12-21` | Histórico de tentativas, cartões lidos, inclusões e erros |
+| `/api/painel?csv=ofertas_regionais&dia=2026-12-21` | Somente as fichas adicionais da coleta regional |
 | `/api/coleta` | Verifica a autorização do Cron e busca as fontes ainda pendentes no dia |
 
 A [migração adicional](supabase/migrations/20261221000300_axor.sql) cria as tabelas privadas `buscas_axor` e `ofertas_axor` e a visão `amostra_geral`. O coletor roda às 9h40 de Brasília e retoma fontes pendentes às 9h50. Uma busca concluída com zero resultados é diferente de uma falha de acesso. Para uma base local independente, use `python -m openpesados.axor`. O SQLite passa à versão 6.
@@ -74,3 +78,19 @@ python -m openpesados.postgres conferir
 ```
 
 A sincronização acrescenta registros do Supabase ao SQLite, sem realizar nova raspagem, e atualiza os relatórios locais. O comando interrompe a cópia se os metadados das coletas locais divergirem da sequência remota. O modo `replica` substitui a rotina local anterior e executa às 9h40 de Brasília. Se o computador estiver desligado, o histórico continua sendo formado na nuvem. Preservar a cópia local é útil para recuperação, mas uma cópia incremental sozinha não substitui backups periódicos independentes.
+
+
+## Coleta regional e atualização da home
+
+A [migração regional](supabase/migrations/20261221000400_regional.sql) acrescenta as tabelas privadas `buscas_regionais` e `ofertas_regionais` e a visão `amostra_regional`. O procedimento de migração e conferência é o mesmo da carga inicial. O painel privado consulta a base do dia. A Vercel executa a rotina das 10h às 10h50 de Brasília, com seis janelas de dez em dez minutos, depois das coletas regulares. Um filtro bem-sucedido não é repetido no mesmo dia. As tentativas com erro permanecem disponíveis para auditoria.
+
+Para retomar manualmente, use `python -m openpesados.regional --supabase`. A execução sem essa opção grava apenas no SQLite e deve usar uma base independente da réplica. Para atualizar a edição pública após a coleta, confira as tentativas, sincronize a réplica e gere a [comparação](MERCADO.md#cobertura-geográfica-dos-23-modelos) para uma única data.
+
+```sh
+python -m openpesados.postgres sincronizar
+python -m openpesados.postgres conferir
+python -m openpesados.amostragem --dia 2026-12-21
+python -m openpesados.home
+```
+
+Sem `--dia`, a exportação usa o último dia com anúncios. Confira a data e os dois CSVs agregados antes de publicar o diretório estático no projeto público. O Cron atualiza o banco privado. A home mantém a data da última exportação publicada.

@@ -55,3 +55,36 @@ Consulte os [critérios de triagem e o ajuste por ano-modelo, km e região](AXOR
 Em instalações locais independentes, rode `python -m openpesados.inventario` e depois `python -m openpesados.complementares`. Na [nuvem](NUVEM.md), o agendamento retoma as fichas pendentes do dia em lotes. Para a réplica, use `python -m openpesados.postgres sincronizar`. Os comandos `python -m openpesados.ranking`, `python -m openpesados.frota` e `python -m openpesados.cobertura --frotistas` regeneram as séries e contagens públicas.
 
 No banco privado, `fichas_complementares` registra tentativas, `complementares` mostra conferências concluídas e `amostra_expandida` reúne a visão original `amostra` e as confirmações dos três novos modelos. As fichas não alteram o preço candidato do piloto. No painel, a aba Frotistas mantém o CSV da vitrine original separado das fichas verificadas. Os relatórios privados ficam fora do Git.
+
+## Cobertura geográfica dos 23 modelos
+
+A [consulta pública](https://openpesados-brasil.vercel.app/#cobertura) compara a distribuição dos anúncios de um dia com a [frota do Renavam de outubro de 2026](https://dados.transportes.gov.br/dataset/registro-nacional-de-veiculos-automotores-renavam/resource/453f37c0-f01a-4193-b7ac-7b0c38901be7). Os arquivos [por UF](dados/amostra_uf.csv) e [por região](dados/amostra_regiao.csv) incluem os modelos com zero anúncios. Cada arquivo é uma agregação completa da mesma amostra. Somar os dois duplicaria o total.
+
+Em 21/12/2026, a base passou de 816 para 944 anúncios, dos quais 833 tinham UF. A correção da leitura da vitrine do Atego 2429 recuperou oito fichas. As buscas regionais acrescentaram outras 120, inclusive as que ainda precisam de revisão. A cobertura passou de 145 para 182 combinações de modelo e UF entre as 616 com frota mapeada. O número de UFs representadas passou de 19 para 20.
+
+| Região | Frota mapeada | Antes | Depois | Esperados depois | Saldo |
+|---|---:|---:|---:|---:|---:|
+| Nordeste | 54.065 | 27 | 36 | 106,2 | −70,2 |
+| Norte | 22.171 | 13 | 18 | 51,2 | −33,2 |
+| Centro-Oeste | 48.801 | 92 | 119 | 102,7 | +16,3 |
+| Sul | 101.311 | 188 | 236 | 203,3 | +32,7 |
+| Sudeste | 161.454 | 385 | 424 | 369,6 | +54,4 |
+| Sem UF | 8.090 | 111 | 111 | — | — |
+| **Brasil** | **395.892** | **816** | **944** | **833** | **0** |
+
+### Como calcular
+
+1. Agrupar as [descrições mapeadas](dados/frota_mercado.csv) por modelo e UF, somando os anos e as trações. Separar os registros sem UF.
+2. Contar uma vez cada combinação de dia, fonte e código de anúncio. Usar a UF declarada na oferta e, nos portais compatíveis, a UF da própria URL. A sede do vendedor não determina onde se encontra o veículo. Manter anúncios sem preço ou em revisão na análise de presença.
+3. Para cada modelo, multiplicar o total de anúncios localizados pela fração da frota com UF que pertence à praça. A diferença entre observados e esperados é o saldo. Agregar os resultados por soma dos esperados, preservando a composição por modelo. Recalcular o denominador ao ampliar a amostra.
+4. Nos CSVs, as participações usam somente UFs conhecidas. Uma participação em branco significa que falta o denominador ou a localização. A coluna `novos_regionais` é um subconjunto de `anuncios`. A coluna `com_preco` conta valores exibidos mesmo que não sejam elegíveis para análise de preços.
+
+Um saldo negativo indica sub-representação frente à distribuição dos registros. A localização de venda pode diferir da UF de registro, e a frota inclui veículos que podem nunca ser anunciados nesses portais. A comparação orienta a coleta. Ela não estima transações, demanda, tamanho do estoque disponível nem representatividade estatística.
+
+### Critério para ampliar a busca
+
+O [planejador](openpesados/buscas_regionais.py) ordena as buscas de cada fonte pelo saldo das UFs. Dentro de cada modelo, reserva vagas nas UFs com prioridade positiva. Para priorizar inclusive modelos sem anúncios, a referência de planejamento usa o maior valor entre o número de ofertas localizadas do modelo e a mediana dos 23 modelos. A prioridade é essa referência multiplicada pela fração local da frota, menos os anúncios locais, limitada a zero por baixo. O piso não entra em `esperados`. A prioridade regional é calculada para a região inteira e pode diferir da soma das prioridades estaduais.
+
+As [rotas por versão](dados/rotas_regionais.csv) usam filtros publicados pelo [Máquinas de Construção](https://www.maquinasdeconstrucao.com.br/) e pelo [Trucadão](https://www.trucadao.com.br/). Para filtros estaduais do primeiro portal, a prioridade mínima é 0,5 fora do Norte e Nordeste. Nessas duas regiões basta uma lacuna positiva. A rotina também verifica catálogos estaduais do [MF Rural](https://www.mfrural.com.br/) e do [NaPista](https://napista.com.br/busca/pesados/ba) e a localização declarada no catálogo da [Salvador Seminovos](https://salvadorseminovos.com.br/equipamentos/). A disponibilidade de rotas e versões varia. Cada rodada cobre as páginas definidas no código, sem garantia de esgotar os estoques.
+
+A [coleta regional](openpesados/regional.py) limita as entradas de cada modelo e UF ao arredondamento para cima da prioridade anterior à rodada. Desconta o que entrou em tentativas anteriores no mesmo dia. Evita repetir códigos de catálogos compartilhados e, a partir de 10 mil km, retém fora da ampliação prováveis republicações com modelo, ano e quilometragem iguais. Pode haver falsos positivos, assim como veículos repetidos com códigos ou dados diferentes. As novas observações ficam fora das medianas do piloto e da curva de depreciação.

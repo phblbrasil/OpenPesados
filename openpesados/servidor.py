@@ -57,7 +57,7 @@ def painel(db, dia=None):
         db.execute(
             """
         SELECT h.*, v.variacao_brl, v.dia_anterior
-        FROM amostra_geral h LEFT JOIN variacoes v USING (fonte,codigo,dia)
+        FROM amostra_regional h LEFT JOIN variacoes v USING (fonte,codigo,dia)
         WHERE h.dia=%s ORDER BY modelo,tracao,ano_informado DESC,km
     """,
             (dia,),
@@ -100,6 +100,9 @@ def relatorio(db, tabela, dia=None):
                 "amostra",
                 "estoque_frotistas",
                 "amostra_expandida",
+                "amostra_regional",
+                "buscas_regionais",
+                "ofertas_regionais",
                 "amostra_geral",
                 "ofertas_axor",
                 "buscas_axor",

@@ -1,0 +1,16 @@
+fonte,marca,modelo,busca,titulo
+maquinas,volvo,VOLVO/FH 540,5376,VOLVO FH 540
+maquinas,volvo,VOLVO/FH 460,224,VOLVO FH 460
+maquinas,volvo,VOLVO/FH 500,2026,VOLVO FH 500
+maquinas,daf,DAF/XF 530,26654,DAF XF FTT 530
+maquinas,daf,DAF/XF 530,26656,DAF XF FTS 530
+maquinas,volkswagen,VW TRUCK E BUS/25.420,7281,VW 25420
+maquinas,volkswagen,VW TRUCK E BUS/METEOR 29.520,24828,VW 29520
+maquinas,mercedes-benz,M.BENZ/AXOR 3344S,373,MB 3344
+trucadao,volkswagen,VW TRUCK E BUS/25.420,vw-25420-constellation-6x2,VW 25420 Constellation 6x2
+trucadao,volkswagen,VW TRUCK E BUS/METEOR 29.520,vw-29520-meteor,29-520 6x4 Meteor
+trucadao,volkswagen,VW TRUCK E BUS/26.320,vw-26320-constellation-6x2-euro6,VW 26320 Constellation 6x2 Euro6
+trucadao,volvo,VOLVO/FH 540,FH-540,FH 540
+trucadao,volvo,VOLVO/FH 500,FH-500,FH 500
+trucadao,volvo,VOLVO/FH 460,FH-460,FH 460
+trucadao,daf,DAF/XF 530,XF-530,XF 530

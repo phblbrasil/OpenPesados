@@ -37,3 +37,5 @@ for (const [modelo, nome] of Object.entries(catalogo)) {
 }
 selecaoFrota.onchange = () => mostrarFrota(selecaoFrota.value);
 selecaoFrota.onchange();
+
+mostrarCobertura();

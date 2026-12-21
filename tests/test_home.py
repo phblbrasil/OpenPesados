@@ -30,6 +30,8 @@ class HomeTest(unittest.TestCase):
                     "estilo.css",
                     "serie_top20.csv",
                     "frota_mercado.csv",
+                    "amostra_uf.csv",
+                    "amostra_regiao.csv",
                 }
                 | {"marca/" + nome for nome in MARCA},
             )

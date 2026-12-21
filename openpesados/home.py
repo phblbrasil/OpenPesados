@@ -3,6 +3,7 @@
 import json
 from shutil import copyfile
 
+from .amostragem import cobertura_regional
 from .distribuicao import distribuicao
 from .indicadores import ler, panorama
 from .ranking import DADOS, PERIODO, ranking
@@ -40,9 +41,15 @@ def gerar(destino):
     for nome in MARCA:
         copyfile(RAIZ / "marca" / nome, destino / "marca" / nome)
     copyfile(site / "estilo.css", destino / "estilo.css")
-    for nome in ("serie_top20.csv", "frota_mercado.csv"):
+    for nome in (
+        "serie_top20.csv",
+        "frota_mercado.csv",
+        "amostra_uf.csv",
+        "amostra_regiao.csv",
+    ):
         copyfile(DADOS / nome, destino / nome)
     html = (site / "index.html").read_text(encoding="utf-8")
+    html = html.replace("__COBERTURA_REGIONAL__", cobertura_regional())
     (destino / "index.html").write_text(
         html.replace("__DISTRIBUICAO__", distribuicao()), encoding="utf-8"
     )

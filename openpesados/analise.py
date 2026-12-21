@@ -81,8 +81,11 @@ def preparar(dados):
     from .complementares import AXOR, MODELOS, identificar
     from .curva import curvas
     from .fontes_axor import FONTES
+    from .portais_regionais import FONTES as REGIONAIS
 
     fontes = dados.setdefault("fontes", {})
+    for chave, (nome, canal) in REGIONAIS.items():
+        fontes[chave] = {"nome": nome, "canal": canal, "exclusiva_regional": True}
     for chave, (nome, canal, _, _) in FONTES.items():
         fontes.setdefault(chave, {"nome": nome, "canal": canal, "exclusiva_axor": True})
     dados["axor"] = AXOR
@@ -107,7 +110,8 @@ def preparar(dados):
     dados["analise"] = resumir(
         r
         for r in dados["historico"]
-        if r.get("origem") not in {"top20", "frotista", "complementar", "axor"}
+        if r.get("origem")
+        not in {"top20", "frotista", "complementar", "axor", "regional"}
     )
     previstas = Counter(b["modelo"] for b in mapa_buscas())
     dados["ranking"] = [
@@ -116,7 +120,9 @@ def preparar(dados):
     dados["mercado"] = panorama(
         dados["ranking"], MODELOS, ler("serie_top20.csv"), ler("frota_mercado.csv")
     )
-    dados["curvas"] = curvas(dados["historico"], AXOR)
+    dados["curvas"] = curvas(
+        (r for r in dados["historico"] if r.get("origem") != "regional"), AXOR
+    )
     dados["redes"] = por_rede(dados["historico"])
     dados["usados"] = ler("transferencias_familias.csv")
     return dados

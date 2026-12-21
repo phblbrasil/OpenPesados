@@ -388,6 +388,11 @@
       <div id="ufsMercado" class="partesMercado"></div>
     </div>
   </div>
+  <div class="quadro" id="coberturaSelecionada">
+    <h2>Cobertura dos anúncios por região e UF</h2>
+    <p>O saldo compara os anúncios localizados deste modelo com a distribuição da frota no Renavam. As maiores lacunas aparecem primeiro.</p>
+    __COBERTURA_REGIONAL__
+  </div>
   <div class="quadro" id="frotaSelecionada">
     <h2>Frota registrada por tração e localização</h2>
     <div id="eixosMercado" class="partesMercado"></div>
@@ -430,7 +435,9 @@
   <form method="dialog"><h2 id="tituloCsv">Exportar CSV</h2><button aria-label="Fechar"><svg aria-hidden="true"><use href="#x"/></svg></button></form>
   <p>Os relatórios incluem toda a base disponível, sem os filtros do painel. Mantenha os arquivos em ambiente privado.</p>
   <div class="downloads">
-    <a href="amostra_geral.csv" download>Todos os anúncios</a>
+    <a href="amostra_regional.csv" download>Todos os anúncios</a>
+    <a href="ofertas_regionais.csv" download>Ofertas das buscas regionais</a>
+    <a href="buscas_regionais.csv" download>Buscas regionais</a>
     <a href="historico.csv" download>Histórico do piloto</a>
     <a href="ofertas_top20.csv" download>Ofertas da ampliação do Top 20</a>
     <a href="buscas_top20.csv" download>Buscas da ampliação do Top 20</a>
@@ -523,7 +530,7 @@ function render(){
    tipo.textContent=[r.segmento,r.tipo_veiculo,r.carroceria].filter(Boolean).join(' · ');
    modelo.append(tipo);
    const canal=document.createElement('small');canal.textContent=r.canal+(r.uf?' · '+r.uf:'');cell(nome(r.fonte)).append(canal);
-   cell(r.ano_informado+(r.tipo_ano==='modelo'?'':'*'));
+   cell(r.ano_informado==null?'—':r.ano_informado+(r.tipo_ano==='modelo'?'':'*'));
    cell(r.km===null?'—':numero.format(r.km));
    const pedido=r.status==='exploratorio'?r.valor_exibido_brl:r.preco_anunciado_brl;
    const preco=cell(pedido==null?'—':moeda.format(pedido));
@@ -799,7 +806,7 @@ function mercado(){
    const completas=dados.buscas.filter(b=>b.dia===dia&&b.modelo===modelo&&!b.erro).length;
    if(completas<oficial.buscas_previstas)avisos.push('Buscas concluídas neste modelo · '+completas+' de '+oficial.buscas_previstas+'.');
    const piloto=new Set(dados.coletas.filter(c=>c.dia===dia&&c.origem==='site'&&!c.erro&&dados.fontes[c.fonte]?.canal!=='Frotista').map(c=>c.fonte));
-   if(!oficial.buscas_previstas&&piloto.size<Object.values(dados.fontes).filter(f=>f.canal!=='Frotista'&&!f.exclusiva_axor).length)avisos.push('A coleta do piloto está incompleta para esta data.');
+   if(!oficial.buscas_previstas&&piloto.size<Object.values(dados.fontes).filter(f=>f.canal!=='Frotista'&&!f.exclusiva_axor&&!f.exclusiva_regional).length)avisos.push('A coleta do piloto está incompleta para esta data.');
  }
  const visitadas=new Set((dados.visitas_frotistas||[]).filter(v=>v.dia===dia&&!v.erro).map(v=>v.fonte));
  if(visitadas.size&&visitadas.size<2)avisos.push('Um dos dois estoques de frotistas está pendente.');
@@ -827,6 +834,7 @@ function mercado(){
  el('frotaSelecionada').hidden=!totalFrota;
  composicao('eixosMercado',frota);
  mostrarFrota(modelo);
+ mostrarCobertura(dia,modelo);
  const pubs=new Map(dados.publicacoes.filter(r=>r.modelo===modelo).map(r=>[r.fonte+'/'+r.codigo,r]));
  el('retrospectiva').textContent=pubs.size?pubs.size+' anúncios deste modelo com data de publicação verificada em 2026.':'Não recuperamos datas de publicação deste modelo.';
  el('publicadas').hidden=!pubs.size;
@@ -881,7 +889,7 @@ function verModelo(modelo){
 
 function ranking(dia){
  const itens=dados.ranking.filter(r=>!el('faixa').value||r.segmento===el('faixa').value);
- const anuncios=dados.historico.filter(r=>r.dia===dia&&!['axor','complementar'].includes(r.origem));
+ const anuncios=dados.historico.filter(r=>r.dia===dia&&!dados.extras[r.modelo]);
  const consultas=dados.buscas.filter(b=>b.dia===dia && !b.erro);
  const colunas=Array.from(document.querySelectorAll('#top20 th'),x=>x.textContent);
  let comOfertas=0,total=0;

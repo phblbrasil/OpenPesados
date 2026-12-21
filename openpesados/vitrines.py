@@ -67,7 +67,7 @@ def registro(url, codigo, uf, tipo, carroceria, eixos, ano, km, valor):
     }
 
 
-def maquinas(b, pagina, ler):
+def maquinas(b, pagina, ler, *, selecionar=None, confirmar=None):
     itens = dados(pagina)["veiculos"]
     links = {
         a["href"].lstrip("/")
@@ -87,7 +87,7 @@ def maquinas(b, pagina, ler):
             or caminho not in links
             or not codigo.isdecimal()
             or not re.fullmatch(
-                r"veiculo/[\w-]+/[a-z]{2}/caminhao/[\w-]+/[\w-]+/\d{4,6}/(?:[\w.|-]+/){1,5}\d+",
+                r"veiculo/[\w-]+/[a-z]{2}/caminhao/[\w-]+/[\w-]+/\d{4,6}/(?:[\w.,|'-]+/){1,5}\d+",
                 caminho,
             )
             or ".." in caminho.split("/")
@@ -97,6 +97,8 @@ def maquinas(b, pagina, ler):
             or caminho.split("/")[-1] != codigo
         ):
             raise ValueError("Resultado de Máquinas fora da busca")
+        if selecionar and not selecionar(v):
+            continue
         url = BASE + caminho
         ficha = BeautifulSoup(ler(url), "html.parser")
         a = dados(ficha)["veiculo"]
@@ -127,6 +129,9 @@ def maquinas(b, pagina, ler):
         ):
             yield None
             continue
+        if confirmar and not confirmar(a):
+            yield None
+            continue
         preco = preco_brl(texto(ficha, 'p[class*="_preco__"]'))
         if v["vlrPreco"] != a["vlrPreco"] or Decimal(
             str(a["vlrPreco"] or 0)
@@ -147,7 +152,7 @@ def maquinas(b, pagina, ler):
         )
 
 
-def trucadao(b, pagina, ler, *, numero=1, conferir=None):
+def trucadao(b, pagina, ler, *, numero=1, conferir=None, selecionar=None):
     vitrine = dados(pagina)
     itens = vitrine["produtos"]
     total = int(vitrine["totalAnuncios"])
@@ -179,6 +184,8 @@ def trucadao(b, pagina, ler, *, numero=1, conferir=None):
             or v["marcaNome"].lower() != marca
         ):
             raise ValueError("Resultado do Trucadão fora da busca")
+        if selecionar and not selecionar(v):
+            continue
         url = urljoin(TRUCADAO, rota)
         ficha = BeautifulSoup(ler(url), "html.parser")
         prod = produto_trucadao(ficha, url, codigo)
