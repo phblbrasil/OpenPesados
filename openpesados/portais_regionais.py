@@ -16,6 +16,10 @@ SALVADOR = "https://salvadorseminovos.com.br/equipamentos/"
 FONTES = {
     "napista": ("NaPista", "Marketplace"),
     "salvador_seminovos": ("Salvador Seminovos", "Revenda"),
+    "querotruck": ("QueroTruck", "Marketplace"),
+    "scvirtual": ("Só Caminhões Virtual", "Marketplace"),
+    "tracbel": ("Seminovos Tracbel", "Concessionária"),
+    "avanthy": ("Avanthy Caminhões", "Concessionária"),
 }
 
 

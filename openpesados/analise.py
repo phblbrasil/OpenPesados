@@ -14,11 +14,21 @@ def localidade(r):
     """Só usar UF explícita do anúncio. A sede de uma rede não localiza o caminhão."""
     if r.get("uf_fonte") in REGIOES:
         return r["uf_fonte"]
+    if r.get("uf_confirmada") in REGIOES:
+        return r["uf_confirmada"]
     if r["fonte"] not in {"trucadao", "maquinas", "carretas"}:
         return ""
     partes = urlsplit(r["url"]).path.split("/")
     uf = partes[3].upper() if len(partes) > 3 else ""
     return uf if uf in REGIOES else ""
+
+
+def escrever_amostra(writer, campos, linhas):
+    """No CSV, preservar os campos da fonte ao lado do recorte usado pelo painel."""
+    writer.writerow([*campos, "uf", "regiao"])
+    for linha in linhas:
+        uf = localidade(dict(zip(campos, linha, strict=True)))
+        writer.writerow([*linha, uf, REGIOES.get(uf, "")])
 
 
 def origem(r):

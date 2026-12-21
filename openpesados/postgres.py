@@ -11,7 +11,16 @@ from pathlib import Path
 
 import psycopg
 
-from . import axor, complementares, frotistas, historico, inventario, regional, top20
+from . import (
+    axor,
+    complementares,
+    frotistas,
+    historico,
+    inventario,
+    localizacao,
+    regional,
+    top20,
+)
 from .anuncios import FONTES
 from .estoques import coletar_fonte
 from .publicacoes import CAMPOS as PUBLICACOES
@@ -20,6 +29,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 MIGRACAO = RAIZ / "supabase/migrations/20261220000100_historico.sql"
 MIGRACAO_FROTISTAS = MIGRACAO.with_name("20261221000100_frotistas.sql")
 MIGRACAO_COMPLEMENTARES = MIGRACAO.with_name("20261221000200_complementares.sql")
+MIGRACAO_LOCALIZACAO = MIGRACAO.with_name("20261221000500_localizacao.sql")
 MIGRACAO_REGIONAL = MIGRACAO.with_name("20261221000400_regional.sql")
 MIGRACAO_AXOR = MIGRACAO.with_name("20261221000300_axor.sql")
 MIGRACAO_TOP20 = MIGRACAO.with_name("20261220000300_top20.sql")
@@ -146,6 +156,15 @@ def migrar(local):
                         regional.inserir(tabela, "%s"),
                         local.execute(f"SELECT * FROM {tabela}"),
                     )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.verificacoes_uf')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_LOCALIZACAO.read_text(encoding="utf-8"))
+            with remoto.cursor() as cursor:
+                cursor.executemany(
+                    localizacao.inserir("verificacoes_uf", "%s"),
+                    local.execute("SELECT * FROM verificacoes_uf"),
+                )
         conferir(local, remoto)
 
 
@@ -190,7 +209,7 @@ def sincronizar(local):
             f"INSERT INTO publicacoes ({PUBLICACOES}) VALUES (?,?,?,?,?,?,?,?,?)",
             sorted(arquivo - locais),
         )
-        for modulo in (top20, axor, regional):
+        for modulo in (top20, axor, regional, localizacao):
             for tabela in modulo.TABELAS:
                 consulta = f"SELECT * FROM {tabela}"
                 arquivo = set(registros(remoto.execute(consulta)))
@@ -308,6 +327,17 @@ def coletar_regional(dia, janela=165, consultar_busca=regional.consultar):
             regional.registrar(db, dia, *args, marcador="%s")
 
     return regional.coletar(dia, anteriores, ofertas, gravar, consultar_busca, janela)
+
+
+def localizar(dia, janela=155):
+    with transacao() as db:
+        pendentes, referencias = localizacao.pendentes(db, dia, "%s")
+
+    def gravar(lote):
+        with transacao() as db:
+            localizacao.gravar(db, lote, "%s")
+
+    return localizacao.verificar(pendentes, referencias, gravar, janela=janela)
 
 
 def coletar_frotistas(dia, consultar=frotistas.coletar):

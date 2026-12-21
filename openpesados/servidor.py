@@ -57,7 +57,7 @@ def painel(db, dia=None):
         db.execute(
             """
         SELECT h.*, v.variacao_brl, v.dia_anterior
-        FROM amostra_regional h LEFT JOIN variacoes v USING (fonte,codigo,dia)
+        FROM amostra_localizada h LEFT JOIN variacoes v USING (fonte,codigo,dia)
         WHERE h.dia=%s ORDER BY modelo,tracao,ano_informado DESC,km
     """,
             (dia,),
@@ -101,6 +101,8 @@ def relatorio(db, tabela, dia=None):
                 "estoque_frotistas",
                 "amostra_expandida",
                 "amostra_regional",
+                "amostra_localizada",
+                "verificacoes_uf",
                 "buscas_regionais",
                 "ofertas_regionais",
                 "amostra_geral",
@@ -118,8 +120,14 @@ def relatorio(db, tabela, dia=None):
         consulta = db.execute(f"SELECT * FROM {tabela} ORDER BY 1, 2, 3")
     destino = io.StringIO()
     writer = csv.writer(destino, lineterminator="\n")
-    writer.writerow([c.name for c in consulta.description])
-    writer.writerows(registros(consulta))
+    campos = [c.name for c in consulta.description]
+    if tabela == "amostra_localizada":
+        from .analise import escrever_amostra
+
+        escrever_amostra(writer, campos, registros(consulta))
+    else:
+        writer.writerow(campos)
+        writer.writerows(registros(consulta))
     return destino.getvalue()
 
 

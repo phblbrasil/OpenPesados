@@ -60,7 +60,9 @@ No banco privado, `fichas_complementares` registra tentativas, `complementares` 
 
 A [consulta pública](https://openpesados-brasil.vercel.app/#cobertura) compara a distribuição dos anúncios de um dia com a [frota do Renavam de outubro de 2026](https://dados.transportes.gov.br/dataset/registro-nacional-de-veiculos-automotores-renavam/resource/453f37c0-f01a-4193-b7ac-7b0c38901be7). Os arquivos [por UF](dados/amostra_uf.csv) e [por região](dados/amostra_regiao.csv) incluem os modelos com zero anúncios. Cada arquivo é uma agregação completa da mesma amostra. Somar os dois duplicaria o total.
 
-Em 21/12/2026, a base passou de 816 para 944 anúncios, dos quais 833 tinham UF. A correção da leitura da vitrine do Atego 2429 recuperou oito fichas. As buscas regionais acrescentaram outras 120, inclusive as que ainda precisam de revisão. A cobertura passou de 145 para 182 combinações de modelo e UF entre as 616 com frota mapeada. O número de UFs representadas passou de 19 para 20.
+### Primeira rodada de 21/12/2026
+
+A base passou de 816 para 944 anúncios, dos quais 833 tinham UF. A correção da leitura da vitrine do Atego 2429 recuperou oito fichas. As buscas regionais acrescentaram outras 120, inclusive as que ainda precisam de revisão. A cobertura passou de 145 para 182 combinações de modelo e UF entre as 616 com frota mapeada. O número de UFs representadas passou de 19 para 20.
 
 | Região | Frota mapeada | Antes | Depois | Esperados depois | Saldo |
 |---|---:|---:|---:|---:|---:|
@@ -71,6 +73,28 @@ Em 21/12/2026, a base passou de 816 para 944 anúncios, dos quais 833 tinham UF.
 | Sudeste | 161.454 | 385 | 424 | 369,6 | +54,4 |
 | Sem UF | 8.090 | 111 | 111 | — | — |
 | **Brasil** | **395.892** | **816** | **944** | **833** | **0** |
+
+### Segunda rodada de 21/12/2026
+
+Após a conferência das UFs e as buscas no Norte e no Nordeste, localizamos **869 de 955 anúncios** (91,0%). Há anúncios em 184 das 616 combinações de modelo e UF com frota mapeada. A amostra continua cobrindo 20 UFs.
+
+| Região | Primeira rodada | UFs recuperadas | Novos anúncios | Total | Esperados | Saldo |
+|---|---:|---:|---:|---:|---:|---:|
+| Nordeste | 36 | 0 | 7 | 43 | 111,0 | −68,0 |
+| Norte | 18 | 0 | 1 | 19 | 53,5 | −34,5 |
+| Centro-Oeste | 119 | 6 | 0 | 125 | 109,0 | +16,0 |
+| Sul | 236 | 9 | 0 | 245 | 213,3 | +31,7 |
+| Sudeste | 424 | 13 | 0 | 437 | 382,2 | +54,8 |
+| Sem UF | 111 | −28 | 3 | 86 | — | — |
+| **Brasil** | **944** | **0** | **11** | **955** | **869** | **0** |
+
+A [verificação](openpesados/localizacao.py) resolveu 28 dos 111 casos anteriores. As recuperações se distribuíram por SP (10), RS (7), MT (5), MG (3), PR (2) e GO (1). Em 27 casos, a revenda e o portal publicaram a mesma ficha. Conferimos código, modelo, ano, tração, quilometragem, valor quando disponível e endereço da foto principal. Uma oferta informava Goiânia no próprio texto. Outras 76 informavam apenas o endereço da revenda ou da unidade. Sete ficaram sem indicação suficiente. Só as UFs dos anúncios entram na comparação.
+
+A [rodada complementar](openpesados/norte_nordeste.py) pesquisou as 16 UFs do Norte e do Nordeste no [QueroTruck](https://querotruck.com.br/anuncios), com a primeira página por termo e até duas por UF. Entraram dois FH 540 na Bahia, um FH 540 no Pará, dois Atego 1719 em Pernambuco e um XF 530 no Rio Grande do Norte com preço sob consulta. O [Só Caminhões Virtual](https://www.socaminhoesvirtual.com.br/caminhoes/ce/fortaleza) acrescentou um VW 11.180 e um FH 540 no Ceará. As três fichas da [Avanthy](https://www.avanthycaminhoes.com.br/semi-novos) indicaram lojas no Pará, sem UF individual do veículo. Por isso o grupo sem UF tem os 83 casos anteriores em aberto e três novos.
+
+Essa rodada procurou ofertas dos modelos acompanhados mesmo onde o limite da primeira busca já havia sido atingido. Cinco FH 540 da [Tracbel](https://seminovos.tracbel.com.br/arrematar/veiculos) ficaram de fora como possíveis republicações. Três repetiam modelo, ano e km. Nos outros dois, a combinação de modelo, ano, tração e UF coincidia com fichas do Máquinas de Construção e a diferença de odômetro era de até 30 km. Essa tolerância vale apenas para esse par de fontes. As inclusões regionais permanecem fora do cálculo de preços do piloto.
+
+As maiores lacunas em número de anúncios são Bahia (15 para uma referência de 36,4), Pará (7 para 22,3) e Maranhão (1 para 12,4). O aumento do total nacional com UF eleva a referência de cada região. Mesmo com uma oferta adicional, a distância do Norte para a referência aumentou.
 
 ### Como calcular
 

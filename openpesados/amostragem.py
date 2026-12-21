@@ -153,7 +153,7 @@ def cobertura_regional(historico=None):
 def linhas_dia(db, dia, marcador="?", *, base=False):
     from .analise import localidade
 
-    tabela = "amostra_geral" if base else "amostra_regional"
+    tabela = "amostra_geral" if base else "amostra_localizada"
     cursor = db.execute(f"SELECT * FROM {tabela} WHERE dia={marcador}", (dia,))
     nomes = [k[0] for k in cursor.description]
     for linha in cursor:

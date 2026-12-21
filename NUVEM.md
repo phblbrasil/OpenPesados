@@ -94,3 +94,18 @@ python -m openpesados.home
 ```
 
 Sem `--dia`, a exportação usa o último dia com anúncios. Confira a data e os dois CSVs agregados antes de publicar o diretório estático no projeto público. O Cron atualiza o banco privado. A home mantém a data da última exportação publicada.
+
+## UF da oferta e catálogos do Norte e Nordeste
+
+A [migração de localização](supabase/migrations/20261221000500_localizacao.sql) mantém as evidências por dia, fonte e código em `verificacoes_uf`. A visão privada `amostra_localizada` preserva `uf_fonte` ao lado de `uf_confirmada`, `uf_comercial` e `criterio_uf`. O CSV da visão acrescenta `uf` e `regiao` calculadas conforme o painel. O relatório “Conferência das UFs” contém o endereço da evidência. Nunca publique esses CSVs individuais na home ou no Git.
+
+Às 9h55 e 10h55 de Brasília, a rotina protegida `/api/localizar` examina anúncios do dia sem UF nem verificação concluída. Ela reabre os vínculos conhecidos com o portal e verifica as fichas da revenda. Um erro de rede deixa o caso pendente. Nenhuma UF é copiada de um dia para outro. Para procurar também novos vínculos por modelo, estado e cidade, rode a primeira linha abaixo depois da coleta das revendas e antes da verificação automática. O comando só examina pendências.
+
+A segunda linha executa uma rodada manual dos quatro catálogos adicionais. Usa Playwright com Chrome ou Chromium local, fora das funções da Vercel. Execute depois da coleta regional para comparar as fichas com os anúncios já registrados no dia. Os dois comandos usam o banco remoto quando recebem `--supabase`. Sem a opção, use apenas uma base local independente.
+
+```sh
+python -m openpesados.localizacao --supabase
+uv run --with-requirements requirements.txt --with playwright python -m openpesados.norte_nordeste --supabase
+```
+
+Em seguida, sincronize, confira e gere os agregados como na seção anterior. O histórico guarda os campos estruturados e as referências públicas das ofertas. Os coletores não armazenam HTML, contatos ou imagens.

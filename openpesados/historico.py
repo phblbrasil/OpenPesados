@@ -37,6 +37,8 @@ VISOES = (
     "buscas_axor",
     "ofertas_axor",
     "amostra_regional",
+    "amostra_localizada",
+    "verificacoes_uf",
     "buscas_regionais",
     "ofertas_regionais",
     "amostra_geral",
@@ -85,7 +87,10 @@ def conectar(caminho=BANCO):
     if versao in range(7):
         sql = Path(__file__).with_name("regional.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
-    elif versao != 7:
+    if versao in range(8):
+        sql = Path(__file__).with_name("localizacao.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    elif versao != 8:
         db.close()
         raise ValueError("Versão de banco incompatível")
     return db
@@ -245,7 +250,7 @@ def painel(db, pasta):
         "coletas": "SELECT dia, fonte, origem, erro FROM coletas ORDER BY id",
         "publicacoes": "SELECT fonte, codigo, modelo, publicado_em, consultado_em FROM publicacoes ORDER BY publicado_em",
         "historico": """SELECT h.*, v.variacao_brl, v.dia_anterior
-            FROM amostra_regional h LEFT JOIN variacoes v USING (fonte, codigo, dia)
+            FROM amostra_localizada h LEFT JOIN variacoes v USING (fonte, codigo, dia)
             ORDER BY modelo, tracao, ano_informado DESC, km""",
     }.items():
         cursor = db.execute(consulta)
@@ -264,8 +269,14 @@ def exportar(db, pasta=LOCAL / "relatorios"):
         temporario = destino.with_suffix(".tmp")
         with temporario.open("w", encoding="utf-8", newline="") as f:
             writer = csv.writer(f, lineterminator="\n")
-            writer.writerow([campo[0] for campo in cursor.description])
-            writer.writerows(cursor)
+            campos = [campo[0] for campo in cursor.description]
+            if tabela == "amostra_localizada":
+                from .analise import escrever_amostra
+
+                escrever_amostra(writer, campos, cursor)
+            else:
+                writer.writerow(campos)
+                writer.writerows(cursor)
         temporario.replace(destino)
     painel(db, pasta)
 

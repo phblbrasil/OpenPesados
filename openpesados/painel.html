@@ -435,7 +435,8 @@
   <form method="dialog"><h2 id="tituloCsv">Exportar CSV</h2><button aria-label="Fechar"><svg aria-hidden="true"><use href="#x"/></svg></button></form>
   <p>Os relatórios incluem toda a base disponível, sem os filtros do painel. Mantenha os arquivos em ambiente privado.</p>
   <div class="downloads">
-    <a href="amostra_regional.csv" download>Todos os anúncios</a>
+    <a href="amostra_localizada.csv" download>Todos os anúncios</a>
+    <a href="verificacoes_uf.csv" download>Conferência das UFs</a>
     <a href="ofertas_regionais.csv" download>Ofertas das buscas regionais</a>
     <a href="buscas_regionais.csv" download>Buscas regionais</a>
     <a href="historico.csv" download>Histórico do piloto</a>
@@ -529,7 +530,13 @@ function render(){
    const tipo=document.createElement('small');
    tipo.textContent=[r.segmento,r.tipo_veiculo,r.carroceria].filter(Boolean).join(' · ');
    modelo.append(tipo);
-   const canal=document.createElement('small');canal.textContent=r.canal+(r.uf?' · '+r.uf:'');cell(nome(r.fonte)).append(canal);
+   const canal=document.createElement('small');canal.textContent=r.canal+(r.uf?' · '+r.uf:'');const origem=cell(nome(r.fonte));origem.append(canal);
+   if(r.criterio_uf){
+     const detalhe=document.createElement('small');
+     detalhe.textContent=r.uf_confirmada?(r.criterio_uf==='mesma_ficha'?'UF conferida no portal':'UF no texto da oferta'):
+       r.uf_comercial?'Veículo sem UF · '+(r.criterio_uf==='unidade'?'Unidade':'Revenda')+' em '+r.uf_comercial:'Veículo sem UF confirmada';
+     origem.append(detalhe);
+   }
    cell(r.ano_informado==null?'—':r.ano_informado+(r.tipo_ano==='modelo'?'':'*'));
    cell(r.km===null?'—':numero.format(r.km));
    const pedido=r.status==='exploratorio'?r.valor_exibido_brl:r.preco_anunciado_brl;
@@ -828,7 +835,8 @@ function mercado(){
  el('eixoRede').onchange=()=>estatisticasRede(grupos,estoque);
  estatisticasRede(grupos,estoque);
  el('legendaOrigens').textContent=n?'Maior fonte · '+taxa.format(origens[0][1]/n)+' das ofertas':'Sem ofertas na seleção.';
- el('legendaUfs').textContent=n?new Set(ofertas.map(r=>r.uf).filter(Boolean)).size+' UFs identificadas · '+ofertas.filter(r=>!r.uf).length+' sem UF':'Sem ofertas na seleção.';
+ const recuperadas=ofertas.filter(r=>r.uf_confirmada).length;
+ el('legendaUfs').textContent=n?new Set(ofertas.map(r=>r.uf).filter(Boolean)).size+' UFs identificadas · '+ofertas.filter(r=>!r.uf).length+' sem UF'+(recuperadas?' · '+recuperadas+' com UF recuperada':''):'Sem ofertas na seleção.';
  composicao('origensMercado',origens);
  composicao('ufsMercado',ufs);
  el('frotaSelecionada').hidden=!totalFrota;
