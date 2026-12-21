@@ -108,3 +108,12 @@ footer div{font-size:13px;padding:30px 0;flex-wrap:wrap}
  #serie span{grid-area:1/1}
 }
 @media(max-width:375px){nav a{font-size:11px}.logo img{width:142px}.acesso{padding:6px}.acoes{gap:10px}.acoes a,.acoes .botao{font-size:12px}}
+
+#frota{border-top:1px solid #dbe5eb}
+.cabFrota{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.cabFrota h2{max-width:none;margin:0}
+.cabFrota label{font-size:13px;color:#465c70;font-weight:700}
+#modeloFrota{min-width:min(275px,80vw);color:#153d58}
+#frota>a{display:inline-block;margin-top:14px;font-size:14px}
+@media(max-width:570px){nav a{font-size:11px}}
+@media(max-width:370px){nav a{font-size:10px}}

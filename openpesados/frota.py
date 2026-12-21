@@ -6,6 +6,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from .fontes import documento, salvar
+from .geografia import REGIOES, SIGLAS
 
 URL = (
     "https://dados.transportes.gov.br/dataset/12686da0-3d71-4499-b432-d270f785c907/"
@@ -26,7 +27,7 @@ def catalogo():
     return modelos
 
 
-def contar(arquivo, modelos):
+def contar(arquivo, modelos, *, por_ano=False):
     cabecalho = next(arquivo).decode("utf-8-sig").strip()
     if (
         cabecalho
@@ -35,20 +36,64 @@ def contar(arquivo, modelos):
         raise ValueError("Layout inesperado no RENAVAM")
     contagens = Counter()
     for linha in arquivo:
-        uf, _, registro, _, quantidade = linha.split(b";")
+        uf, _, registro, ano, quantidade = linha.split(b";")
         if registro in modelos:
             inteiro, _, fracao = quantidade.strip().partition(b".")
             if not inteiro.isdigit() or fracao.strip(b"0"):
                 raise ValueError(f"Quantidade inválida para {registro}")
-            contagens[*modelos[registro], uf.decode()] += int(inteiro)
+            chave = (*modelos[registro], uf.decode())
+            if por_ano:
+                chave += (ano.decode().strip(),)
+            contagens[chave] += int(inteiro)
     return contagens
 
 
+def mercado(piloto):
+    modelos = piloto.copy()
+    with open("dados/modelos_mercado.csv", encoding="utf-8") as f:
+        for linha in csv.DictReader(f):
+            registro = linha["registro"].encode()
+            if registro in modelos or linha["tracao"] not in {
+                "4x2",
+                "4x4",
+                "6x2",
+                "6x4",
+                "8x2",
+                "8x4",
+                "Não informada",
+            }:
+                raise ValueError("Registro duplicado ou tração inesperada")
+            modelos[registro] = linha["modelo"], linha["tracao"]
+    return modelos
+
+
 def main():
+    piloto = catalogo()
+    recorte = set(piloto.values())
     with ZipFile(documento("frota.zip", URL, SHA256)) as zip_frota:
         (nome,) = zip_frota.namelist()
         with zip_frota.open(nome) as f:
-            contagens = contar(f, catalogo())
+            todos = contar(f, mercado(piloto), por_ano=True)
+    contagens = Counter()
+    linhas = []
+    for (modelo, tracao, estado, ano), n in sorted(todos.items()):
+        if (modelo, tracao) in recorte:
+            contagens[modelo, tracao, estado] += n
+        if modelo == "SCANIA/R420":
+            continue  # Modelo de controle, fora da seleção atual de Mercado.
+        uf = SIGLAS[estado]
+        linhas.append(
+            {
+                "mes": "2026-10",
+                "modelo": modelo,
+                "tracao": tracao,
+                "uf": uf,
+                "regiao": REGIOES.get(uf, "Sem UF"),
+                "ano_fabricacao": ano,
+                "frota": n,
+            }
+        )
+    salvar(Path("dados/frota_mercado.csv"), linhas)
     nacional = Counter()
     regioes = []
     for (modelo, tracao, uf), volume in sorted(contagens.items()):

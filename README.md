@@ -2,6 +2,12 @@
 
 Projeto colaborativo para construir referências auditáveis de preços de ativos pesados no Brasil. A primeira etapa identifica quais **cavalos mecânicos usados 6x2 e 6x4** pesquisar. Ainda não há uma tabela de preços.
 
+## [Conheça o projeto](https://openpesados-brasil.vercel.app/)
+
+A [consulta de frota](https://openpesados-brasil.vercel.app/#frota) permite explorar os 23 modelos por região, UF, tração e ano de fabricação. O [CSV do Renavam agregado](dados/frota_mercado.csv) soma 395.892 veículos mapeados em outubro de 2026. Para gerar a home estática com os agregados publicados, execute `python -m openpesados.home` e abra `.local/home/index.html`.
+
+A [pesquisa sobre o Axor 3344 S 6x4](AXOR.md) registra 21 anúncios adicionais em sete fontes. A primeira curva explora a associação entre preço pedido, idade, quilometragem e região em uma única rede. A [metodologia](MERCADO.md) explica as restrições e os critérios de seleção.
+
 ## Mercado e estatísticas de 23 modelos
 
 O painel combina os vinte modelos selecionados por emplacamentos com o Axor 3344 S, o Volkswagen 25.420 e o Meteor 29.520. Em 21/12/2026 foram verificadas 200 fichas adicionais, com **189 anúncios confirmados em 12 UFs**. Consulte os [critérios de análise](MERCADO.md), a [triagem dos três modelos](dados/cobertura_complementares.csv) e a [série mensal de novos](dados/serie_top20.csv).
@@ -53,7 +59,7 @@ Em 20/12/2026, a coleta passou a cobrir **252 anúncios em 22 fontes**. Na [fase
 
 Os CSVs de [cobertura por configuração](dados/cobertura_ofertas.csv) e [cobertura por região e UF](dados/cobertura_uf.csv) mostram o alcance da coleta. Há 144 anúncios com UF explícita em 15 unidades da Federação, nas cinco regiões. Quatro pares foram sinalizados como possíveis duplicatas.
 
-A série de 2026 reúne [emplacamentos mensais e acumulados](dados/emplacamentos.csv), [transferências da família Volvo FH](dados/transferencias_fh.csv) e [datas de publicação recuperadas](dados/publicacoes_2026.csv). A diferença no número de ofertas entre os dias 19 e 20 resulta da expansão das fontes. As datas de publicação não comprovam preços anteriores.
+A série de 2026 reúne [emplacamentos mensais e acumulados](dados/emplacamentos.csv), [transferências por família](dados/transferencias_familias.csv) e [datas de publicação recuperadas](dados/publicacoes_2026.csv). A diferença no número de ofertas entre os dias 19 e 20 resulta da expansão das fontes. As datas de publicação não comprovam preços anteriores.
 
 O [histórico de ofertas](HISTORICO.md) acompanha ofertas, preços, ausências e possíveis republicações. A [instalação em nuvem](NUVEM.md) usa Supabase e Vercel com acesso restrito. A versão local gera `.local/relatorios/painel.html` e funciona sem servidor.
 

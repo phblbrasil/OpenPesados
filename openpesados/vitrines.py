@@ -147,13 +147,13 @@ def maquinas(b, pagina, ler):
         )
 
 
-def trucadao(b, pagina, ler):
+def trucadao(b, pagina, ler, *, numero=1, conferir=None):
     vitrine = dados(pagina)
     itens = vitrine["produtos"]
     total = int(vitrine["totalAnuncios"])
     cards = {a["href"]: a for a in pagina.select("a[href]:has(h4)")}
     if (
-        len(itens) != min(20, total)
+        len(itens) != min(20, total - 20 * (numero - 1))
         or len(cards) != len(itens)
         or vitrine["semResultados"] != (total == 0)
         or not re.search(
@@ -224,7 +224,7 @@ def trucadao(b, pagina, ler):
             else INDEFINIDO
         )
         eixos = tracao(campos.get("Configuração", "") + " " + b["titulo"], piloto=False)
-        yield registro(
+        item = registro(
             url,
             codigo,
             uf,
@@ -235,6 +235,7 @@ def trucadao(b, pagina, ler):
             campos.get("Km / Horas"),
             preco,
         )
+        yield conferir(item, ficha, campos) if conferir else item
 
 
 def consultar(b, ler):

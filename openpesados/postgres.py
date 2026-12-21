@@ -11,7 +11,7 @@ from pathlib import Path
 
 import psycopg
 
-from . import complementares, frotistas, historico, inventario, top20
+from . import axor, complementares, frotistas, historico, inventario, top20
 from .anuncios import FONTES
 from .estoques import coletar_fonte
 from .publicacoes import CAMPOS as PUBLICACOES
@@ -20,6 +20,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 MIGRACAO = RAIZ / "supabase/migrations/20261220000100_historico.sql"
 MIGRACAO_FROTISTAS = MIGRACAO.with_name("20261221000100_frotistas.sql")
 MIGRACAO_COMPLEMENTARES = MIGRACAO.with_name("20261221000200_complementares.sql")
+MIGRACAO_AXOR = MIGRACAO.with_name("20261221000300_axor.sql")
 MIGRACAO_TOP20 = MIGRACAO.with_name("20261220000300_top20.sql")
 MIGRACAO_PUBLICACOES = MIGRACAO.with_name("20261220000200_publicacoes.sql")
 COLETAS = "id, dia, fonte, origem, registrado_em, paginas, erro"
@@ -124,6 +125,16 @@ def migrar(local):
                     complementares.inserir("%s"),
                     local.execute("SELECT * FROM fichas_complementares"),
                 )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.buscas_axor')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_AXOR.read_text(encoding="utf-8"))
+            with remoto.cursor() as cursor:
+                for tabela in axor.TABELAS:
+                    cursor.executemany(
+                        axor.inserir(tabela, "%s"),
+                        local.execute(f"SELECT * FROM {tabela}"),
+                    )
         conferir(local, remoto)
 
 
@@ -168,15 +179,16 @@ def sincronizar(local):
             f"INSERT INTO publicacoes ({PUBLICACOES}) VALUES (?,?,?,?,?,?,?,?,?)",
             sorted(arquivo - locais),
         )
-        for tabela in top20.TABELAS:
-            consulta = f"SELECT * FROM {tabela}"
-            arquivo = set(registros(remoto.execute(consulta)))
-            locais = set(local.execute(consulta))
-            if not locais <= arquivo:
-                raise ValueError(
-                    f"Cópia local divergente em {tabela}. Cópia preservada."
-                )
-            local.executemany(top20.inserir(tabela, "?"), arquivo - locais)
+        for modulo in (top20, axor):
+            for tabela in modulo.TABELAS:
+                consulta = f"SELECT * FROM {tabela}"
+                arquivo = set(registros(remoto.execute(consulta)))
+                locais = set(local.execute(consulta))
+                if not locais <= arquivo:
+                    raise ValueError(
+                        f"Cópia local divergente em {tabela}. Cópia preservada."
+                    )
+                local.executemany(modulo.inserir(tabela, "?"), arquivo - locais)
         sincronizar_frotistas(local, remoto)
         consulta = "SELECT * FROM fichas_complementares"
         fichas = set(registros(remoto.execute(consulta)))
@@ -262,6 +274,17 @@ def coletar_top20(dia, janela=165, consultar_busca=top20.consultar):
             top20.registrar(db, dia, *args, marcador="%s")
 
     return top20.coletar(dia, anteriores, gravar, consultar_busca, janela)
+
+
+def coletar_axor(dia, janela=165, consultar_busca=axor.consultar):
+    with transacao() as db:
+        anteriores = axor.anteriores(db, dia, "%s")
+
+    def gravar(*args):
+        with transacao() as db:
+            axor.registrar(db, dia, *args, marcador="%s")
+
+    return axor.coletar(dia, anteriores, gravar, consultar_busca, janela)
 
 
 def coletar_frotistas(dia, consultar=frotistas.coletar):

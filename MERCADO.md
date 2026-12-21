@@ -36,7 +36,19 @@ O número de preços distintos e a frequência máxima de um mesmo preço medem 
 - A [série mensal do Top 20](dados/serie_top20.csv) acompanha o conjunto fixo de novembro nas páginas 39 e 40 dos [boletins da Fenabrave](https://www.fenabrave.org.br/portalv2/Conteudo/Emplacamentos) de janeiro a novembro de 2026. A posição em cada linha é a do segmento naquele boletim. O [extrator](openpesados/ranking.py) confere os arquivos, o período, as cinco listas, a ordem e os 50 modelos distintos em cada edição. Também confere participações usando os totais disponíveis para pesados em todos os meses e para todos os segmentos em novembro.
 - Dos 220 pares de modelo e mês, 208 têm observação. Ausência na lista publicada fica em branco. A variação usa o volume do mês contra o mês anterior, apenas com ambos disponíveis e denominador positivo. O acumulado é o publicado no boletim, sujeito a revisões.
 - A [frota da Senatran de outubro de 2026](https://dados.transportes.gov.br/dataset/registro-nacional-de-veiculos-automotores-renavam/resource/453f37c0-f01a-4193-b7ac-7b0c38901be7) acrescenta as descrições exatas `M.BENZ/AXOR 3344S6X4`, `VW/25.420 CTC 6X2` e `VW/29.520 METEOR 6X4`. A [soma por UF](dados/frota_uf.csv) resulta em 9.100, 4.447 e 4.936 registros no [recorte nacional](dados/frota.csv), respectivamente. As variantes sem mapeamento ficam de fora.
-- As transferências da família Volvo FH são uma série independente e as datas de publicação recuperadas são filtradas pelo modelo. A data do painel rege as ofertas. Os períodos dos boletins permanecem explícitos.
+- A [série da FENAUTO](dados/transferencias_familias.csv) identifica a família do modelo selecionado. Há 11 meses para FH, cinco para Axor e três para Atego. O arquivo também registra nove meses do Ford Cargo e dois do Ford F4000. Meses sem quantidade explícita ficam em branco. O mesmo valor familiar jamais é rateado por potência ou tração. As datas recuperadas de publicação de anúncios são filtradas pelo modelo.
+
+## Frota por estado e região
+
+A [consulta pública](https://openpesados-brasil.vercel.app/#frota) e o painel usam a mesma [distribuição](dados/frota_mercado.csv). A soma das quantidades de outubro de 2026 é de 395.892 veículos em descrições mapeadas para os 23 modelos. Os filtros de tração e ano de fabricação alteram o denominador nacional. A seleção regional restringe as UFs e recalcula seus percentuais dentro da região. A coluna de regiões mantém a base nacional.
+
+A [rotina](openpesados/frota.py) lê o arquivo compactado com verificação de integridade, soma a quantidade de veículos por registro e usa somente correspondências do [catálogo inicial](dados/modelos.csv) e das [descrições adicionais](dados/modelos_mercado.csv). Uma tração desconhecida fica explícita. A UF sem informação recebe o código interno NI e permanece no total nacional. A cobertura pode ser parcial, pois os nomes do cadastro variam e veículos transformados podem ter descrições próprias.
+
+O registro exato do Axor 3344 S 6x4 tem 5.607 veículos no Sudeste, 1.433 no Centro-Oeste, 912 no Sul, 616 no Nordeste, 531 no Norte e um sem UF. A UF de registro pode diferir da região de operação e da localização do anúncio. Os totais de frota não medem veículos à venda.
+
+## Busca adicional e curva do Axor
+
+Consulte os [critérios de triagem e o ajuste por ano-modelo, km e região](AXOR.md). A visão privada `amostra_geral` reúne a amostra expandida e os anúncios dessas buscas. A curva usa um recorte por origem e data e permanece separada da referência do piloto.
 
 ## Reprodução e rotina
 

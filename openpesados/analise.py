@@ -4,21 +4,10 @@ from collections import Counter, defaultdict
 from statistics import median, quantiles
 from urllib.parse import urlsplit
 
+from .geografia import REGIOES
 from .indicadores import ler, panorama, por_rede
 from .maquinas import ROTA
 from .ranking import mapa_buscas, ranking
-
-REGIOES = {
-    uf: regiao
-    for regiao, estados in {
-        "Norte": "AC AM AP PA RO RR TO",
-        "Nordeste": "AL BA CE MA PB PE PI RN SE",
-        "Centro-Oeste": "DF GO MS MT",
-        "Sudeste": "ES MG RJ SP",
-        "Sul": "PR RS SC",
-    }.items()
-    for uf in estados.split()
-}
 
 
 def localidade(r):
@@ -89,7 +78,15 @@ def resumir(linhas):
 
 
 def preparar(dados):
-    from .complementares import MODELOS, identificar
+    from .complementares import AXOR, MODELOS, identificar
+    from .curva import curvas
+    from .fontes_axor import FONTES
+
+    fontes = dados.setdefault("fontes", {})
+    for chave, (nome, canal, _, _) in FONTES.items():
+        fontes.setdefault(chave, {"nome": nome, "canal": canal, "exclusiva_axor": True})
+    dados["axor"] = AXOR
+    dados["fontes_axor"] = list(FONTES)
 
     dados["extras"] = MODELOS
     for r in dados.get("estoque", []):
@@ -110,15 +107,16 @@ def preparar(dados):
     dados["analise"] = resumir(
         r
         for r in dados["historico"]
-        if r.get("origem") not in {"top20", "frotista", "complementar"}
+        if r.get("origem") not in {"top20", "frotista", "complementar", "axor"}
     )
     previstas = Counter(b["modelo"] for b in mapa_buscas())
     dados["ranking"] = [
         dict(r, buscas_previstas=previstas[r["modelo"]]) for r in ranking()
     ]
     dados["mercado"] = panorama(
-        dados["ranking"], MODELOS, ler("serie_top20.csv"), ler("frota.csv")
+        dados["ranking"], MODELOS, ler("serie_top20.csv"), ler("frota_mercado.csv")
     )
+    dados["curvas"] = curvas(dados["historico"], AXOR)
     dados["redes"] = por_rede(dados["historico"])
-    dados["usados"] = ler("transferencias_fh.csv")
+    dados["usados"] = ler("transferencias_familias.csv")
     return dados

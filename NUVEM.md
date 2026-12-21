@@ -47,7 +47,14 @@ Faça o deploy de produção com `vercel deploy --prod` a partir da raiz vincula
 | `/api/frotistas` | Coleta os estoques pendentes da Unidas e da Vamos com autorização do Cron |
 | `/api/painel?csv=estoque_frotistas&dia=2026-12-21` | Exporta o inventário completo do dia escolhido |
 | `/api/painel?csv=amostra` | Reúne piloto, ampliação e frotistas confirmados. Aceita o filtro opcional `dia` |
+| `/api/axor` | Retoma as buscas do Axor 3344 S 6x4 com a mesma autorização das demais rotinas |
+| `/api/painel?csv=ofertas_axor&dia=2026-12-21` | Fichas adicionais, com o resultado da triagem da fonte |
+| `/api/painel?csv=amostra_geral&dia=2026-12-21` | Todos os anúncios, incluindo a triagem de possíveis duplicatas |
 | `/api/coleta` | Verifica a autorização do Cron e busca as fontes ainda pendentes no dia |
+
+A [migração adicional](supabase/migrations/20261221000300_axor.sql) cria as tabelas privadas `buscas_axor` e `ofertas_axor` e a visão `amostra_geral`. O coletor roda às 9h40 de Brasília e retoma fontes pendentes às 9h50. Uma busca concluída com zero resultados é diferente de uma falha de acesso. Para uma base local independente, use `python -m openpesados.axor`. O SQLite passa à versão 6.
+
+A home pública é um projeto estático separado. Gere `.local/home` com `python -m openpesados.home` e publique somente o conteúdo gerado em uma pasta vazia. O projeto do painel conserva a autenticação para todas as rotas.
 
 O [agendamento](vercel.json) está em UTC. O [Top 20](TOP20.md) roda das 8h às 8h50 de Brasília em seis janelas a cada dez minutos. Cada domínio processa seus filtros em série. A rotina deixa de iniciar buscas após 165 segundos e interrompe buscas longas antes de iniciar outra requisição após 200 segundos. Uma busca interrompida continua pendente. Consulte `buscas_top20.csv` para conferir sucessos e falhas. Para uma retomada manual no mesmo dia, use `python -m openpesados.top20 --supabase`.
 

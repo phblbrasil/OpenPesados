@@ -150,7 +150,7 @@ def transferencias(html):
     return linhas
 
 
-BOLETINS_FH = [
+BOLETINS_USADOS = [
     "vendas-de-veiculos-usados-recuam-no-inicio-de-2025",
     "mercado-de-veiculos-usados-mantem-ritmo-de-alta-em-fevereiro",
     "setor-de-carros-usados-acelera-em-marco",
@@ -165,8 +165,8 @@ BOLETINS_FH = [
 ]
 
 
-def familia_fh(html, mes):
-    """Uma contagem mensal da família. Conferir competência e data do boletim."""
+def familias(html, mes):
+    """Somente famílias com contagem explícita. Conferir competência e data do boletim."""
     texto = " ".join(
         " ".join(BeautifulSoup(html, "html.parser").stripped_strings).split()
     )
@@ -188,28 +188,65 @@ def familia_fh(html, mes):
         rf"Press releases \d{{2}} {meses[mes]} 2026", texto, re.IGNORECASE
     ):
         raise ValueError("Período inesperado na série da FENAUTO")
-    padrao = r"\bVolvo\s*[-–]?\s*FH\b[^0-9]{0,60}(\d{1,3}\.\d{3})\b"
-    valores = re.findall(padrao, texto, re.IGNORECASE)
-    if len(valores) != 1:
-        raise ValueError("Transferências Volvo FH ausentes ou ambíguas")
-    return int(valores[0].replace(".", ""))
+    # Delimitadores curtos impedem capturar o valor da próxima família
+    # quando a lista menciona um nome sem quantidade (Cargo em julho).
+    nomes = {
+        "VOLVO FH": r"Volvo\s*[-–]?\s*FH",
+        "MERCEDES-BENZ AXOR": r"(?:M\.\s*Benz|Mercedes-Benz)\s*[-–]?\s*Axor",
+        "MERCEDES-BENZ ATEGO": r"(?:M\.\s*Benz|Mercedes-Benz)\s*[-–]?\s*Atego",
+        "FORD CARGO": r"Ford\s*[-–]?\s*Cargo",
+        "FORD F4000": r"Ford\s*[-–]?\s*F4000",
+    }
+    resultado = {}
+    for nome, padrao in nomes.items():
+        entre = (
+            r"[\s(:–-]*(?:(?:garantiu o primeiro lugar do segmento com|lidera com)\s+)?"
+        )
+        valores = re.findall(
+            rf"\b{padrao}\b{entre}(\d{{1,3}}\.\d{{3}})\b", texto, re.IGNORECASE
+        )
+        if len(valores) > 1:
+            raise ValueError("Transferências ambíguas para " + nome)
+        if valores:
+            resultado[nome] = int(valores[0].replace(".", ""))
+    if not resultado:
+        raise ValueError("Boletim sem transferências reconhecidas")
+    return resultado
 
 
-def serie_fh():
+def familia_fh(html, mes):
+    valores = familias(html, mes)
+    if "VOLVO FH" not in valores:
+        raise ValueError("Transferências Volvo FH ausentes")
+    return valores["VOLVO FH"]
+
+
+def serie_familias():
     linhas = []
-    for mes, slug in enumerate(BOLETINS_FH, 1):
+    for mes, slug in enumerate(BOLETINS_USADOS, 1):
         url = "https://www.fenauto.org.br/news/" + slug
         arquivo = "usados.html" if mes == 11 else f"fenauto_2026_{mes:02}.html"
         html = documento(arquivo, url).read_text(encoding="utf-8")
-        linhas.append(
-            {
-                "mes": f"2026-{mes:02}",
-                "familia": "VOLVO FH",
-                "transferencias": familia_fh(html, mes),
-                "fonte": url,
-            }
-        )
+        for familia, valor in familias(html, mes).items():
+            linhas.append(
+                {
+                    "mes": f"2026-{mes:02}",
+                    "familia": familia,
+                    "transferencias": valor,
+                    "fonte": url,
+                }
+            )
     return linhas
+
+
+def salvar_familias():
+    serie = serie_familias()
+    salvar(Path("dados/transferencias_familias.csv"), serie)
+    # Preserva a série publicada anteriormente para seus consumidores.
+    salvar(
+        Path("dados/transferencias_fh.csv"),
+        [r for r in serie if r["familia"] == "VOLVO FH"],
+    )
 
 
 def main():
@@ -225,7 +262,7 @@ def main():
     usados = transferencias(
         documento("usados.html", FENAUTO).read_text(encoding="utf-8")
     )
-    salvar(Path("dados/transferencias_fh.csv"), serie_fh())
+    salvar_familias()
     salvar(Path("dados/emplacamentos.csv"), novos)
     salvar(Path("dados/transferencias.csv"), usados)
 

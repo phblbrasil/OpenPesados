@@ -7,11 +7,10 @@ import json
 import os
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler
-from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from .analise import preparar
 from .anuncios import catalogo
+from .apresentacao import montar_painel
 from .historico import ESTOQUE, FUSO, VISOES
 from .postgres import coletar, registros, transacao
 
@@ -44,7 +43,12 @@ def painel(db, dia=None):
             "SELECT dia, fonte, erro FROM visitas_frotistas ORDER BY registrado_em"
         )
     )
-    dias = {c["dia"] for c in coletas + buscas + visitas}
+    axor = dicionarios(
+        db.execute(
+            "SELECT dia, fonte, cartoes, confirmados, erro FROM buscas_axor ORDER BY registrado_em"
+        )
+    )
+    dias = {c["dia"] for c in coletas + buscas + visitas + axor}
     if dia is None:
         dia = max(dias, default=None)
     elif dia not in dias:
@@ -53,7 +57,7 @@ def painel(db, dia=None):
         db.execute(
             """
         SELECT h.*, v.variacao_brl, v.dia_anterior
-        FROM amostra_expandida h LEFT JOIN variacoes v USING (fonte,codigo,dia)
+        FROM amostra_geral h LEFT JOIN variacoes v USING (fonte,codigo,dia)
         WHERE h.dia=%s ORDER BY modelo,tracao,ano_informado DESC,km
     """,
             (dia,),
@@ -67,6 +71,7 @@ def painel(db, dia=None):
     dados = {
         "publicacoes": publicacoes,
         "fontes": catalogo(),
+        "buscas_axor": axor,
         "visitas_frotistas": visitas,
         "estoque": dicionarios(
             db.execute(
@@ -80,15 +85,7 @@ def painel(db, dia=None):
         "historico": linhas,
         "diaServidor": dia,
     }
-    modelo = Path(__file__).with_name("painel.html").read_text(encoding="utf-8")
-    for tabela in VISOES:
-        modelo = modelo.replace(
-            f'href="{tabela}.csv"', f'href="/api/painel?csv={tabela}"'
-        )
-    return modelo.replace("BASE LOCAL /", "SUPABASE /").replace(
-        "__DADOS__",
-        json.dumps(preparar(dados), ensure_ascii=False).replace("<", r"\u003c"),
-    )
+    return montar_painel(dados, visoes_remotas=VISOES)
 
 
 def relatorio(db, tabela, dia=None):
@@ -103,6 +100,9 @@ def relatorio(db, tabela, dia=None):
                 "amostra",
                 "estoque_frotistas",
                 "amostra_expandida",
+                "amostra_geral",
+                "ofertas_axor",
+                "buscas_axor",
                 "complementares",
             }
             or date.fromisoformat(dia).isoformat() != dia

@@ -1,0 +1,99 @@
+<div id="distribuicao">
+  <div class="filtrosFrota">
+    <label>Tração<select id="tracaoFrota"></select></label>
+    <label>Ano de fabricação<select id="anoFrota"></select></label>
+    <label>Região<select id="regiaoFrota"></select></label>
+  </div>
+  <p id="resumoFrota" aria-live="polite"></p>
+  <div class="compararFrota">
+    <div><h3>Regiões do Brasil</h3><div id="regioesFrota"></div></div>
+    <div><h3 id="tituloEstados">Estados</h3><div id="estadosFrota"></div>
+      <button type="button" id="todosEstados">Ver todos os estados</button>
+    </div>
+  </div>
+  <p class="limiteFrota">Fonte <a href="https://dados.transportes.gov.br/dataset/registro-nacional-de-veiculos-automotores-renavam/resource/453f37c0-f01a-4193-b7ac-7b0c38901be7" target="_blank" rel="noopener noreferrer">Senatran · Renavam · Outubro de 2026</a>. A UF é a de registro. A frota mapeada inclui as descrições identificadas no cadastro e pode ser parcial. O ano de fabricação pode diferir do ano-modelo do anúncio.</p>
+</div>
+<style>
+#distribuicao{--tinta:#153d58;--verde:#00796e;min-width:0;color:var(--tinta);font-size:14px;text-align:left}
+#distribuicao [hidden]{display:none}
+#distribuicao .filtrosFrota{display:flex;gap:14px;flex-wrap:wrap;margin-top:20px}
+#distribuicao label{flex:1 1 160px;min-width:0;color:#465c70;font-size:12px;font-weight:700}
+#distribuicao select,#modeloFrota{color:var(--tinta);display:block;background-color:#fff;width:100%;min-width:0;margin:6px 0 0;border:1px solid #c7d9e2;font:inherit;font-size:14px;font-weight:650;padding:10px 12px;border-radius:7px}
+#distribuicao #resumoFrota{margin:20px 0 0;font-size:16px;font-weight:750;line-height:1.5;color:var(--tinta)}
+.compararFrota{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5%;margin:22px 0 18px}
+.compararFrota h3{font-size:14px;letter-spacing:0;margin:0 0 12px}
+#distribuicao .linhaFrota{display:grid;gap:8px;align-items:center;grid-template-columns:minmax(93px,1.45fr) 1fr 57px 53px;font-size:13px;padding:7px 0;line-height:1.25;font-variant-numeric:tabular-nums}
+.linhaFrota b,.linhaFrota span:last-child{text-align:right}
+.linhaFrota span:last-child{color:#51697d}
+.linhaFrota i{height:9px;background:#e9f1f3;border-radius:2px;overflow:hidden}
+.linhaFrota i:before{content:"";display:block;width:var(--parte);background:#087f73;height:100%}
+#estadosFrota i:before{background:#23648b}
+#distribuicao .selecionada{color:var(--verde);font-weight:800}
+#distribuicao button{font:inherit;font-size:13px;font-weight:750;color:var(--verde);background:transparent;border:0;padding:9px 0;text-decoration:underline;cursor:pointer}
+#distribuicao .limiteFrota{margin:14px 0 0;color:#52677b;font-size:13px;line-height:1.65;max-width:none}
+@media(max-width:890px){
+ .compararFrota{grid-template-columns:1fr;gap:23px}
+ #distribuicao .filtrosFrota{gap:10px}
+ #distribuicao label{flex-basis:130px}
+}
+@media(max-width:430px){
+ #distribuicao .linhaFrota{grid-template-columns:1.6fr 1fr 46px 44px;gap:5px;font-size:12px}
+}
+</style>
+<script>
+const mostrarFrota=(()=>{
+ const {linhas,regioes,estados}=__FROTA__;
+ const campo=id=>document.getElementById(id);
+ const tracao=campo('tracaoFrota'),ano=campo('anoFrota'),regiao=campo('regiaoFrota');
+ const fmt=n=>n.toLocaleString('pt-BR');
+ const percentual=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
+ const total=rs=>rs.reduce((s,r)=>s+r[3],0);
+ let itens=[],todos=false;
+ function opcoes(select,titulo,lista){
+   select.replaceChildren(new Option(titulo,''));
+   for(const v of lista)select.add(new Option(v,v));
+ }
+ function tabela(id,rs,chave,nome,limite){
+   const contagem=new Map();
+   for(const r of rs)contagem.set(chave(r),(contagem.get(chave(r))||0)+r[3]);
+   const ordem=[...contagem].sort((a,b)=>b[1]-a[1]);
+   const destino=campo(id),soma=total(rs);
+   destino.replaceChildren();
+   for(const [v,n] of ordem.slice(0,limite)){
+     const linha=document.createElement('div');
+     linha.className='linhaFrota'+(id==='regioesFrota'&&regiao.value===v?' selecionada':'');
+     const rotulo=document.createElement('span'),barra=document.createElement('i'),qtd=document.createElement('b'),parte=document.createElement('span');
+     rotulo.textContent=nome(v);
+     barra.style.setProperty('--parte',100*n/soma+'%');
+     qtd.textContent=fmt(n);
+     parte.textContent=n>0&&n/soma<0.001?'<0,1%':percentual.format(n/soma);
+     linha.append(rotulo,barra,qtd,parte);
+     destino.append(linha);
+   }
+   return ordem.length;
+ }
+ function atualizar(){
+   const brasil=itens.filter(r=>(!tracao.value||r[0]===tracao.value)&&(!ano.value||r[2]===ano.value));
+   const recorte=brasil.filter(r=>!regiao.value||regioes[r[1]]===regiao.value);
+   const n=total(brasil);
+   campo('resumoFrota').textContent=n?fmt(n)+' registros no Brasil'+(regiao.value?' · '+regiao.value+' com '+fmt(total(recorte))+' ('+percentual.format(total(recorte)/n)+')':''):'Nenhum registro mapeado para estes filtros.';
+   tabela('regioesFrota',brasil,r=>regioes[r[1]],v=>v);
+   campo('tituloEstados').textContent=regiao.value?'UF · '+regiao.value:'UF · Brasil';
+   const qtd=tabela('estadosFrota',recorte,r=>r[1],v=>estados[v],todos?28:6);
+   campo('todosEstados').hidden=qtd<=6;
+   campo('todosEstados').textContent=todos?'Mostrar só as seis primeiras':'Ver todas as UFs';
+   campo('todosEstados').setAttribute('aria-expanded',String(todos));
+   if(!recorte.length)campo('estadosFrota').textContent='Sem registros neste recorte.';
+ }
+ for(const seletor of [tracao,ano,regiao])seletor.onchange=()=>{todos=false;atualizar()};
+ campo('todosEstados').onclick=()=>{todos=!todos;atualizar()};
+ return modelo=>{
+   itens=linhas[modelo]||[];
+   opcoes(tracao,'Todas',[...new Set(itens.map(r=>r[0]))].sort());
+   opcoes(ano,'Todos',[...new Set(itens.map(r=>r[2]))].sort((a,b)=>(Number(b)||0)-(Number(a)||0)));
+   opcoes(regiao,'Brasil',[...new Set(itens.map(r=>regioes[r[1]]))].sort());
+   todos=false;
+   atualizar();
+ };
+})();
+</script>

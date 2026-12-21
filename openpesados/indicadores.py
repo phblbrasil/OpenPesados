@@ -21,9 +21,9 @@ def panorama(ranking, extras, serie, frota):
         if chave in observados:
             raise ValueError("Mês repetido para o modelo")
         observados[chave] = int(r["emplacamentos_mes"])
-    configuracoes = defaultdict(dict)
+    configuracoes = defaultdict(Counter)
     for r in frota:
-        configuracoes[r["modelo"]][r["tracao"]] = int(r["frota"])
+        configuracoes[r["modelo"]][r["tracao"]] += int(r["frota"])
     resultado = {}
     for modelo, nome in list(extras.items()) + [
         (r["modelo"], r["modelo"].replace("/", " ").replace("VW TRUCK E BUS ", "VW "))

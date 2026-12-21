@@ -29,3 +29,11 @@ function mostrarSerie() {
 }
 seletor.addEventListener("change", mostrarSerie);
 mostrarSerie();
+
+const selecaoFrota = document.querySelector("#modeloFrota");
+const catalogo = __CATALOGO__;
+for (const [modelo, nome] of Object.entries(catalogo)) {
+  selecaoFrota.add(new Option(nome, modelo, false, modelo === "M.BENZ/AXOR 3344S"));
+}
+selecaoFrota.onchange = () => mostrarFrota(selecaoFrota.value);
+selecaoFrota.onchange();

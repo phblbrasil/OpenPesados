@@ -3,6 +3,7 @@
 import json
 from shutil import copyfile
 
+from .distribuicao import distribuicao
 from .indicadores import ler, panorama
 from .ranking import DADOS, PERIODO, ranking
 
@@ -38,11 +39,23 @@ def gerar(destino):
     (destino / "marca").mkdir(parents=True, exist_ok=True)
     for nome in MARCA:
         copyfile(RAIZ / "marca" / nome, destino / "marca" / nome)
-    for nome in ("index.html", "estilo.css"):
-        copyfile(site / nome, destino / nome)
-    copyfile(DADOS / "serie_top20.csv", destino / "serie_top20.csv")
+    copyfile(site / "estilo.css", destino / "estilo.css")
+    for nome in ("serie_top20.csv", "frota_mercado.csv"):
+        copyfile(DADOS / nome, destino / nome)
+    html = (site / "index.html").read_text(encoding="utf-8")
+    (destino / "index.html").write_text(
+        html.replace("__DISTRIBUICAO__", distribuicao()), encoding="utf-8"
+    )
     js = (site / "mercado.js").read_text(encoding="utf-8")
     dados = json.dumps(modelos_publicos(), ensure_ascii=False)
+    todos = {
+        r["modelo"]: r["modelo"]
+        .replace("VW TRUCK E BUS/", "VW ")
+        .replace("M.BENZ/", "Mercedes-Benz ")
+        .replace("/", " ")
+        for r in ler("frota_mercado.csv")
+    }
+    js = js.replace("__CATALOGO__", json.dumps(todos, ensure_ascii=False))
     (destino / "mercado.js").write_text(
         js.replace("__MODELOS__", dados), encoding="utf-8"
     )

@@ -24,7 +24,13 @@ class HomeTest(unittest.TestCase):
                     for f in destino.rglob("*")
                     if f.is_file()
                 },
-                {"index.html", "mercado.js", "estilo.css", "serie_top20.csv"}
+                {
+                    "index.html",
+                    "mercado.js",
+                    "estilo.css",
+                    "serie_top20.csv",
+                    "frota_mercado.csv",
+                }
                 | {"marca/" + nome for nome in MARCA},
             )
             self.assertNotIn("__MODELOS__", (destino / "mercado.js").read_text())

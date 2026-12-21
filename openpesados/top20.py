@@ -64,11 +64,13 @@ class FimDaJanela(Exception):
     pass
 
 
-def coletar(dia, anteriores, gravar, consultar_busca=consultar, janela=None):
+def coletar(
+    dia, anteriores, gravar, consultar_busca=consultar, janela=None, *, plano=None
+):
     inicio = monotonic()
     estado = {(f, b): erro for f, b, erro in anteriores}
     lotes = defaultdict(list)
-    for b in buscas():
+    for b in buscas() if plano is None else plano:
         chave = (b["fonte"], b["busca"])
         if chave not in estado or estado[chave]:
             lotes[chave[0]].append(b)

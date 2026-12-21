@@ -2,7 +2,6 @@
 
 import argparse
 import csv
-import json
 import os
 import re
 import sqlite3
@@ -15,8 +14,8 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 
-from .analise import preparar
 from .anuncios import FONTES, catalogo
+from .apresentacao import montar_painel
 from .estoques import coletar_fonte
 from .fontes import LOCAL
 from .maquinas import ROTA as ROTA_MAQUINAS
@@ -35,6 +34,9 @@ ESTOQUE = (
     "LEFT JOIN complementares c USING (dia,fonte,codigo)"
 )
 VISOES = (
+    "buscas_axor",
+    "ofertas_axor",
+    "amostra_geral",
     "fichas_complementares",
     "complementares",
     "amostra_expandida",
@@ -74,7 +76,10 @@ def conectar(caminho=BANCO):
     if versao in (0, 1, 2, 3, 4):
         sql = Path(__file__).with_name("complementares.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
-    elif versao != 5:
+    if versao in (0, 1, 2, 3, 4, 5):
+        sql = Path(__file__).with_name("axor.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    elif versao != 6:
         db.close()
         raise ValueError("Versão de banco incompatível")
     return db
@@ -228,21 +233,20 @@ def painel(db, pasta):
     dados = {"fontes": catalogo()}
     for nome, consulta in {
         "estoque": ESTOQUE + " ORDER BY e.fonte,e.categoria,e.titulo,e.codigo",
+        "buscas_axor": "SELECT dia, fonte, cartoes, confirmados, erro FROM buscas_axor ORDER BY registrado_em",
         "visitas_frotistas": "SELECT dia, fonte, erro FROM visitas_frotistas ORDER BY registrado_em",
         "buscas": "SELECT dia, fonte, busca, modelo, erro FROM buscas_top20 ORDER BY registrado_em",
         "coletas": "SELECT dia, fonte, origem, erro FROM coletas ORDER BY id",
         "publicacoes": "SELECT fonte, codigo, modelo, publicado_em, consultado_em FROM publicacoes ORDER BY publicado_em",
         "historico": """SELECT h.*, v.variacao_brl, v.dia_anterior
-            FROM amostra_expandida h LEFT JOIN variacoes v USING (fonte, codigo, dia)
+            FROM amostra_geral h LEFT JOIN variacoes v USING (fonte, codigo, dia)
             ORDER BY modelo, tracao, ano_informado DESC, km""",
     }.items():
         cursor = db.execute(consulta)
         campos = [c[0] for c in cursor.description]
         dados[nome] = [dict(zip(campos, linha, strict=True)) for linha in cursor]
-    template = Path(__file__).with_name("painel.html").read_text(encoding="utf-8")
-    conteudo = json.dumps(preparar(dados), ensure_ascii=False).replace("<", r"\u003c")
     tmp = pasta / "painel.tmp"
-    tmp.write_text(template.replace("__DADOS__", conteudo), encoding="utf-8")
+    tmp.write_text(montar_painel(dados), encoding="utf-8")
     tmp.replace(pasta / "painel.html")
 
 

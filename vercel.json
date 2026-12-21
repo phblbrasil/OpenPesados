@@ -6,7 +6,7 @@
   "functions": {
     "api/*.py": {
       "maxDuration": 300,
-      "includeFiles": "{dados/*.csv,openpesados/*.html,openpesados/*.crt}"
+      "includeFiles": "{dados/*.csv,openpesados/*.html,openpesados/*.css,openpesados/*.crt,marca/*.svg,marca/*.woff2,marca/OFL.txt}"
     }
   },
   "rewrites": [
@@ -16,6 +16,7 @@
     {"path": "/api/frotistas", "schedule": "25,40 10 * * *"},
     {"path": "/api/fichas", "schedule": "6,16,26,36,46,56 11 * * *"},
     {"path": "/api/top20", "schedule": "0,10,20,30,40,50 11 * * *"},
+    {"path": "/api/axor", "schedule": "40,50 12 * * *"},
     {"path": "/api/coleta", "schedule": "0,15,30 12 * * *"}
   ]
 }
