@@ -101,11 +101,19 @@ A [migração de localização](supabase/migrations/20261221000500_localizacao.s
 
 Às 9h55 e 10h55 de Brasília, a rotina protegida `/api/localizar` examina anúncios do dia sem UF nem verificação concluída. Ela reabre os vínculos conhecidos com o portal e verifica as fichas da revenda. Um erro de rede deixa o caso pendente. Nenhuma UF é copiada de um dia para outro. Para procurar também novos vínculos por modelo, estado e cidade, rode a primeira linha abaixo depois da coleta das revendas e antes da verificação automática. O comando só examina pendências.
 
-A segunda linha executa uma rodada manual dos quatro catálogos adicionais. Usa Playwright com Chrome ou Chromium local, fora das funções da Vercel. Execute depois da coleta regional para comparar as fichas com os anúncios já registrados no dia. Os dois comandos usam o banco remoto quando recebem `--supabase`. Sem a opção, use apenas uma base local independente.
+A [função de coleta](api/coletas/portais.py) executa todos os dias na Vercel. Há oito chamadas às 11h, 11h07, 11h14, 11h21, 11h28, 11h35, 11h42 e 11h49 de Brasília, após a coleta regional e a segunda verificação de UF. O caminho `/api/coletas/portais` exige a mesma autorização do Cron. Cada chamada só trabalha nos filtros que ainda estão pendentes. Se tudo estiver pronto, ela consulta o banco e termina sem abrir um navegador.
+
+O [plano](openpesados/norte_nordeste.py) verifica Avanthy, Tracbel e Só Caminhões Virtual, os catálogos de Tião Máquinas, PopAgro e NaPista em BA, PA e MA e as buscas de QueroTruck por UF e versão. O QueroTruck começa por BA, PA e MA. Uma segunda página por UF só é aberta quando a primeira traz 24 cartões. A primeira página completa continua valendo para essa decisão mesmo quando uma nova janela retoma a busca.
+
+Cada filtro concluído grava seus resultados em uma transação própria. A verificação de duplicatas ocorre após a leitura das fichas e dentro da transação. A restrição de unicidade de `buscas_regionais` protege contra novas gravações do mesmo sucesso. Uma falha de rede registra uma tentativa com erro. A próxima janela retoma o filtro. Uma restrição de acesso ou resposta HTTP 403 ou 429 suspende aquela fonte até o dia seguinte nessa rotina. A chamada informa `restrito` para a busca e o banco registra `AcessoRestrito`, preservando os sucessos das demais fontes. O resultado de uma busca interrompida por tempo permanece pendente. Consulte os relatórios privados de buscas e ofertas regionais para conferir a data, o filtro e o resultado por fonte.
+
+O [build do Chromium](openpesados/chromium.py) baixa versões fixas de Chromium e Playwright, confere os arquivos e inclui as dependências compactadas na função. O diretório `openpesados/navegador/` é gerado e fica fora do Git. A função usa armazenamento temporário para os executáveis e um perfil novo por execução. Não requer o computador do mantenedor ligado.
+
+Para uma retomada manual, a segunda linha abaixo usa Chrome ou Chromium instalado localmente depois da coleta regional. Os dois comandos usam o banco remoto quando recebem `--supabase`. Sem a opção, use apenas uma base local independente.
 
 ```sh
 python -m openpesados.localizacao --supabase
-uv run --with-requirements requirements.txt --with playwright python -m openpesados.norte_nordeste --supabase
+uv run --with-requirements requirements.txt --with playwright==1.63.0 python -m openpesados.norte_nordeste --supabase
 ```
 
 Em seguida, sincronize, confira e gere os agregados como na seção anterior. O histórico guarda os campos estruturados e as referências públicas das ofertas. Os coletores não armazenam HTML, contatos ou imagens.

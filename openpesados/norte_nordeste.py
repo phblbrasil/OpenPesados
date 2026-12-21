@@ -327,24 +327,157 @@ def avanthy(pagina, ler):
     return len(links), novos
 
 
-def lotes(ler, render):
-    def estatico(url):
-        return BeautifulSoup(ler(url), "html.parser")
+def plano(cartoes):
+    from .pracas import UFS
 
-    yield "avanthy", "seminovos", *avanthy(estatico(AVANTHY), estatico)
-    yield "tracbel", "FH 540", *tracbel(render(TRACBEL), render)
-    yield "scvirtual", "Norte e Nordeste", *scv(ler(SCV + "sitemap.xml"), render)
-    vistos = set()
+    # O dicionário é atualizado à medida que as páginas terminam, inclusive na retomada.
+    yield "avanthy", "seminovos"
+    yield "tracbel", "FH 540"
+    yield "scvirtual", "Norte e Nordeste"
+    for uf in UFS:
+        for fonte in ("tiaomaquinas", "popagro", "napista"):
+            yield fonte, "catalogo/" + uf
+    for uf in (*UFS, *sorted(ESTADOS - set(UFS))):
+        primeira = "uf/" + uf + "/1"
+        yield "querotruck", primeira
+        if cartoes.get(("querotruck", primeira), 0) >= 24:
+            yield "querotruck", "uf/" + uf + "/2"
     for termo in TERMOS:
-        url = QT + "anuncios?" + urlencode({"page": 1, "titleContains": termo})
-        yield "querotruck", "modelo/" + termo, *querotruck(render(url), render, vistos)
-    for uf in sorted(ESTADOS):
-        for pagina in (1, 2):
-            url = QT + f"anuncios?page={pagina}&adKindCode=truck&state={uf}"
-            n, itens = querotruck(render(url), render, vistos, uf)
-            yield "querotruck", f"uf/{uf}/{pagina}", n, itens
-            if n < 24:
+        yield "querotruck", "modelo/" + termo
+
+
+def pesquisar(fonte, busca, ler, render, vistos):
+    from .pracas import estadual
+
+    if fonte == "avanthy":
+
+        def estatico(url):
+            return BeautifulSoup(ler(url), "html.parser")
+
+        return avanthy(estatico(AVANTHY), estatico)
+    if fonte == "tracbel":
+        return tracbel(render(TRACBEL), render)
+    if fonte == "scvirtual":
+        return scv(ler(SCV + "sitemap.xml"), render)
+    if fonte == "querotruck":
+        tipo, termo = busca.split("/", 1)
+        if tipo == "modelo":
+            url = QT + "anuncios?" + urlencode({"page": 1, "titleContains": termo})
+            return querotruck(render(url), render, vistos)
+        uf, pagina = termo.split("/")
+        url = QT + f"anuncios?page={pagina}&adKindCode=truck&state={uf}"
+        return querotruck(render(url), render, vistos, uf)
+    return estadual(fonte, busca.split("/")[1], ler)
+
+
+def coletar(
+    historico_buscas, gravar, *, empacotado=False, janela=None, consulta=pesquisar
+):
+    from contextlib import ExitStack
+    from time import monotonic
+
+    from .chromium import navegador
+    from .top20 import FimDaJanela
+
+    fim = monotonic() + janela if janela else None
+    cartoes = {(f, b): n for f, b, n, e in historico_buscas if e is None}
+    suspensas = {f for f, _, _, e in historico_buscas if e == "AcessoRestrito"}
+    baixar = sessao()
+    resultado = {}
+    vistos = set()
+    aba = None
+
+    def conferir_tempo():
+        if fim and monotonic() >= fim:
+            raise FimDaJanela
+
+    def ler(url):
+        conferir_tempo()
+        return baixar(url)
+
+    with ExitStack() as stack:
+
+        def render(url):
+            nonlocal aba
+            conferir_tempo()
+            if aba is None:
+                browser = stack.enter_context(navegador(empacotado=empacotado))
+                aba = browser.new_page()
+            return renderizar(aba, url)
+
+        for fonte, busca in plano(cartoes):
+            if (fonte, busca) in cartoes or fonte in suspensas:
+                continue
+            chave = fonte + "/" + busca
+            # Se uma ficha falhar, ainda precisamos rever o lote inteiro em outra janela.
+            lote = vistos.copy()
+            try:
+                conferir_tempo()
+                n, itens = consulta(fonte, busca, ler, render, lote)
+            except FimDaJanela:
+                resultado[chave] = "pendente"
                 break
+            except Exception as exc:  # noqa: BLE001 — registrar a tentativa sem expor as respostas
+                limitado = isinstance(exc, PermissionError) or getattr(
+                    exc, "code", 0
+                ) in (403, 429)
+                gravar(
+                    fonte,
+                    busca,
+                    0,
+                    [],
+                    "AcessoRestrito" if limitado else type(exc).__name__,
+                )
+                resultado[chave] = "restrito" if limitado else "erro"
+                if limitado:
+                    suspensas.add(fonte)
+                continue
+            resultado[chave] = gravar(fonte, busca, n, itens, None)
+            cartoes[fonte, busca] = n
+            vistos = lote
+    return resultado
+
+
+def historico_dia(db, dia, marcador="?"):
+    if not db.execute(
+        f"SELECT 1 FROM amostra_geral WHERE dia={marcador} LIMIT 1", (dia,)
+    ).fetchone():
+        raise ValueError("Execute primeiro a coleta diária")
+    return list(
+        db.execute(
+            f"SELECT fonte,busca,cartoes,erro FROM buscas_regionais WHERE dia={marcador}",
+            (dia,),
+        )
+    )
+
+
+def salvar(db, dia, fonte, busca, n, itens, erro, marcador="?"):
+    if erro:
+        regional.registrar(
+            db, dia, {"fonte": fonte, "busca": busca}, 0, [], erro, marcador
+        )
+        return 0
+    if not itens:
+        regional.registrar(
+            db, dia, {"fonte": fonte, "busca": busca}, n, [], None, marcador
+        )
+        return 0
+    return importar(db, dia, [(fonte, busca, n, itens)], marcador).get(fonte, 0)
+
+
+def nuvem(dia, janela=165, *, empacotado=True):
+    from .postgres import transacao
+
+    with transacao() as db:
+        feitas = historico_dia(db, dia, "%s")
+
+    def gravar(*args):
+        with transacao() as db:
+            # Serializa a deduplicação contra outra execução sem manter uma conexão durante a busca.
+            db.execute("SELECT pg_advisory_xact_lock(724001)")
+            return salvar(db, dia, *args, marcador="%s")
+
+    return coletar(feitas, gravar, empacotado=empacotado, janela=janela)
 
 
 def repetida(fonte, r, ofertas):
@@ -406,6 +539,8 @@ def importar(db, dia, coletas, marcador="?"):
 def renderizar(aba, url):
     verificar_acesso(url)
     resposta = aba.goto(url, wait_until="domcontentloaded", timeout=30000)
+    if resposta and resposta.status in (403, 429):
+        raise PermissionError("Acesso restrito")
     if (
         not resposta
         or resposta.status != 200
@@ -429,37 +564,31 @@ def renderizar(aba, url):
 
 def main():
     import os
-    from shutil import which
-
-    from playwright.sync_api import sync_playwright
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--supabase", action="store_true")
     args = parser.parse_args()
     os.umask(0o077)
     dia = datetime.now(historico.FUSO).date().isoformat()
-    with (
-        sync_playwright() as play,
-        play.chromium.launch(
-            executable_path=which("google-chrome") or which("chromium")
-        ) as navegador,
-    ):
-        aba = navegador.new_page()
-        capturas = list(lotes(sessao(), lambda url: renderizar(aba, url)))
     if args.supabase:
         from dotenv import load_dotenv
 
-        from .postgres import RAIZ, transacao
+        from .postgres import RAIZ
 
         load_dotenv(RAIZ / ".env.local", interpolate=False)
-        with transacao() as db:
-            resultado = importar(db, dia, capturas, "%s")
+        resultado = nuvem(dia, janela=None, empacotado=False)
     else:
         with closing(historico.conectar()) as db:
-            with db:
-                resultado = importar(db, dia, capturas)
+
+            def gravar(*dados):
+                with db:
+                    return salvar(db, dia, *dados)
+
+            resultado = coletar(historico_dia(db, dia), gravar)
             historico.exportar(db)
     print(resultado)
+    if "erro" in resultado.values():
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

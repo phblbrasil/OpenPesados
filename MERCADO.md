@@ -96,6 +96,24 @@ Essa rodada procurou ofertas dos modelos acompanhados mesmo onde o limite da pri
 
 As maiores lacunas em número de anúncios são Bahia (15 para uma referência de 36,4), Pará (7 para 22,3) e Maranhão (1 para 12,4). O aumento do total nacional com UF eleva a referência de cada região. Mesmo com uma oferta adicional, a distância do Norte para a referência aumentou.
 
+### Bahia, Pará e Maranhão em 21/12/2026
+
+A terceira rodada elevou a amostra nacional de 955 para **959 anúncios**, dos quais 873 têm UF identificada. Há 47 ofertas no Nordeste e 19 no Norte. A [rotina estadual](openpesados/pracas.py) verifica os 23 modelos também em praças que já atingiram a referência do Renavam. Ela complementa a rodada que limita as entradas ao déficit de cada modelo.
+
+| UF | Antes | Incluídos | Total | Referência pela frota |
+|---|---:|---:|---:|---:|
+| Bahia | 15 | 3 | 18 | 36,6 |
+| Pará | 7 | 0 | 7 | 22,4 |
+| Maranhão | 1 | 1 | 2 | 12,5 |
+
+Na Bahia, o [NaPista](https://napista.com.br/busca/pesados/ba) acrescentou um FH 460 e um FH 540. O [PopAgro](https://www.popagro.com.br/produtos/caminhoes-e-carretas/caminhoes/ba) acrescentou um FH 540 com preço separado dos equipamentos. A ficha informa o ano, sem confirmar o ano-modelo ou a quilometragem. Outra oferta com preço único para cavalo e implementos ficou de fora. As cinco fichas de interesse na primeira página da [Gotemburgo](https://www.gotemburgoseminovos.com.br/15/Estoque.aspx) já constavam na base.
+
+Em São Luís, o [Tião Máquinas](https://tiaomaquinas.com.br/maquinas/caminhao/ma) acrescentou um Atego 1719 4x2. A leitura de 78.956 km foi extraída da descrição. As 18.669 horas de serviço do equipamento ficam fora da quilometragem. O valor exibido não inclui a comissão de 3% indicada pelo vendedor. O portal restringiu a consulta a partir da nuvem. A inclusão veio da ficha já consultada localmente.
+
+No Pará, dois Meteor 29.520 de Santarém encontrados no Trucadão estavam marcados como vendidos. As três fichas da Avanthy continuam sem localização individual confirmada. A ausência de inclusões nesta rodada só descreve o recorte consultado.
+
+A [automação diária](NUVEM.md#uf-da-oferta-e-catálogos-do-norte-e-nordeste) consulta os quatro catálogos da rodada anterior e os filtros estaduais adicionais. Os anúncios de ampliação não entram na mediana do piloto ou na curva.
+
 ### Como calcular
 
 1. Agrupar as [descrições mapeadas](dados/frota_mercado.csv) por modelo e UF, somando os anos e as trações. Separar os registros sem UF.

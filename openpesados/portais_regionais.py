@@ -20,6 +20,8 @@ FONTES = {
     "scvirtual": ("Só Caminhões Virtual", "Marketplace"),
     "tracbel": ("Seminovos Tracbel", "Concessionária"),
     "avanthy": ("Avanthy Caminhões", "Concessionária"),
+    "tiaomaquinas": ("Tião Máquinas", "Revenda"),
+    "popagro": ("PopAgro", "Marketplace"),
 }
 
 
