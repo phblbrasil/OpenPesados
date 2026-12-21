@@ -61,7 +61,11 @@ A [rotina retrospectiva](openpesados/publicacoes.py) usa o campo de publicação
 
 A tabela privada `publicacoes` registra `publicado_em`, `consultado_em` e `valor_na_consulta_centavos`. O valor consultado não comprova o preço original nem o fechamento. As capturas identificadas no Internet Archive para três sites não puderam ser lidas. Não imputamos preços anteriores nem tratamos data de atualização, ano-modelo, cadastro do anunciante ou ausência do anúncio como prova de transação.
 
-## 5. Próxima etapa matemática
+## 5. Distribuições por rede
+
+O painel [Mercado](MERCADO.md) mostra as distribuições privadas de preços pedidos no estoque de cada frotista. Há um único vendedor observável por grupo. A mediana da rede, os quartis, a quilometragem mediana e a frequência de preços repetidos descrevem a composição do estoque. Mantemos a análise nacional do piloto separada. As duas abas permitem exportar as estatísticas da seleção atual.
+
+## 6. Próxima etapa matemática
 
 A primeira comparação deve usar a mediana do grupo como referência. Quando houver mais datas, anos e vendedores, testar uma regressão para o logaritmo do preço pedido com idade, quilometragem, modelo, tração, região e mês. Medir separadamente o efeito do envelhecimento e o da composição dos estoques. Evitar contar cada dia que uma oferta se repete como uma nova unidade independente.
 

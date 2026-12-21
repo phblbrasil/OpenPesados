@@ -11,7 +11,7 @@ from pathlib import Path
 
 import psycopg
 
-from . import frotistas, historico, inventario, top20
+from . import complementares, frotistas, historico, inventario, top20
 from .anuncios import FONTES
 from .estoques import coletar_fonte
 from .publicacoes import CAMPOS as PUBLICACOES
@@ -19,6 +19,7 @@ from .publicacoes import CAMPOS as PUBLICACOES
 RAIZ = Path(__file__).resolve().parents[1]
 MIGRACAO = RAIZ / "supabase/migrations/20261220000100_historico.sql"
 MIGRACAO_FROTISTAS = MIGRACAO.with_name("20261221000100_frotistas.sql")
+MIGRACAO_COMPLEMENTARES = MIGRACAO.with_name("20261221000200_complementares.sql")
 MIGRACAO_TOP20 = MIGRACAO.with_name("20261220000300_top20.sql")
 MIGRACAO_PUBLICACOES = MIGRACAO.with_name("20261220000200_publicacoes.sql")
 COLETAS = "id, dia, fonte, origem, registrado_em, paginas, erro"
@@ -114,6 +115,15 @@ def migrar(local):
                         inventario.inserir(tabela, "%s"),
                         local.execute(f"SELECT * FROM {tabela}"),
                     )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.fichas_complementares')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_COMPLEMENTARES.read_text(encoding="utf-8"))
+            with remoto.cursor() as cursor:
+                cursor.executemany(
+                    complementares.inserir("%s"),
+                    local.execute("SELECT * FROM fichas_complementares"),
+                )
         conferir(local, remoto)
 
 
@@ -168,6 +178,12 @@ def sincronizar(local):
                 )
             local.executemany(top20.inserir(tabela, "?"), arquivo - locais)
         sincronizar_frotistas(local, remoto)
+        consulta = "SELECT * FROM fichas_complementares"
+        fichas = set(registros(remoto.execute(consulta)))
+        existentes = set(local.execute(consulta))
+        if not existentes <= fichas:
+            raise ValueError("Fichas complementares divergentes. Cópia preservada.")
+        local.executemany(complementares.inserir("?"), sorted(fichas - existentes))
         novas = coletas[len(iniciais) :]
         if novas:
             local.executemany(
@@ -257,6 +273,17 @@ def coletar_frotistas(dia, consultar=frotistas.coletar):
             inventario.registrar(db, dia, *args, marcador="%s")
 
     return inventario.coletar(feitas, gravar, consultar)
+
+
+def coletar_complementares(dia, janela=195, ler=None):
+    with transacao() as db:
+        itens = complementares.pendentes(db, dia, "%s")
+
+    def gravar(lote):
+        with transacao() as db, db.cursor() as cursor:
+            cursor.executemany(complementares.inserir("%s"), lote)
+
+    return complementares.coletar(itens, gravar, ler, janela)
 
 
 def main():

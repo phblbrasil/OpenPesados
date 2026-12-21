@@ -118,6 +118,81 @@ h2{font-size:20px;letter-spacing:-.4px;margin:0 0 8px}
 }
 </style>
 <style>
+#mercado {--traco:#dbe5eb;--cinza:#52677b;--destaque:#037363}
+#mercado .quadro {min-width:0}
+#mercado h2 {margin:0;font-size:19px;line-height:1.3}
+#mercado p {margin:6px 0 0;font-size:13px;color:var(--cinza)}
+#mercado select {font-size:14px;font-weight:700;max-width:100%;width:100%}
+#mercado summary {font-weight:750;cursor:pointer}
+.escolha {display:flex;align-items:center;justify-content:space-between;gap:24px}
+.escolha label {min-width:135px}
+.visor .escolha label {width:260px;flex-shrink:0}
+.visor .escolha>div {flex:1}
+#mercado button {color:var(--destaque);font-weight:750;background:none;border:1px solid #b4d8d2;padding:9px 14px;margin:0}
+#mercado button:hover {background:#ecf9f6}
+#mercado .numerosMercado {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:1px solid var(--traco);margin-top:22px;padding:20px 0 0}
+.numerosMercado>div {padding-left:22px;border-left:1px solid var(--traco);font-size:13px;font-weight:700;color:var(--cinza)}
+.numerosMercado>div:first-child {padding-left:0;border:none}
+.numerosMercado strong,.sinal strong {font-size:30px;display:block;letter-spacing:-.035em;font-weight:800;color:#112f49;margin:5px 0;line-height:1.2}
+.numerosMercado>div:first-child strong,.sinal strong {color:var(--destaque)}
+#mercado small {display:block;color:var(--cinza);font-size:12px;font-weight:550}
+#mercado #avisoMercado {background:#fff6e8;color:#82420c;border-radius:7px;padding:10px 14px;margin-top:16px}
+.duplaMercado {display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.partesMercado {margin-top:16px;display:grid;gap:13px}
+.parteMercado {display:grid;align-items:center;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 50px 56px;gap:9px;font-weight:700;font-size:13px}
+.parteMercado b,.parteMercado small {text-align:right}
+.parteMercado i {height:8px;background:#edf3f6;border-radius:6px;overflow:hidden}
+.parteMercado i::before {content:"";display:block;width:var(--parte);height:100%;background:var(--destaque);border-radius:6px}
+#ufsMercado .parteMercado {grid-template-columns:85px 1fr 50px 56px}
+#ufsMercado i::before {background:#4278a7}
+#mercado .rodapeMercado {font-size:12px;margin-top:16px}
+#mercado #triagemRede {color:#885018;font-size:12px}
+.tabelaRede {margin:18px 0 0;overflow:auto}
+#mercado .tabelaRede table {font-size:13px;width:100%}
+#mercado .tabelaRede :is(td,th) {text-align:right;white-space:nowrap;padding:12px 10px}
+#mercado .tabelaRede :is(td,th):first-child {text-align:left;white-space:normal;padding-left:12px}
+#mercado .tabelaRede td:nth-child(5){font-weight:800;color:var(--destaque)}
+#mercado .faixaPreco {height:6px;display:block;background:#eaf1f4;border-radius:4px;position:relative;margin:5px 0 0}
+.faixaPreco i,.faixaPreco b {position:absolute;top:0;bottom:0;border-radius:3px;background:#52b4a5}
+.faixaPreco b {width:3px;top:-2px;bottom:-2px;background:#093f46}
+.sinal {text-align:right}
+.sinal strong {font-size:23px}
+@media(max-width:910px){
+ .duplaMercado {display:block}
+ .escolha {gap:12px;flex-wrap:wrap}
+ .visor .escolha label {width:230px}
+ #mercado .numerosMercado {grid-template-columns:1fr 1fr;gap:18px 10px}
+ .numerosMercado>div:nth-child(odd) {border:none;padding:0}
+ .numerosMercado strong {font-size:25px}
+ #mercado .tabelaRede table,#mercado .tabelaRede tbody {display:block}
+ #mercado .tabelaRede thead {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ #mercado .tabelaRede tr {display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:15px 0;border:none;border-top:1px solid var(--traco)}
+ #mercado .tabelaRede td,#mercado .tabelaRede td:first-child {border:none;padding:0;grid-column:auto;text-align:left;overflow-wrap:anywhere;white-space:normal}
+ #mercado .tabelaRede td:nth-child(even) {text-align:right}
+ #mercado .tabelaRede td::before {content:attr(data-campo);display:block;color:var(--cinza);font-size:11px;font-weight:550;margin-bottom:3px}
+ #mercado .tabelaRede td::after {content:none}
+ #mercado .tabelaRede td:first-child {font-size:14px}
+}
+@media(max-width:700px){
+ .escolha {align-items:stretch;flex-direction:column}
+ .sinal {text-align:left}
+ #mercado .escolha label {width:100%}
+ #mercado .parteMercado {grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) 34px 47px;font-size:12px;gap:6px}
+ .numerosMercado>div {padding-left:12px}
+ #mercado .parteMercado small {font-size:11px}
+ #precosRede .escolha label {width:145px}
+}
+</style>
+<style>
+#controlesPiloto {display:flex;align-items:end;flex-wrap:wrap;gap:16px;padding:16px 0 4px}
+#controlesPiloto label:nth-child(2){display:flex;align-items:center;flex-direction:row;min-height:40px}
+#controlesPiloto input{accent-color:#027969;width:16px;height:16px}
+#analise #csvPiloto,#mercado #csvRede {font-size:13px;background:none;border:0;padding:0;color:#036e60;cursor:pointer;min-height:34px;text-decoration:underline;text-underline-offset:3px}
+#analise #diagnostico,#analise #semAptos {font-size:13px}
+#analise td small {display:block;font-size:12px;margin-top:4px}
+</style>
+
+<style>
 @media(max-width:540px){
  .abas {gap:8px;justify-content:space-between}
  .abas a {font-size:12px}
@@ -205,7 +280,8 @@ h2{font-size:20px;letter-spacing:-.4px;margin:0 0 8px}
       <a id="csvFrota" href="estoque_frotistas.csv" download>CSV do histórico</a>
     </div>
     <p id="alertaFrota" role="status" hidden></p>
-    <p>As categorias seguem cada portal. As ofertas com modelo confirmado no Top 20 também aparecem em Ofertas. Os preços dos frotistas ficam fora das medianas do piloto.</p>
+    <a id="csvComplementar" href="complementares.csv" download>Fichas verificadas em CSV</a>
+    <p>As categorias seguem cada portal. Os anúncios confirmados do Top 20 e dos três modelos complementares aparecem em Ofertas. Os preços dos frotistas ficam fora das medianas do piloto.</p>
     <div id="filtrosFrota">
       <label>Marca ou modelo<input id="buscaFrota" type="search" placeholder="Ex. DAF XF 530"></label>
       <label>Fonte<select id="fonteFrota"></select></label>
@@ -213,7 +289,9 @@ h2{font-size:20px;letter-spacing:-.4px;margin:0 0 8px}
       <label>UF<select id="ufFrota"></select></label>
       <label>Amostra<select id="recorteFrota">
         <option value="">Todas as ofertas</option><option value="top20">Top 20</option>
-        <option value="revisao">Top 20 em revisão</option><option value="demais">Fora da amostra</option>
+        <option value="revisao">Top 20 em revisão</option><option value="extras">Complementares</option>
+        <option value="revisarExtras">Complementares em revisão</option><option value="sem_sufixo">Axor sem sufixo S</option>
+        <option value="pendente">Fichas pendentes</option><option value="demais">Fora da amostra</option>
       </select></label>
       <button id="limparFrota">Limpar filtros</button>
     </div>
@@ -249,6 +327,13 @@ h2{font-size:20px;letter-spacing:-.4px;margin:0 0 8px}
 <div class="quadro">
 <h2>Quando há dados para calcular a mediana?</h2>
 <p id="suficientes"></p>
+    <p id="diagnostico"></p>
+    <div id="controlesPiloto">
+      <label>Modelo do piloto<select id="modeloPiloto"></select></label>
+      <label><input id="somenteAptos" type="checkbox">Somente grupos com mediana</label>
+      <button id="csvPiloto">Exportar estatísticas do piloto</button>
+    </div>
+    <p id="semAptos" hidden>Nenhum grupo atende aos critérios nesta seleção.</p>
 <details><summary>Como tratamos a amostra</summary>
 <p>Exigimos pelo menos 5 ofertas de 3 origens, com até 50% de uma só origem. Cada loja identificável conta como uma origem. Quando faltam dados de loja, agrupamos as ofertas da mesma plataforma. Esse critério experimental mede concentração e pode reunir vendedores distintos.</p>
 <p>Consideramos preços candidatos com ano-modelo e km conhecidos. Excluímos km abaixo de 10 mil em veículos com dois anos ou mais e todos os registros com km repetido no mesmo grupo. A faixa entre o 1º e o 3º quartil descreve a metade central dos preços, sem ajuste de quilometragem.</p>
@@ -259,33 +344,81 @@ h2{font-size:20px;letter-spacing:-.4px;margin:0 0 8px}
 </table></div>
 </div>
 <div id="mercado" hidden>
-<div class="quadro">
-<div class="title" style="margin-top:0"><h2>Emplacamentos mensais de novos</h2><label>Modelo<select id="mercadoModelo"></select></label></div>
-<p id="acumulado"></p>
-<div class="grafico" id="barras" aria-label="Emplacamentos por mês"></div>
-<p>Fonte <a href="https://www.fenabrave.org.br/portal/files/2026_11_02.pdf#page=40" target="_blank" rel="noopener noreferrer">Fenabrave</a>, segmento Pesado, de janeiro a novembro. Os totais por modelo incluem todas as trações.</p>
+  <div class="quadro visor">
+    <div class="escolha">
+      <label>Modelo em análise<select id="mercadoModelo"></select></label>
+      <div><h2 id="escopoMercado"></h2><p id="notaMercado"></p></div>
+      <button class="link" id="abrirModelo">Ver ofertas</button>
+    </div>
+    <div class="numerosMercado" aria-live="polite">
+      <div>Anúncios do dia<strong id="nAnuncios"></strong><small id="nFontes"></small></div>
+      <div>Com preço exibido<strong id="nValores"></strong><small id="parteValores"></small></div>
+      <div>Em revisão<strong id="nRevisao"></strong><small id="parteRevisao"></small></div>
+      <div>Frota mapeada<strong id="nFrota"></strong><small id="periodoFrota"></small></div>
+    </div>
+    <p id="avisoMercado" role="status" hidden></p>
+  </div>
+  <div class="quadro" id="serieNovos" hidden>
+    <div class="escolha">
+      <div><h2>Emplacamentos de novos</h2><p id="acumulado"></p></div>
+      <div class="sinal"><strong id="ultimoMes"></strong><small id="variacaoMes"></small></div>
+    </div>
+    <div class="grafico" id="barras" aria-label="Emplacamentos mensais de janeiro a novembro de 2026"></div>
+    <p class="rodapeMercado"><a href="https://www.fenabrave.org.br/portal/files/2026_11_02.pdf#page=39" target="_blank" rel="noopener noreferrer">Fenabrave</a> · Todas as trações. O traço marca os meses em que o modelo ficou fora da lista publicada no segmento.</p>
+  </div>
+  <div class="quadro" id="precosRede">
+    <div class="escolha">
+      <div><h2>Preços pedidos por frotista</h2><p id="resumoRede"></p></div>
+      <label>Tração<select id="eixoRede"></select></label>
+    </div>
+    <div class="tabelaRede">
+      <table aria-label="Distribuição por frotista e ano-modelo">
+        <thead><tr><th>Rede e configuração</th><th>Ano-modelo</th><th>Ofertas</th><th>Mediana de km</th><th>Preço mediano</th><th>Metade central dos preços</th></tr></thead>
+        <tbody id="linhasRede"></tbody>
+      </table>
+    </div>
+    <p id="regraRede" class="rodapeMercado">Preços do estoque de cada rede. A faixa vai do primeiro ao terceiro quartil. A frequência indica quantas ofertas compartilham o valor mais comum, que pode diferir da mediana. Exigimos cinco anúncios elegíveis da mesma rede, ano-modelo, tipo, carroceria e tração. Essas distribuições ficam fora das medianas nacionais do piloto.</p>
+    <p id="triagemRede"></p>
+    <button id="csvRede">Exportar estatísticas por rede</button>
+  </div>
+  <div class="duplaMercado">
+    <div class="quadro">
+      <h2>Origem dos anúncios</h2><p id="legendaOrigens"></p>
+      <div id="origensMercado" class="partesMercado"></div>
+    </div>
+    <div class="quadro">
+      <h2>Anúncios por UF</h2><p id="legendaUfs"></p>
+      <div id="ufsMercado" class="partesMercado"></div>
+    </div>
+  </div>
+  <div class="quadro" id="frotaSelecionada">
+    <h2>Frota registrada por tração</h2>
+    <div id="eixosMercado" class="partesMercado"></div>
+    <p class="rodapeMercado"><a href="https://dados.transportes.gov.br/dataset/registro-nacional-de-veiculos-automotores-renavam/resource/453f37c0-f01a-4193-b7ac-7b0c38901be7" target="_blank" rel="noopener noreferrer">Senatran · Outubro de 2026</a>. Contagem nacional das descrições exatas do catálogo. Inclui vários anos de fabricação. Outras variantes podem ficar de fora.</p>
+  </div>
+  <details class="quadro" id="historicoPublicacao">
+    <summary>Datas de publicação recuperadas</summary>
+    <p id="retrospectiva"></p>
+    <div class="grafico" id="publicadas" aria-label="Anúncios do modelo por mês de publicação"></div>
+    <p>O preço atual pode ter mudado desde a publicação. Meses sem registros representam lacunas. <a href="publicacoes.csv">CSV de todas as publicações</a></p>
+  </details>
+  <details class="quadro">
+    <summary>Contexto nacional · Transferências de usados da família Volvo FH</summary>
+    <p id="volumeFh"></p>
+    <div class="grafico" id="usados" aria-label="Transferências da família Volvo FH por mês"></div>
+    <p>Indicador independente do modelo selecionado. A <a href="https://www.fenauto.org.br/news/categoria/press-releases" target="_blank" rel="noopener noreferrer">FENAUTO</a> reúne todas as potências e trações do FH. Em fevereiro a família aparece sob o título de comerciais leves.</p>
+  </details>
 </div>
-<div class="quadro">
-<h2>Transferências de usados · Volvo FH</h2>
-<p id="volumeFh"></p>
-<div class="grafico" id="usados" aria-label="Transferências da família Volvo FH por mês"></div>
-<p>A <a href="https://www.fenauto.org.br/news/categoria/press-releases" target="_blank" rel="noopener noreferrer">FENAUTO</a> publica a família FH em conjunto. Não há divisão por potência ou tração. O boletim de fevereiro lista o FH sob um cabeçalho de comerciais leves.</p>
-</div>
-<div class="quadro">
-<h2>Anúncios com data de publicação</h2>
-<p id="retrospectiva"></p>
-<div class="grafico" id="publicadas" aria-label="Anúncios recuperados por mês de publicação"></div>
-<p>O preço disponível na consulta pode ter mudado desde a publicação. Os meses sem anúncios recuperados representam lacunas de cobertura. <a href="publicacoes.csv">Conferir publicações em CSV</a></p>
-</div></div>
 <footer>
-<p><a href="amostra.csv">Amostra completa</a> · <a href="buscas_top20.csv">Buscas do Top 20</a> · <a href="historico.csv">Histórico do piloto em CSV</a> · <a href="cobertura.csv">Cobertura por fonte</a> · <a href="variacoes.csv">Alterações de preço</a> · <a href="movimentos.csv">Ausências e retornos</a> · <a href="possiveis_republicacoes.csv">Possíveis duplicatas</a> · <a href="coletas.csv">Coletas</a></p>
+<p><a href="amostra_expandida.csv">Amostra completa</a> · <a href="buscas_top20.csv">Buscas do Top 20</a> · <a href="historico.csv">Histórico do piloto em CSV</a> · <a href="cobertura.csv">Cobertura por fonte</a> · <a href="variacoes.csv">Alterações de preço</a> · <a href="movimentos.csv">Ausências e retornos</a> · <a href="possiveis_republicacoes.csv">Possíveis duplicatas</a> · <a href="coletas.csv">Coletas</a></p>
 </footer></main>
 <script>
 const dados = __DADOS__;
 const el = id => document.getElementById(id);
 const nome = f => dados.fontes[f]?.nome || f;
 for (const r of dados.historico) r.canal=dados.fontes[r.fonte]?.canal || 'Outro';
-const statusNome = {possivel_duplicata:'Possível duplicata',ficha_divergente:'Ficha divergente',
+const statusNome = {sem_sufixo:'Sem sufixo S',sem_tracao:'Tração ausente',tipo_nao_confirmado:'Tipo a confirmar',pendente:'Ficha pendente',
+ possivel_duplicata:'Possível duplicata',ficha_divergente:'Ficha divergente',
  exploratorio:'Exploratório',tipo_divergente:'Tipo divergente',preco_atipico:'Preço atípico',candidato:'Candidato',sem_preco:'Sem preço',entrada_ou_parcelas:'Entrada ou parcelas',
  modelo_divergente:'Modelo divergente',km_divergente:'Km divergente',preco_divergente:'Preço divergente',
  sem_ficha:'Somente vitrine',combustivel_divergente:'Combustível divergente',km_atipico:'Km atípico',
@@ -314,6 +447,7 @@ function render(){
  analise(dia);
  ranking(dia);
  renderFrotistas(dia);
+ if(ultimoDiaMercado!==dia){ultimoDiaMercado=dia;mercado()}
  opcoes('fonte',hoje.filter(r=>!el('canal').value||r.canal===el('canal').value));
  const amostra=hoje.filter(r=>campos.every(k=>!el(k).value||r[k]===el(k).value)
     && (!el('triagem').value || categoria(r)===el('triagem').value));
@@ -353,13 +487,49 @@ function render(){
  }
  el('nota').textContent=amostra.length?'* Ano informado sem distinguir fabricação de modelo. A região usa apenas a UF indicada no anúncio. Um veículo pode aparecer em vários anúncios. Nos marketplaces, a posição na busca ou na vitrine pode mudar a cada coleta.':'Nenhum anúncio para estes filtros.';
 }
+function exportarEstatisticas(botao,nomeArquivo,linhas){
+ const btn=el(botao);
+ btn.hidden=!linhas.length;
+ btn.onclick=()=>{
+   const campos=Object.keys(linhas[0]);
+   const campo=v=>{
+     let s=typeof v==='number'?String(Math.round(v*100)/100).replace('.',','):String(v??'');
+     if(/^[=+@-]/.test(s))s="'"+s;
+     return '"'+s.replaceAll('"','""')+'"';
+   };
+   const csv=[campos.join(';'),...linhas.map(r=>campos.map(c=>campo(r[c])).join(';'))].join('\r\n');
+   const url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+   const link=document.createElement('a');link.href=url;
+   link.download=nomeArquivo+'_'+el('dia').value+'.csv';link.click();
+   setTimeout(()=>URL.revokeObjectURL(url),2000);
+ };
+}
 function analise(dia){
- const linhas=dados.analise.filter(r=>r.dia===dia).sort((a,b)=>b.ofertas-a.ofertas);
- const aptos=linhas.filter(r=>r.mediana!=null).length;
- el('suficientes').textContent=aptos+' de '+linhas.length+' grupos têm dados suficientes para uma descrição inicial dos preços pedidos. Grupos pequenos ou concentrados ficam sem mediana.';
+ const todas=dados.analise.filter(r=>r.dia===dia);
+ const candidatos=dados.historico.filter(r=>r.dia===dia&&r.status==='candidato');
+ const modelos=el('modeloPiloto'),anterior=modelos.value;
+ modelos.replaceChildren(new Option('Todos os modelos',''));
+ for(const m of [...new Set(candidatos.map(r=>r.modelo))].sort())modelos.add(new Option(m.replace('/',' '),m));
+ if(candidatos.some(r=>r.modelo===anterior))modelos.value=anterior;
+ const corresponde=r=>!modelos.value||r.modelo===modelos.value;
+ const linhas=todas.filter(corresponde).sort((a,b)=>b.ofertas-a.ofertas);
+ const aptos=linhas.filter(r=>r.mediana!=null);
+ const total=candidatos.filter(corresponde).length;
+ const elegiveis=linhas.reduce((s,r)=>s+r.ofertas,0);
+ const repetidas=linhas.reduce((s,r)=>s+r.excluidas,0);
+ const publicaveis=aptos.reduce((s,r)=>s+r.ofertas,0);
+ const filtrar=el('somenteAptos');
+ const exibidos=filtrar.checked?aptos:linhas;
+ el('suficientes').textContent=total?aptos.length+' de '+linhas.length+' grupos têm mediana. '+publicaveis+' de '+total+' preços candidatos participam desses grupos.':'Sem preços candidatos do piloto neste dia. As distribuições dos frotistas estão na aba Mercado.';
+ el('diagnostico').textContent=total?'Das '+total+' ofertas candidatas, '+(total-elegiveis-repetidas)+' saíram pelo critério de ano ou km, '+repetidas+' por km repetido e '+(elegiveis-publicaveis)+' por volume ou diversidade insuficiente.':'';
+ el('controlesPiloto').hidden=!candidatos.length;
+ el('grupos').closest('.table').hidden=!exibidos.length;
+ el('semAptos').hidden=!total||exibidos.length>0;
+ modelos.onchange=filtrar.onchange=()=>analise(dia);
+ exportarEstatisticas('csvPiloto','estatisticas_piloto',exibidos);
  el('grupos').replaceChildren();
  const labels=Array.from(document.querySelectorAll('#analise th'),e=>e.textContent);
- for(const r of linhas){
+ for(const r of exibidos){
    const linha=el('grupos').insertRow();
    const valores=[r.modelo.replace('/',' ')+' · '+r.tracao,r.ano,r.ofertas,r.mediana==null?'—':moeda.format(r.mediana),
     r.motivo || moeda.format(r.q1)+' a '+moeda.format(r.q3), r.ofertas?r.maior_origem+' de '+r.ofertas:'—'];
@@ -367,6 +537,10 @@ function analise(dia){
    const small=document.createElement('small');
    small.textContent=r.origens+(r.origens===1?' origem':' origens');
    linha.lastElementChild.append(small);
+   if(r.km_mediana!=null){
+     const leitura=document.createElement('small');
+     leitura.textContent=numero.format(r.km_mediana)+' km de mediana';linha.cells[0].append(leitura);
+   }
  }
 }
 const meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
@@ -381,18 +555,149 @@ function barras(id,valores){
    coluna.append(valor,barra,mes);el(id).append(coluna);
  });
 }
+const taxa = new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
+function contarPor(linhas,chave){
+ const frequencias=new Map();
+ for(const r of linhas){
+   const valor=chave(r);
+   frequencias.set(valor,(frequencias.get(valor)||0)+1);
+ }
+ return [...frequencias].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'pt-BR'));
+}
+function composicao(id,pares){
+ const area=el(id);
+ area.replaceChildren();
+ const total=pares.reduce((s,[,n])=>s+n,0);
+ if(!total)return;
+ const maiores=pares.slice(0,5);
+ if(pares.length>5)maiores.push(['Demais',pares.slice(5).reduce((s,[,n])=>s+n,0)]);
+ for(const [nome,n] of maiores){
+   const linha=document.createElement('div');linha.className='parteMercado';
+   for(const [tag,v] of [['span',nome],['i',''],['b',numero.format(n)],['small',taxa.format(n/total)]]){
+     const no=document.createElement(tag);no.textContent=v;linha.append(no);
+   }
+   linha.style.setProperty('--parte',100*n/total+'%');
+   area.append(linha);
+ }
+}
+function estatisticasRede(grupos,ofertas){
+ const linhas=grupos.filter(g=>!el('eixoRede').value||g.tracao===el('eixoRede').value).sort((a,b)=>b.ano-a.ano||b.n-a.n);
+ const aptos=linhas.filter(g=>g.mediana!=null);
+ exportarEstatisticas('csvRede','estatisticas_frotistas',linhas.map(({km,...r})=>({...r,km_mediana:km})));
+ const n=aptos.reduce((s,g)=>s+g.n,0);
+ const abaixo=linhas.reduce((s,g)=>s+g.n,0)-n;
+ const brutas=ofertas.filter(r=>!el('eixoRede').value||r.tracao===el('eixoRede').value);
+ const excluidas=brutas.length-abaixo-n;
+ const redes=new Set(aptos.map(g=>g.fonte));
+ el('resumoRede').textContent=aptos.length?n+' ofertas em '+aptos.length+(aptos.length===1?' grupo':' grupos')+' com mediana. '+(redes.size===1?'Todas da '+nome([...redes][0])+'.':'Cada rede é calculada separadamente.'):'Nenhum grupo com cinco ofertas elegíveis nesta seleção.';
+ if(brutas.length)el('resumoRede').textContent+=' Fora por triagem · '+excluidas+'. Em grupos com menos de cinco · '+abaixo+'.';
+ el('linhasRede').replaceChildren();
+ el('linhasRede').closest('.tabelaRede').hidden=!linhas.length;
+ const labels=Array.from(document.querySelectorAll('#precosRede th'),e=>e.textContent);
+ const minimo=Math.min(...aptos.map(g=>g.q1)),maximo=Math.max(...aptos.map(g=>g.q3));
+ const pos=v=>maximo===minimo?50:(v-minimo)*100/(maximo-minimo);
+ for(const r of linhas){
+   const linha=el('linhasRede').insertRow();
+   const valores=[nome(r.fonte),r.ano,r.n,r.km==null?'—':numero.format(r.km)+' km',r.mediana==null?'—':moeda.format(r.mediana),
+     r.mediana==null?'Menos de 5 ofertas':moeda.format(r.q1)+' a '+moeda.format(r.q3)];
+   valores.forEach((v,i)=>{const td=linha.insertCell();td.textContent=v;td.dataset.campo=labels[i]});
+   const detalhe=document.createElement('small');
+   detalhe.textContent=[r.tipo,r.tracao,r.carroceria].filter(Boolean).join(' · ');
+   linha.cells[0].append(detalhe);
+   if(r.mediana!=null){
+     const distintos=document.createElement('small'),frequencia=document.createElement('small');
+     distintos.textContent=r.precos_distintos+(r.precos_distintos===1?' preço distinto':' preços distintos');
+     linha.cells[2].append(distintos);
+     frequencia.textContent=r.frequencia_maxima>1?r.frequencia_maxima+' de '+r.n+' com o mesmo preço':'Sem valor repetido';
+     if(r.frequencia_maxima*2>r.n)frequencia.style.color='#8c500b';
+     linha.cells[4].append(frequencia);
+     const faixa=document.createElement('span');faixa.className='faixaPreco';
+     const meio=document.createElement('i');meio.style.left=pos(r.q1)+'%';meio.style.width=(pos(r.q3)-pos(r.q1))+'%';
+     const centro=document.createElement('b');centro.style.left='calc('+pos(r.mediana)+'% - 1.5px)';
+     faixa.append(meio,centro);faixa.setAttribute('aria-hidden','true');linha.lastElementChild.append(faixa);
+   }
+ }
+ const revisar=ofertas.filter(r=>r.status!=='exploratorio'&&(!el('eixoRede').value||r.tracao===el('eixoRede').value));
+ el('triagemRede').textContent=revisar.length?'Fora do cálculo por triagem · '+contarPor(revisar,r=>statusNome[r.status]||'Revisar').map(([k,n])=>k+' ('+n+')').join(' · '):'';
+}
+let ultimoDiaMercado;
 function mercado(){
- const linhas=dados.mercado.filter(r=>r.modelo===el('mercadoModelo').value);
- const ultimo=linhas.at(-1);
- if(!ultimo)return;
- el('acumulado').textContent=numero.format(ultimo.emplacamentos_acumulados)+' emplacamentos até novembro de 2026 · '+ultimo.posicao+'º no ranking acumulado de pesados.';
- barras('barras',meses.slice(0,11).map((_,i)=>linhas.find(r=>Number(r.ate.slice(5))===i+1)?.emplacamentos_mes??null));
+ const modelo=el('mercadoModelo').value,dia=el('dia').value;
+ const serie=dados.mercado[modelo];
+ if(!serie)return;
+ const oficial=dados.ranking.find(r=>r.modelo===modelo);
+ const ofertas=dados.historico.filter(r=>r.dia===dia&&r.modelo===modelo);
+ const estoque=ofertas.filter(r=>['frotista','complementar'].includes(r.origem));
+ const n=ofertas.length,precos=ofertas.filter(r=>r.valor_exibido_brl!=null).length;
+ const revisar=ofertas.filter(r=>categoria(r)==='revisao').length;
+ const origens=contarPor(ofertas,r=>nome(r.fonte));
+ const ufs=contarPor(ofertas,r=>r.uf||'Sem UF');
+ const frota=Object.entries(serie.frota).sort((a,b)=>b[1]-a[1]);
+ const totalFrota=frota.reduce((s,[,v])=>s+v,0);
+ el('escopoMercado').textContent=oficial?oficial.posicao_geral+'º no Top 20 · '+oficial.segmento:'Amostra complementar · Pesado';
+ el('notaMercado').textContent=oficial?'Posição por emplacamentos de janeiro a novembro de 2026.':'Modelo selecionado pelo estoque de usados. Sem série de novos no Top 20.';
+ el('abrirModelo').hidden=!n;
+ el('abrirModelo').onclick=()=>verModelo(modelo);
+ el('nAnuncios').textContent=numero.format(n);
+ el('nFontes').textContent=origens.length+(origens.length===1?' fonte':' fontes')+' · '+dia.split('-').reverse().join('/');
+ el('nValores').textContent=numero.format(precos);
+ el('parteValores').textContent=n?taxa.format(precos/n)+' da amostra':'Sem observação';
+ el('nRevisao').textContent=numero.format(revisar);
+ el('parteRevisao').textContent=n?taxa.format(revisar/n)+' da amostra':'Sem observação';
+ el('nFrota').textContent=totalFrota?numero.format(totalFrota):'—';
+ el('periodoFrota').textContent=totalFrota?'Senatran · Out/2026':'Sem versão mapeada';
+ const avisos=[];
+ if(!n)avisos.push('Nenhuma oferta confirmada nesta data. Isso pode refletir a cobertura da coleta.');
+ const pendentes=(dados.estoque||[]).filter(r=>r.dia===dia&&r.alvo===modelo&&r.status_ficha==='pendente').length;
+ if(pendentes)avisos.push('Fichas a verificar neste modelo · '+pendentes+'.');
+ if(oficial){
+   const completas=dados.buscas.filter(b=>b.dia===dia&&b.modelo===modelo&&!b.erro).length;
+   if(completas<oficial.buscas_previstas)avisos.push('Buscas concluídas neste modelo · '+completas+' de '+oficial.buscas_previstas+'.');
+   const piloto=new Set(dados.coletas.filter(c=>c.dia===dia&&c.origem==='site'&&!c.erro&&dados.fontes[c.fonte]?.canal!=='Frotista').map(c=>c.fonte));
+   if(!oficial.buscas_previstas&&piloto.size<Object.values(dados.fontes).filter(f=>f.canal!=='Frotista').length)avisos.push('A coleta do piloto está incompleta para esta data.');
+ }
+ const visitadas=new Set((dados.visitas_frotistas||[]).filter(v=>v.dia===dia&&!v.erro).map(v=>v.fonte));
+ if(visitadas.size&&visitadas.size<2)avisos.push('Um dos dois estoques de frotistas está pendente.');
+ el('avisoMercado').hidden=!avisos.length;
+ el('avisoMercado').textContent=avisos.join(' ');
+ el('serieNovos').hidden=!oficial;
+ if(oficial){
+   el('acumulado').textContent=numero.format(oficial.emplacamentos_acumulados)+' de janeiro a novembro de 2026 · '+oficial.posicao_segmento+'º no segmento '+oficial.segmento;
+   el('ultimoMes').textContent=numero.format(serie.mensais.at(-1))+' em novembro';
+   el('variacaoMes').textContent=serie.variacao==null?'Sem comparação mensal':(serie.variacao>0?'+':'')+taxa.format(serie.variacao)+' sobre outubro';
+   barras('barras',serie.mensais);
+ }
+ el('precosRede').hidden=!estoque.length;
+ const grupos=dados.redes.filter(r=>r.dia===dia&&r.modelo===modelo);
+ const eixos=[...new Set(estoque.map(r=>r.tracao).filter(Boolean))].sort();
+ el('eixoRede').replaceChildren(new Option('Todas',''));
+ for(const valor of eixos)el('eixoRede').add(new Option(valor,valor));
+ el('eixoRede').parentElement.hidden=eixos.length<=1;
+ el('eixoRede').onchange=()=>estatisticasRede(grupos,estoque);
+ estatisticasRede(grupos,estoque);
+ el('legendaOrigens').textContent=n?'Maior fonte · '+taxa.format(origens[0][1]/n)+' das ofertas':'Sem ofertas na seleção.';
+ el('legendaUfs').textContent=n?new Set(ofertas.map(r=>r.uf).filter(Boolean)).size+' UFs identificadas · '+ofertas.filter(r=>!r.uf).length+' sem UF':'Sem ofertas na seleção.';
+ composicao('origensMercado',origens);
+ composicao('ufsMercado',ufs);
+ el('frotaSelecionada').hidden=!totalFrota;
+ composicao('eixosMercado',frota);
+ const pubs=new Map(dados.publicacoes.filter(r=>r.modelo===modelo).map(r=>[r.fonte+'/'+r.codigo,r]));
+ el('retrospectiva').textContent=pubs.size?pubs.size+' anúncios deste modelo com data de publicação verificada em 2026.':'Não recuperamos datas de publicação deste modelo.';
+ el('publicadas').hidden=!pubs.size;
+ barras('publicadas',meses.map((_,i)=>[...pubs.values()].filter(r=>Number(r.publicado_em.slice(5,7))===i+1).length||null));
  const volumes=dados.usados.map(r=>Number(r.transferencias));
  el('volumeFh').textContent=numero.format(volumes.reduce((a,b)=>a+b,0))+' transferências de janeiro a novembro de 2026.';
  barras('usados',volumes);
- const pubs=new Map(dados.publicacoes.map(r=>[r.fonte+'/'+r.codigo,r]));
- el('retrospectiva').textContent=pubs.size+' anúncios localizados em páginas da Rodolatina e do Sicoob com publicação em 2026. A amostra inclui ofertas fora da triagem de preços.';
- barras('publicadas',meses.map((_,i)=>[...pubs.values()].filter(r=>Number(r.publicado_em.slice(5,7))===i+1).length||null));
+}
+function iniciarMercado(){
+ const seletor=el('mercadoModelo');
+ for(const [label,modelos] of [['Complementares',Object.keys(dados.extras)],['Top 20',dados.ranking.map(r=>r.modelo)]]){
+   const grupo=document.createElement('optgroup');grupo.label=label;seletor.append(grupo);
+   for(const m of modelos)grupo.append(new Option(dados.mercado[m].nome,m));
+ }
+ const modelo=new URLSearchParams(location.search).get('modelo');
+ if(modelo&&Object.hasOwn(dados.mercado,modelo))seletor.value=modelo;
+ seletor.onchange=mercado;
 }
 if (location.hash) window.addEventListener("load",()=>requestAnimationFrame(()=>window.scrollTo(0,0)));
 for(const faixa of ['Leve','Médio','Semi-Pesado','Pesado']) el('faixa').add(new Option(faixa,faixa));
@@ -410,7 +715,7 @@ function verModelo(modelo){
 
 function ranking(dia){
  const itens=dados.ranking.filter(r=>!el('faixa').value||r.segmento===el('faixa').value);
- const anuncios=dados.historico.filter(r=>r.dia===dia);
+ const anuncios=dados.historico.filter(r=>r.dia===dia&&r.origem!=='complementar');
  const consultas=dados.buscas.filter(b=>b.dia===dia && !b.erro);
  const colunas=Array.from(document.querySelectorAll('#top20 th'),x=>x.textContent);
  let comOfertas=0,total=0;
@@ -462,7 +767,9 @@ function renderFrotistas(dia){
  el('alertaFrota').textContent='Coleta pendente em '+faltam.map(nome).join(' e ')+'.';
  if(dados.diaServidor){
    el('csvFrota').href='/api/painel?csv=estoque_frotistas&dia='+encodeURIComponent(dia);
-   el('csvFrota').textContent='CSV completo do dia';
+   el('csvFrota').textContent='Vitrine do dia em CSV';
+   el('csvComplementar').href='/api/painel?csv=complementares&dia='+encodeURIComponent(dia);
+   el('csvComplementar').textContent='Fichas complementares do dia em CSV';
  }
  const filtros=['fonte','categoria','uf'];
  for(const k of filtros){
@@ -474,7 +781,7 @@ function renderFrotistas(dia){
  }
  const busca=el('buscaFrota'), recorte=el('recorteFrota');
  const normalizar=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
- const indice=estoque.map(r=>normalizar([r.marca,r.titulo,r.versao,r.modelo].join(' ')));
+ const indice=estoque.map(r=>normalizar([r.marca,r.titulo,r.versao,r.modelo,r.alvo,r.tracao_ficha].join(' ')));
  const colunas=Array.from(document.querySelectorAll('#frotistas th'),x=>x.textContent);
  const tamanho=30;
  let pagina=0, linhas=[];
@@ -500,20 +807,35 @@ function renderFrotistas(dia){
      celula(r.ano_modelo||'—');
      celula(r.leitura==null?'—':numero.format(r.leitura)+' '+r.unidade);
      celula(r.exibido_centavos==null?'—':moeda.format(r.exibido_centavos/100));
-     const status=celula(statusNome[r.status]||'Vitrine',r.modelo?'Top 20':'');
-     if(!['exploratorio','vitrine'].includes(r.status)) status.className='revisar';
+     const triagem=r.status_ficha||r.status;
+     const grupo=r.modelo?'Top 20':r.resultado==='confirmado'?'Complementar · '+(r.tracao_ficha||'Sem tração'):'';
+     const status=celula(statusNome[triagem]||'Vitrine',grupo);
+     if(!['exploratorio','vitrine'].includes(triagem)) status.className='revisar';
      const a=document.createElement('a');a.textContent='Anúncio';
      a.target='_blank';a.rel='noopener noreferrer';a.href=r.url;
      celula('').append(a);
+   }
+ }
+ function pertence(r){
+   const extra=r.resultado==='confirmado';
+   switch(recorte.value){
+     case 'top20':return !!r.modelo;
+     case 'revisao':return r.modelo&&categoria(r)==='revisao';
+     case 'extras':return extra;
+     case 'revisarExtras':return extra&&categoria({status:r.status_ficha})==='revisao';
+     case 'sem_sufixo':return r.resultado==='sem_sufixo';
+     case 'pendente':return r.status_ficha==='pendente';
+     case 'demais':return !r.modelo&&!extra;
+     default:return true;
    }
  }
  function filtrar(){
    const termos=busca.value.split(/\s+/).map(normalizar).filter(Boolean);
    linhas=estoque.filter((r,i)=>filtros.every(k=>!el(k+'Frota').value||el(k+'Frota').value===r[k])
      && termos.every(t=>indice[i].includes(t))
-     && (!recorte.value||(recorte.value==='demais'?!r.modelo:r.modelo&&(recorte.value==='top20'||categoria(r)==='revisao'))));
+     && pertence(r));
    const n=linhas.length, top=linhas.filter(r=>r.modelo).length;
-   el('contagemFrota').textContent=estoque.length?numero.format(n)+(n===1?' anúncio':' anúncios')+' · '+numero.format(top)+' no Top 20':'Sem estoque coletado neste dia';
+   el('contagemFrota').textContent=estoque.length?numero.format(n)+(n===1?' anúncio':' anúncios')+' · '+numero.format(top)+' no Top 20 · '+numero.format(linhas.filter(r=>r.resultado==='confirmado').length)+' complementares':'Sem estoque coletado neste dia';
    pagina=0;
    exibir();
  }
@@ -537,7 +859,7 @@ function aba(){
  const titulos={frotistas:'Estoque de frotistas',top20:'Top 20 de caminhões',ofertas:'Ofertas observadas',analise:'Análise de preços',mercado:'Mercado em 2026'};
  const atual=Object.hasOwn(titulos,location.hash.slice(1))?location.hash.slice(1):'ofertas';
  for(const k of Object.keys(titulos)) el(k).hidden=k!==atual;
- el('titulo').textContent=titulos[atual];el('dataPainel').hidden=atual==='mercado';
+ el('titulo').textContent=titulos[atual];el('dataPainel').hidden=false;
  for(const a of document.querySelectorAll('.abas a')){
    if(a.hash==='#'+atual)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  }
@@ -545,13 +867,15 @@ function aba(){
 }
 for(const a of document.querySelectorAll('.abas a'))a.onclick=e=>{e.preventDefault();history.pushState(null,'',a.hash);aba()};
 window.addEventListener('popstate',aba);
-for(const m of ['DAF/XF 530','VOLVO/FH 540','VOLVO/FH 460','VOLVO/FH 500']) el('mercadoModelo').add(new Option(m.replace('/',' '),m));
-el('mercadoModelo').onchange=mercado;
-mercado();aba();
+iniciarMercado();aba();
 document.querySelectorAll('#ofertas select,#dia').forEach(s=>s.onchange=render);
 if(dados.diaServidor){
  el('dia').value=dados.diaServidor;
- el('dia').onchange=()=>location.assign('/?dia='+encodeURIComponent(el('dia').value)+location.hash);
+ el('dia').onchange=()=>{
+   const params=new URLSearchParams({dia:el('dia').value});
+   if(location.hash==='#mercado')params.set('modelo',el('mercadoModelo').value);
+   location.assign('/?'+params+location.hash);
+ };
 }
 el('limpar').onclick=()=>{for(const k of [...campos,'triagem']) el(k).value='';render()};
 render();

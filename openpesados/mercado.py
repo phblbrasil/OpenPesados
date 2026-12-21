@@ -100,14 +100,16 @@ def ler_segmento(tabela, periodo, total):
         modelo, _, mes, acumulado, participacao = resto.rsplit(maxsplit=4)
         quantidade = int(acumulado.replace(".", ""))
         percentual = float(participacao.removesuffix("%").replace(",", "."))
-        if abs(percentual - 100 * quantidade / total) > 0.0051:
+        if not 0 <= percentual <= 100 or (
+            total is not None and abs(percentual - 100 * quantidade / total) > 0.0051
+        ):
             raise ValueError(f"Participação incompatível em {modelo}")
         linhas.append(
             {
                 "ate": periodo,
                 "posicao": int(ordem[:-1]),
                 "modelo": modelo,
-                "emplacamentos_mes": int(mes.replace(".", "")),
+                "emplacamentos_mes": 0 if mes == "0,00" else int(mes.replace(".", "")),
                 "emplacamentos_acumulados": quantidade,
             }
         )

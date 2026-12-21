@@ -37,6 +37,8 @@ A [cobertura por modelo](dados/cobertura_top20.csv) inclui os filtros sem oferta
 
 O [estoque da Unidas e da Vamos](FROTISTAS.md) inclui caminhões, máquinas e outras categorias. Apenas os anúncios de caminhões com correspondência confirmada na ficha e no ranking entram em `amostra` com origem `frotista`. Isso vale também para modelos do piloto. Os preços dos frotistas ficam fora da análise de medianas. A cobertura por modelo inclui essas ofertas uma vez, sem alterar o ranking de emplacamentos.
 
+A [série mensal dos vinte modelos](dados/serie_top20.csv) mantém o recorte de novembro ao longo de 2026. Três [modelos complementares de usados](MERCADO.md) aparecem em `amostra_expandida`. A visão `amostra` continua restrita aos modelos do ranking.
+
 ## Operação
 
 Em uma instalação local independente, execute `python -m openpesados.historico coletar`, `python -m openpesados.top20` e `python -m openpesados.inventario`. Para a [instalação em nuvem](NUVEM.md), a coleta é agendada e a cópia local usa `python -m openpesados.postgres sincronizar`. Nos dois casos, `python -m openpesados.cobertura` regenera as contagens públicas.

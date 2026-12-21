@@ -1,11 +1,10 @@
 """Fase 2. Estatísticas descritivas por dia, modelo, tração e ano-modelo."""
 
-import csv
 from collections import Counter, defaultdict
-from pathlib import Path
 from statistics import median, quantiles
 from urllib.parse import urlsplit
 
+from .indicadores import ler, panorama, por_rede
 from .maquinas import ROTA
 from .ranking import mapa_buscas, ranking
 
@@ -63,11 +62,12 @@ def resumir(linhas):
             motivo = "Menos de 5 ofertas"
         elif len(blocos) < 3 or 2 * maior > n:
             motivo = "Origem concentrada"
-        q1 = q2 = q3 = None
+        q1 = q2 = q3 = km_mediana = None
         if not motivo:
             valores = [float(r["preco_anunciado_brl"]) for r in unicos]
             q1, _, q3 = quantiles(valores, n=4, method="inclusive")
             q2 = median(valores)
+            km_mediana = median(int(r["km"]) for r in unicos)
         resultado.append(
             {
                 "dia": dia,
@@ -78,6 +78,7 @@ def resumir(linhas):
                 "excluidas": len(itens) - n,
                 "origens": len(blocos),
                 "maior_origem": maior,
+                "km_mediana": km_mediana,
                 "q1": q1,
                 "mediana": q2,
                 "q3": q3,
@@ -88,26 +89,36 @@ def resumir(linhas):
 
 
 def preparar(dados):
+    from .complementares import MODELOS, identificar
+
+    dados["extras"] = MODELOS
+    for r in dados.get("estoque", []):
+        if (
+            not r.get("alvo")
+            and not r["modelo"]
+            and r["categoria"] in {"Caminhão", "Cavalo mecânico"}
+        ):
+            r["alvo"] = identificar(r["marca"], r["titulo"] + " " + r["versao"])
+            if r["alvo"]:
+                r["status_ficha"] = "pendente"
+
     for visita in dados.get("visitas_frotistas", []):
         dados["coletas"].append(dict(visita, origem="site"))
     for r in dados["historico"]:
         r["uf"] = localidade(r)
         r["regiao"] = REGIOES.get(r["uf"], "Não informada")
     dados["analise"] = resumir(
-        r for r in dados["historico"] if r.get("origem") not in {"top20", "frotista"}
+        r
+        for r in dados["historico"]
+        if r.get("origem") not in {"top20", "frotista", "complementar"}
     )
     previstas = Counter(b["modelo"] for b in mapa_buscas())
     dados["ranking"] = [
         dict(r, buscas_previstas=previstas[r["modelo"]]) for r in ranking()
     ]
-    with (Path(__file__).resolve().parents[1] / "dados/emplacamentos.csv").open(
-        encoding="utf-8"
-    ) as arquivo:
-        dados["mercado"] = [
-            r for r in csv.DictReader(arquivo) if r["ate"].startswith("2026-")
-        ]
-    with (Path(__file__).resolve().parents[1] / "dados/transferencias_fh.csv").open(
-        encoding="utf-8"
-    ) as arquivo:
-        dados["usados"] = list(csv.DictReader(arquivo))
+    dados["mercado"] = panorama(
+        dados["ranking"], MODELOS, ler("serie_top20.csv"), ler("frota.csv")
+    )
+    dados["redes"] = por_rede(dados["historico"])
+    dados["usados"] = ler("transferencias_fh.csv")
     return dados

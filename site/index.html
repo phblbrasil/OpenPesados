@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#081f34">
+  <meta name="description" content="Pesquisa aberta sobre o mercado de caminhões usados no Brasil. Conheça os dados, a metodologia e as formas de participar do OpenPesados.">
+  <title>OpenPesados | Mercado de caminhões usados no Brasil</title>
+  <link rel="icon" href="marca/icone.svg">
+  <link rel="preload" href="marca/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="estilo.css">
+  <script defer src="mercado.js"></script>
+</head>
+<body>
+<a href="#principal" class="pular">Pular para o conteúdo</a>
+<header id="inicio">
+  <div class="largura topo">
+    <a class="logo" href="#inicio"><img alt="OpenPesados" width="196" height="30" src="marca/openpesados-inversa.svg"></a>
+    <nav aria-label="Navegação principal">
+      <a href="#projeto">O projeto</a><a href="#dados">Dados</a><a href="#metodo">Metodologia</a><a href="#participar">Como contribuir</a>
+    </nav>
+    <a class="acesso" href="https://openpesados.vercel.app/#mercado"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Painel privado</a>
+  </div>
+</header>
+<main id="principal">
+  <section class="abertura" id="projeto">
+    <div class="largura chamada">
+      <div>
+        <p class="etiqueta">Pesquisa aberta · Brasil</p>
+        <h1>Quanto vale um<br>caminhão <em>usado?</em></h1>
+        <p class="entrada">O OpenPesados reúne anúncios e dados públicos para estudar como o ano, a quilometragem e a região influenciam o preço pedido por um caminhão.</p>
+        <div class="acoes">
+          <a class="botao" href="#dados">Explorar os dados <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a class="texto" href="#participar">Participar do projeto</a>
+        </div>
+      </div>
+      <figure>
+        <img alt="Desenho técnico de um cavalo mecânico de três eixos" src="marca/cavalo-mecanico.svg" width="660" height="280">
+        <figcaption><span>Fig. 01</span> Cavalo mecânico <b>3 eixos</b></figcaption>
+      </figure>
+    </div>
+  </section>
+  <div class="aviso"><div class="largura nota">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>
+    <p><strong>Projeto em desenvolvimento.</strong> Os preços observados são pedidos pelos vendedores. Ainda não há uma tabela de valores de venda.</p>
+  </div></div>
+  <section class="largura secao dados" id="dados">
+    <div>
+      <p class="etiqueta">Amostra de pesquisa</p>
+      <h2>Como escolhemos os caminhões?</h2>
+      <p>Começamos pelos 20 modelos com mais emplacamentos de novos no país entre janeiro e novembro de 2026. Esse ranking orienta a busca por anúncios de usados.</p>
+      <p>Também incluímos três modelos frequentes nas frotas pesquisadas. São o Mercedes-Benz Axor 3344 S, o VW 25.420 e o VW Meteor 29.520.</p>
+      <a href="https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/TOP20.md">Ver critérios de seleção <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="grafico">
+      <div class="cabecalho"><label for="modelo">Emplacamentos de novos</label><span>Brasil · 2026</span></div>
+      <select id="modelo" aria-label="Modelo para explorar emplacamentos"></select>
+      <div class="acumulado" aria-live="polite"><strong id="total"></strong><span id="posicao"></span></div>
+      <div id="serie" aria-label="Volumes mensais de janeiro a novembro"></div>
+      <p id="lacunas" hidden>O traço indica ausência do modelo na lista publicada naquele mês.</p>
+      <div class="rodapeGrafico">
+        <a href="https://www.fenabrave.org.br/portal/files/2026_11_02.pdf#page=39">Fenabrave · Jan a nov</a>
+        <a href="serie_top20.csv" download>Baixar série em CSV</a>
+      </div>
+      <noscript>Consulte os dados na série mensal em CSV.</noscript>
+    </div>
+  </section>
+  <section class="processo" id="metodo">
+    <div class="largura secao">
+      <p class="etiqueta">Metodologia</p>
+      <h2>Do anúncio à comparação</h2>
+      <div class="passos">
+        <div><span>01</span><h3>Identificar a versão</h3><p>Conferimos a ficha do veículo, o ano-modelo e a tração. Um Axor 3344 anunciado sem o sufixo S fica separado do 3344 S 6x4.</p></div>
+        <div><span>02</span><h3>Verificar a amostra</h3><p>Cruzamos as informações da vitrine e da ficha. Sinalizamos valores divergentes, possíveis duplicatas e quilometragens atípicas.</p></div>
+        <div><span>03</span><h3>Estudar os preços</h3><p>Comparamos grupos equivalentes e medimos a concentração por vendedor. Testamos como o preço pedido varia com a idade, o uso e a localização.</p></div>
+      </div>
+      <a href="https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/METODOLOGIA.md">Ler a metodologia completa <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+  <section class="largura secao colaborar" id="participar">
+    <div>
+      <p class="etiqueta">Construção colaborativa</p>
+      <h2>Ajude a melhorar a pesquisa</h2>
+      <p>Quem trabalha com caminhões pode revisar versões e indicar fontes. Pesquisadores podem testar as hipóteses. Desenvolvedores podem melhorar os coletores e os testes.</p>
+      <a class="botao" href="https://github.com/phblbrasil/OpenPesados/tree/codex/home-axor">Ver projeto no GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="fontes">
+      <h3>O que está disponível?</h3>
+      <p>Publicamos o código, o método e os dados agregados. As ofertas individuais ficam no ambiente privado da pesquisa.</p>
+      <a href="https://github.com/phblbrasil/OpenPesados/tree/codex/home-axor/dados">Dados agregados <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/MERCADO.md">Estatísticas e limitações <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/phblbrasil/OpenPesados/issues">Sugerir fontes ou correções <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+</main>
+<footer><div class="largura"><img alt="OpenPesados" src="marca/openpesados-inversa.svg" width="157" height="24"><span>Pesquisa independente sobre veículos pesados no Brasil</span><a href="#inicio">Voltar ao início</a></div></footer>
+</body>
+</html>
