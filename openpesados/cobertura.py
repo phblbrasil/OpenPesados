@@ -1,5 +1,6 @@
 """Gerar somente contagens agregadas para o repositório público."""
 
+import argparse
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -10,6 +11,40 @@ from .fontes import salvar
 from .historico import BANCO
 from .ranking import ranking
 from .vitrines import buscas
+
+DIAS_AMOSTRA = """
+    SELECT dia FROM buscas_top20
+    UNION SELECT dia FROM visitas_frotistas WHERE erro IS NULL
+"""
+
+
+def frotistas(db):
+    """O recorte do Top 20 é subconjunto do estoque, inclusive nos alertas."""
+    cursor = db.execute("""
+        SELECT dia, fonte, categoria, count(*) AS anuncios,
+               count(exibido_centavos) AS com_valor_exibido,
+               count(DISTINCT nullif(uf, '')) AS ufs, sum(uf='') AS sem_uf,
+               sum(status='preco_divergente') AS precos_divergentes,
+               count(modelo) AS no_top20,
+               count(modelo) FILTER (WHERE status NOT IN ('exploratorio','sem_preco')) AS revisar_top20
+        FROM estoque_frotistas
+        GROUP BY dia, fonte, categoria ORDER BY dia, fonte, categoria
+    """)
+    campos = [c[0] for c in cursor.description]
+    return [dict(zip(campos, linha, strict=True)) for linha in cursor]
+
+
+def modelos_frotistas(db):
+    cursor = db.execute("""
+        SELECT dia, fonte, segmento, modelo, tipo_veiculo, tracao, count(*) AS anuncios,
+               sum(status='exploratorio') AS exploratorios, sum(status='sem_preco') AS sem_preco,
+               sum(status NOT IN ('exploratorio','sem_preco')) AS revisar
+        FROM amostra WHERE origem='frotista'
+        GROUP BY dia, fonte, segmento, modelo, tipo_veiculo, tracao
+        ORDER BY dia, fonte, segmento, modelo, tipo_veiculo, tracao
+    """)
+    campos = [c[0] for c in cursor.description]
+    return [dict(zip(campos, linha, strict=True)) for linha in cursor]
 
 
 def agregar(db):
@@ -52,7 +87,7 @@ def top20(db):
     for b in buscas():
         previstas.setdefault(b["modelo"], set()).add((b["fonte"], b["busca"]))
     resultado = []
-    for (dia,) in db.execute("SELECT DISTINCT dia FROM buscas_top20 ORDER BY dia"):
+    for (dia,) in db.execute(DIAS_AMOSTRA + " ORDER BY dia"):
         feitas = set(
             db.execute(
                 "SELECT fonte, busca FROM buscas_top20 WHERE dia=? AND erro IS NULL",
@@ -96,11 +131,11 @@ def top20(db):
 
 
 def categorias(db):
-    cursor = db.execute("""
+    cursor = db.execute(f"""
         SELECT dia, segmento, tipo_veiculo, count(DISTINCT modelo) AS modelos,
                count(*) AS anuncios, count(valor_exibido_brl) AS com_valor_exibido,
                count(preco_anunciado_brl) AS candidatos_piloto
-        FROM amostra WHERE dia IN (SELECT dia FROM buscas_top20)
+        FROM amostra WHERE dia IN ({DIAS_AMOSTRA})
         GROUP BY dia, segmento, tipo_veiculo ORDER BY dia, segmento, tipo_veiculo
     """)
     campos = [c[0] for c in cursor.description]
@@ -108,9 +143,24 @@ def categorias(db):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--frotistas",
+        action="store_true",
+        help="Gerar apenas os dois arquivos dos frotistas",
+    )
+    args = parser.parse_args()
     with closing(sqlite3.connect(f"file:{BANCO}?mode=ro", uri=True)) as db:
-        salvar(Path("dados/cobertura_ofertas.csv"), agregar(db))
-        salvar(Path("dados/cobertura_uf.csv"), regional(db))
+        if linhas := frotistas(db):
+            salvar(Path("dados/cobertura_frotistas.csv"), linhas)
+        if linhas := modelos_frotistas(db):
+            salvar(Path("dados/modelos_frotistas.csv"), linhas)
+        if args.frotistas:
+            raise SystemExit(0)
+        if linhas := agregar(db):
+            salvar(Path("dados/cobertura_ofertas.csv"), linhas)
+        if linhas := regional(db):
+            salvar(Path("dados/cobertura_uf.csv"), linhas)
         if linhas := top20(db):
             salvar(Path("dados/cobertura_top20.csv"), linhas)
         if linhas := categorias(db):

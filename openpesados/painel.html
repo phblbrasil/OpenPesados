@@ -117,10 +117,56 @@ h2{font-size:20px;letter-spacing:-.4px;margin:0 0 8px}
  #ranking .link{display:inline;text-align:left;white-space:normal}
 }
 </style>
+<style>
+@media(max-width:540px){
+ .abas {gap:8px;justify-content:space-between}
+ .abas a {font-size:12px}
+ .abas .anoMercado {display:none}
+}
+@media(max-width:350px){.abas a {font-size:11px}.abas {gap:4px}}
+#filtrosFrota {display:grid;grid-template-columns:1.6fr 1.25fr 1fr .6fr 1.1fr auto;align-items:end;gap:12px;margin-top:18px}
+#filtrosFrota :is(input,select) {width:100%;min-width:0;height:40px}
+#buscaFrota {font:inherit;font-size:14px;font-weight:550;border:1px solid #c9d6df;border-radius:7px;padding:0 11px;color:inherit}
+#frotistas button {background:none;font-weight:650;order:initial;min-height:40px;color:#08685e;padding:0 7px}
+#frotistas button:disabled {color:#788795}
+#frotistas .title,.paginasFrota {display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:space-between;margin:0}
+#frotistas .table {padding:0;overflow-x:auto}
+#frotistas :is(th,td):first-child {white-space:normal;overflow-wrap:anywhere}
+#frotistas td small {display:block;color:#52677b;font-weight:550}
+#frotistas :is(th,td):nth-child(5) {text-align:right;font-weight:800}
+#frotistas td:nth-child(6) {white-space:normal}
+#alertaFrota,#itensFrota .revisar {color:#98500b}
+.paginasFrota {justify-content:center;padding:10px 0;border-top:1px solid #dae3ea}
+@media(max-width:1100px){
+ #filtrosFrota {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:681px) and (max-width:980px){
+ #frotistas table {font-size:12px;white-space:normal}
+ #frotistas :is(th,td){padding:10px 6px}
+}
+@media(max-width:680px){
+ #itensFrota td:nth-child(even){text-align:left;padding-left:0}
+ #itensFrota td:nth-child(odd):not(:first-child):not(:last-child){text-align:right}
+ #itensFrota tr {gap:0 10px}
+ #frotistas td::before {content:attr(data-campo);display:block;font-size:12px;color:#52677b;font-weight:550;margin-bottom:3px}
+ #frotistas td:nth-child(4)::after {content:none}
+ #frotistas td:nth-child(5) {text-align:left}
+ #frotistas td:first-child,#frotistas td:last-child {grid-column:1/-1}
+ #frotistas td:first-child {font-size:16px}
+ #frotistas td:last-child {text-align:left}
+}
+@media(max-width:700px){
+ #filtrosFrota {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #filtrosFrota label:first-child {grid-column:1/-1}
+ #filtrosFrota button {justify-self:start}
+ .paginasFrota {gap:5px}
+}
+</style>
+
 <header><div><strong>Open<b>Pesados</b></strong><span>BASE LOCAL / CAMINHÕES</span></div></header>
 <main>
 <div class="abas" aria-label="Seções">
-<a href="#ofertas">Ofertas</a><a href="#top20">Top 20</a><a href="#analise">Análise de preços</a><a href="#mercado">Mercado 2026</a>
+<a href="#ofertas">Ofertas</a><a href="#frotistas">Frotistas</a><a href="#top20">Top 20</a><a href="#analise">Análise de preços</a><a href="#mercado">Mercado<span class="anoMercado"> 2026</span></a>
 </div>
 <div class="title"><h1 id="titulo">Ofertas observadas</h1><label id="dataPainel">Dia da coleta<select id="dia"></select></label></div>
 <div id="ofertas">
@@ -152,6 +198,38 @@ h2{font-size:20px;letter-spacing:-.4px;margin:0 0 8px}
 </table></div>
 <p id="nota"></p>
 </div>
+<div id="frotistas" hidden>
+  <div class="quadro">
+    <div class="title">
+      <h2 id="contagemFrota" aria-live="polite"></h2>
+      <a id="csvFrota" href="estoque_frotistas.csv" download>CSV do histórico</a>
+    </div>
+    <p id="alertaFrota" role="status" hidden></p>
+    <p>As categorias seguem cada portal. As ofertas com modelo confirmado no Top 20 também aparecem em Ofertas. Os preços dos frotistas ficam fora das medianas do piloto.</p>
+    <div id="filtrosFrota">
+      <label>Marca ou modelo<input id="buscaFrota" type="search" placeholder="Ex. DAF XF 530"></label>
+      <label>Fonte<select id="fonteFrota"></select></label>
+      <label>Categoria<select id="categoriaFrota"></select></label>
+      <label>UF<select id="ufFrota"></select></label>
+      <label>Amostra<select id="recorteFrota">
+        <option value="">Todas as ofertas</option><option value="top20">Top 20</option>
+        <option value="revisao">Top 20 em revisão</option><option value="demais">Fora da amostra</option>
+      </select></label>
+      <button id="limparFrota">Limpar filtros</button>
+    </div>
+  </div>
+  <div class="quadro table">
+    <table aria-label="Estoque diário de frotistas">
+      <thead><tr><th>Veículo e categoria</th><th>Fonte e UF</th><th>Ano-modelo</th><th>Leitura</th><th>Preço pedido</th><th>Triagem</th><th>Origem</th></tr></thead>
+      <tbody id="itensFrota"></tbody>
+    </table>
+    <div class="paginasFrota">
+      <button id="anteriorFrota">Anterior</button>
+      <span id="paginaFrota" aria-live="polite"></span>
+      <button id="proximaFrota">Próxima</button>
+    </div>
+  </div>
+</div>
 <div id="top20" hidden>
   <div class="quadro">
     <div class="title">
@@ -164,7 +242,7 @@ h2{font-size:20px;letter-spacing:-.4px;margin:0 0 8px}
     <thead><tr><th>Posição e modelo</th><th>Segmento</th><th>Emplacados</th><th>Anúncios</th><th>Com valor</th><th>Cavalos</th><th>Rígidos</th><th>A classificar</th></tr></thead>
     <tbody id="ranking"></tbody>
   </table></div>
-  <p>O segmento segue o modelo no <a href="https://www.fenabrave.org.br/portal/files/2026_11_02.pdf#page=39" target="_blank" rel="noopener noreferrer">boletim da Fenabrave, pp. 39 e 40</a>. O tipo vem da ficha. Dados ausentes ou conflitantes ficam a classificar. O piloto busca somente cavalos mecânicos 6×2 e 6×4.</p>
+  <p>O segmento segue o modelo no <a href="https://www.fenabrave.org.br/portal/files/2026_11_02.pdf#page=39" target="_blank" rel="noopener noreferrer">boletim da Fenabrave, pp. 39 e 40</a>. O tipo vem da ficha. Dados ausentes ou conflitantes ficam a classificar. O piloto de preços considera cavalos mecânicos 6×2 e 6×4. A cobertura inclui os frotistas.</p>
 </div>
 <div id="analise" hidden>
 <p>Amostra do piloto de cavalos 6x2 e 6x4 por modelo, tração e ano-modelo no dia escolhido. Os preços são pedidos pelos vendedores e podem variar com a quilometragem, a condição e a região.</p>
@@ -207,7 +285,8 @@ const dados = __DADOS__;
 const el = id => document.getElementById(id);
 const nome = f => dados.fontes[f]?.nome || f;
 for (const r of dados.historico) r.canal=dados.fontes[r.fonte]?.canal || 'Outro';
-const statusNome = {exploratorio:'Exploratório',tipo_divergente:'Tipo divergente',preco_atipico:'Preço atípico',candidato:'Candidato',sem_preco:'Sem preço',entrada_ou_parcelas:'Entrada ou parcelas',
+const statusNome = {possivel_duplicata:'Possível duplicata',ficha_divergente:'Ficha divergente',
+ exploratorio:'Exploratório',tipo_divergente:'Tipo divergente',preco_atipico:'Preço atípico',candidato:'Candidato',sem_preco:'Sem preço',entrada_ou_parcelas:'Entrada ou parcelas',
  modelo_divergente:'Modelo divergente',km_divergente:'Km divergente',preco_divergente:'Preço divergente',
  sem_ficha:'Somente vitrine',combustivel_divergente:'Combustível divergente',km_atipico:'Km atípico',
  com_implemento:'Com implemento',condicao_atipica:'Condição especial',
@@ -234,6 +313,7 @@ function render(){
  el('uf').disabled=el('uf').options.length===1;
  analise(dia);
  ranking(dia);
+ renderFrotistas(dia);
  opcoes('fonte',hoje.filter(r=>!el('canal').value||r.canal===el('canal').value));
  const amostra=hoje.filter(r=>campos.every(k=>!el(k).value||r[k]===el(k).value)
     && (!el('triagem').value || categoria(r)===el('triagem').value));
@@ -356,7 +436,7 @@ function ranking(dia){
      primeira.append(link);
    }else primeira.append(rotulo);
    const detalhe=document.createElement('small');
-   detalhe.textContent=r.posicao_segmento+'º no segmento'+(piloto?' · Piloto':parcial?' · Busca parcial':'');
+   detalhe.textContent=r.posicao_segmento+'º no segmento'+(piloto?' · Modelo do piloto':parcial?' · Busca parcial':'');
    primeira.append(detalhe);
    celula(r.segmento);
    celula(numero.format(r.emplacamentos_acumulados));
@@ -371,8 +451,90 @@ function ranking(dia){
  el('alcance').textContent=numero.format(total)+' anúncios em '+comOfertas+' de '+itens.length+' modelos';
 }
 
+let diaFrota;
+function renderFrotistas(dia){
+ if(dia===diaFrota) return;
+ diaFrota=dia;
+ const estoque=(dados.estoque||[]).filter(r=>r.dia===dia);
+ const visitas=new Map((dados.visitas_frotistas||[]).filter(r=>r.dia===dia).map(r=>[r.fonte,r.erro]));
+ const faltam=Object.keys(dados.fontes).filter(f=>dados.fontes[f].canal==='Frotista' && (!visitas.has(f)||visitas.get(f)));
+ el('alertaFrota').hidden=!visitas.size||!faltam.length;
+ el('alertaFrota').textContent='Coleta pendente em '+faltam.map(nome).join(' e ')+'.';
+ if(dados.diaServidor){
+   el('csvFrota').href='/api/painel?csv=estoque_frotistas&dia='+encodeURIComponent(dia);
+   el('csvFrota').textContent='CSV completo do dia';
+ }
+ const filtros=['fonte','categoria','uf'];
+ for(const k of filtros){
+   const select=el(k+'Frota');
+   select.replaceChildren(new Option('Todas',''));
+   for(const valor of [...new Set(estoque.map(r=>r[k]).filter(Boolean))].sort()){
+     select.add(new Option(k==='fonte'?nome(valor):valor,valor));
+   }
+ }
+ const busca=el('buscaFrota'), recorte=el('recorteFrota');
+ const normalizar=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+ const indice=estoque.map(r=>normalizar([r.marca,r.titulo,r.versao,r.modelo].join(' ')));
+ const colunas=Array.from(document.querySelectorAll('#frotistas th'),x=>x.textContent);
+ const tamanho=30;
+ let pagina=0, linhas=[];
+ function exibir(){
+   const paginas=Math.ceil(linhas.length/tamanho);
+   el('paginaFrota').textContent=paginas?'Página '+(pagina+1)+' de '+paginas:'Sem resultados';
+   el('anteriorFrota').disabled=pagina===0;
+   el('proximaFrota').disabled=pagina+1>=paginas;
+   el('itensFrota').replaceChildren();
+   for(const r of linhas.slice(pagina*tamanho,(pagina+1)*tamanho)){
+     const tr=el('itensFrota').insertRow();
+     function celula(valor,detalhe){
+       const td=tr.insertCell();
+       td.textContent=valor;
+       td.dataset.campo=colunas[td.cellIndex];
+       if(detalhe){
+         const sub=document.createElement('small');sub.textContent=detalhe;td.append(sub);
+       }
+       return td;
+     }
+     celula(r.titulo,r.categoria+(r.versao?' · '+r.versao:''));
+     celula(nome(r.fonte),r.uf||'UF não informada');
+     celula(r.ano_modelo||'—');
+     celula(r.leitura==null?'—':numero.format(r.leitura)+' '+r.unidade);
+     celula(r.exibido_centavos==null?'—':moeda.format(r.exibido_centavos/100));
+     const status=celula(statusNome[r.status]||'Vitrine',r.modelo?'Top 20':'');
+     if(!['exploratorio','vitrine'].includes(r.status)) status.className='revisar';
+     const a=document.createElement('a');a.textContent='Anúncio';
+     a.target='_blank';a.rel='noopener noreferrer';a.href=r.url;
+     celula('').append(a);
+   }
+ }
+ function filtrar(){
+   const termos=busca.value.split(/\s+/).map(normalizar).filter(Boolean);
+   linhas=estoque.filter((r,i)=>filtros.every(k=>!el(k+'Frota').value||el(k+'Frota').value===r[k])
+     && termos.every(t=>indice[i].includes(t))
+     && (!recorte.value||(recorte.value==='demais'?!r.modelo:r.modelo&&(recorte.value==='top20'||categoria(r)==='revisao'))));
+   const n=linhas.length, top=linhas.filter(r=>r.modelo).length;
+   el('contagemFrota').textContent=estoque.length?numero.format(n)+(n===1?' anúncio':' anúncios')+' · '+numero.format(top)+' no Top 20':'Sem estoque coletado neste dia';
+   pagina=0;
+   exibir();
+ }
+ function limpar(){
+   for(const s of document.querySelectorAll('#filtrosFrota select'))s.value='';
+   busca.value='';filtrar();
+ }
+ for(const s of document.querySelectorAll('#filtrosFrota select'))s.onchange=filtrar;
+ busca.oninput=filtrar;
+ el('limparFrota').onclick=limpar;
+ function mudar(delta){
+   pagina+=delta;exibir();
+   el('frotistas').scrollIntoView({block:'start'});
+ }
+ el('anteriorFrota').onclick=()=>mudar(-1);
+ el('proximaFrota').onclick=()=>mudar(1);
+ limpar();
+}
+
 function aba(){
- const titulos={top20:'Top 20 de caminhões',ofertas:'Ofertas observadas',analise:'Análise de preços',mercado:'Mercado em 2026'};
+ const titulos={frotistas:'Estoque de frotistas',top20:'Top 20 de caminhões',ofertas:'Ofertas observadas',analise:'Análise de preços',mercado:'Mercado em 2026'};
  const atual=Object.hasOwn(titulos,location.hash.slice(1))?location.hash.slice(1):'ofertas';
  for(const k of Object.keys(titulos)) el(k).hidden=k!==atual;
  el('titulo').textContent=titulos[atual];el('dataPainel').hidden=atual==='mercado';

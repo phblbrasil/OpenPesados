@@ -25,7 +25,13 @@ from .rodolatina import ROTA as ROTA_RODOLATINA
 
 BANCO = LOCAL / "openpesados.sqlite3"
 FUSO = ZoneInfo("America/Sao_Paulo")
+CAMPOS_ESTOQUE = (
+    "dia,fonte,categoria,marca,titulo,versao,uf,ano_modelo,leitura,unidade,"
+    "exibido_centavos,modelo,status,url"
+)
 VISOES = (
+    "visitas_frotistas",
+    "estoque_frotistas",
     "amostra",
     "buscas_top20",
     "ofertas_top20",
@@ -54,7 +60,10 @@ def conectar(caminho=BANCO):
     if versao in (0, 1, 2):
         sql = Path(__file__).with_name("top20.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
-    elif versao != 3:
+    if versao in (0, 1, 2, 3):
+        sql = Path(__file__).with_name("frotistas.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    elif versao != 4:
         db.close()
         raise ValueError("Versão de banco incompatível")
     return db
@@ -207,6 +216,10 @@ def resumo(db):
 def painel(db, pasta):
     dados = {"fontes": catalogo()}
     for nome, consulta in {
+        "estoque": "SELECT "
+        + CAMPOS_ESTOQUE
+        + " FROM estoque_frotistas ORDER BY fonte,categoria,titulo,codigo",
+        "visitas_frotistas": "SELECT dia, fonte, erro FROM visitas_frotistas ORDER BY registrado_em",
         "buscas": "SELECT dia, fonte, busca, modelo, erro FROM buscas_top20 ORDER BY registrado_em",
         "coletas": "SELECT dia, fonte, origem, erro FROM coletas ORDER BY id",
         "publicacoes": "SELECT fonte, codigo, modelo, publicado_em, consultado_em FROM publicacoes ORDER BY publicado_em",

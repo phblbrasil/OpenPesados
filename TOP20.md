@@ -33,8 +33,12 @@ Mantemos o código da oferta por fonte e dia. A mesma unidade pode aparecer em m
 
 A [cobertura por modelo](dados/cobertura_top20.csv) inclui os filtros sem ofertas. Um campo vazio indica ausência de medição ou métrica inaplicável. A [abertura por segmento e tipo](dados/categorias.csv) conta os modelos distintos dentro de cada linha. Um mesmo modelo pode ter mais de um tipo. Não some a coluna de modelos.
 
+## Frotistas desde 21 de dezembro de 2026
+
+O [estoque da Unidas e da Vamos](FROTISTAS.md) inclui caminhões, máquinas e outras categorias. Apenas os anúncios de caminhões com correspondência confirmada na ficha e no ranking entram em `amostra` com origem `frotista`. Isso vale também para modelos do piloto. Os preços dos frotistas ficam fora da análise de medianas. A cobertura por modelo inclui essas ofertas uma vez, sem alterar o ranking de emplacamentos.
+
 ## Operação
 
-Em uma instalação local independente, execute `python -m openpesados.historico coletar` e `python -m openpesados.top20`. Para a [instalação em nuvem](NUVEM.md), a coleta é agendada e a cópia local usa `python -m openpesados.postgres sincronizar`. Nos dois casos, `python -m openpesados.cobertura` regenera as contagens públicas.
+Em uma instalação local independente, execute `python -m openpesados.historico coletar`, `python -m openpesados.top20` e `python -m openpesados.inventario`. Para a [instalação em nuvem](NUVEM.md), a coleta é agendada e a cópia local usa `python -m openpesados.postgres sincronizar`. Nos dois casos, `python -m openpesados.cobertura` regenera as contagens públicas.
 
-O relatório privado `amostra.csv` reúne os dois recortes, com uma linha por anúncio e dia. Os arquivos `buscas_top20.csv` e `ofertas_top20.csv` do diretório privado de relatórios registram tentativas e fichas aceitas. O arquivo público `dados/buscas_top20.csv` contém somente o mapa de filtros. Não publique anúncios individuais, textos, contatos ou identificadores de veículos.
+O relatório privado `amostra.csv` reúne os três recortes, com uma linha por anúncio e dia. Os arquivos `buscas_top20.csv` e `ofertas_top20.csv` do diretório privado de relatórios registram tentativas e fichas aceitas da busca por filtros. O arquivo público `dados/buscas_top20.csv` contém somente o mapa de filtros. Não publique anúncios individuais, textos, contatos ou identificadores de veículos.

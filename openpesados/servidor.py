@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from .analise import preparar
 from .anuncios import catalogo
-from .historico import FUSO, VISOES
+from .historico import CAMPOS_ESTOQUE, FUSO, VISOES
 from .postgres import coletar, registros, transacao
 
 
@@ -39,7 +39,12 @@ def painel(db, dia=None):
             "SELECT dia, fonte, busca, modelo, erro FROM buscas_top20 ORDER BY registrado_em"
         )
     )
-    dias = {c["dia"] for c in coletas + buscas}
+    visitas = dicionarios(
+        db.execute(
+            "SELECT dia, fonte, erro FROM visitas_frotistas ORDER BY registrado_em"
+        )
+    )
+    dias = {c["dia"] for c in coletas + buscas + visitas}
     if dia is None:
         dia = max(dias, default=None)
     elif dia not in dias:
@@ -62,6 +67,13 @@ def painel(db, dia=None):
     dados = {
         "publicacoes": publicacoes,
         "fontes": catalogo(),
+        "visitas_frotistas": visitas,
+        "estoque": dicionarios(
+            db.execute(
+                f"SELECT {CAMPOS_ESTOQUE} FROM estoque_frotistas WHERE dia=%s ORDER BY fonte,categoria,titulo,codigo",
+                (dia,),
+            )
+        ),
         "coletas": coletas,
         "buscas": buscas,
         "historico": linhas,
@@ -78,10 +90,22 @@ def painel(db, dia=None):
     )
 
 
-def relatorio(db, tabela):
+def relatorio(db, tabela, dia=None):
     if tabela not in VISOES:
         raise ValueError("Relatório desconhecido")
-    consulta = db.execute(f"SELECT * FROM {tabela} ORDER BY 1, 2, 3")
+    if dia is not None:
+        from datetime import date
+
+        if (
+            tabela not in {"amostra", "estoque_frotistas"}
+            or date.fromisoformat(dia).isoformat() != dia
+        ):
+            raise ValueError("Filtro inválido")
+        consulta = db.execute(
+            f"SELECT * FROM {tabela} WHERE dia=%s ORDER BY 1, 2, 3", (dia,)
+        )
+    else:
+        consulta = db.execute(f"SELECT * FROM {tabela} ORDER BY 1, 2, 3")
     destino = io.StringIO()
     writer = csv.writer(destino, lineterminator="\n")
     writer.writerow([c.name for c in consulta.description])
@@ -115,7 +139,9 @@ class Painel(Resposta):
             with transacao() as db:
                 db.execute("SET TRANSACTION READ ONLY")
                 if tabela:
-                    return self.enviar(200, relatorio(db, tabela), "text/csv", tabela)
+                    return self.enviar(
+                        200, relatorio(db, tabela, dia), "text/csv", tabela
+                    )
                 return self.enviar(200, painel(db, dia), "text/html")
         except ValueError:
             self.enviar(400, "Relatório ou dia inválido.")

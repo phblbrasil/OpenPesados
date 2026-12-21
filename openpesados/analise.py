@@ -24,6 +24,8 @@ REGIOES = {
 
 def localidade(r):
     """Só usar UF explícita do anúncio. A sede de uma rede não localiza o caminhão."""
+    if r.get("uf_fonte") in REGIOES:
+        return r["uf_fonte"]
     if r["fonte"] not in {"trucadao", "maquinas", "carretas"}:
         return ""
     partes = urlsplit(r["url"]).path.split("/")
@@ -86,11 +88,13 @@ def resumir(linhas):
 
 
 def preparar(dados):
+    for visita in dados.get("visitas_frotistas", []):
+        dados["coletas"].append(dict(visita, origem="site"))
     for r in dados["historico"]:
         r["uf"] = localidade(r)
         r["regiao"] = REGIOES.get(r["uf"], "Não informada")
     dados["analise"] = resumir(
-        r for r in dados["historico"] if r.get("origem") != "top20"
+        r for r in dados["historico"] if r.get("origem") not in {"top20", "frotista"}
     )
     previstas = Counter(b["modelo"] for b in mapa_buscas())
     dados["ranking"] = [

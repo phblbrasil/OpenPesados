@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 
 from .fontes import LOCAL, abrir, salvar, verificar_acesso
+from .frotistas import FONTES as FROTISTAS
 from .maquinas import FTS, maquinas
 from .marketplaces import BUSCAS_TRUCADAO, CARRETAS, carretas, trucadao
 from .normalizacao import modelo_estoque, preco_brl, revisar_atributos, tracao
@@ -208,7 +209,11 @@ FONTES = {
 
 
 def catalogo():
-    return {k: {"nome": f.nome, "canal": f.canal} for k, f in FONTES.items()}
+    fontes = {k: {"nome": f.nome, "canal": f.canal} for k, f in FONTES.items()}
+    fontes.update(
+        {k: {"nome": nome, "canal": "Frotista"} for k, nome in FROTISTAS.items()}
+    )
+    return fontes
 
 
 def baixar(url):

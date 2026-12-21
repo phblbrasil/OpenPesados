@@ -11,13 +11,14 @@ from pathlib import Path
 
 import psycopg
 
-from . import historico, top20
+from . import frotistas, historico, inventario, top20
 from .anuncios import FONTES
 from .estoques import coletar_fonte
 from .publicacoes import CAMPOS as PUBLICACOES
 
 RAIZ = Path(__file__).resolve().parents[1]
 MIGRACAO = RAIZ / "supabase/migrations/20261220000100_historico.sql"
+MIGRACAO_FROTISTAS = MIGRACAO.with_name("20261221000100_frotistas.sql")
 MIGRACAO_TOP20 = MIGRACAO.with_name("20261220000300_top20.sql")
 MIGRACAO_PUBLICACOES = MIGRACAO.with_name("20261220000200_publicacoes.sql")
 COLETAS = "id, dia, fonte, origem, registrado_em, paginas, erro"
@@ -103,7 +104,37 @@ def migrar(local):
                         top20.inserir(tabela, "%s"),
                         local.execute(f"SELECT * FROM {tabela}"),
                     )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.visitas_frotistas')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_FROTISTAS.read_text(encoding="utf-8"))
+            with remoto.cursor() as cursor:
+                for tabela in inventario.TABELAS:
+                    cursor.executemany(
+                        inventario.inserir(tabela, "%s"),
+                        local.execute(f"SELECT * FROM {tabela}"),
+                    )
         conferir(local, remoto)
+
+
+def sincronizar_frotistas(local, remoto):
+    """Uma visita gravada é imutável. Trazer só as fichas de visitas novas."""
+    consulta = "SELECT * FROM visitas_frotistas"
+    visitas = set(registros(remoto.execute(consulta)))
+    existentes = set(local.execute(consulta))
+    if not existentes <= visitas:
+        raise ValueError("Histórico dos frotistas divergente. Cópia preservada.")
+    for linha in sorted(visitas - existentes):
+        local.execute(inventario.inserir("visitas_frotistas", "?"), linha)
+        itens = registros(
+            remoto.execute(
+                "SELECT * FROM estoque_frotistas WHERE dia=%s AND fonte=%s AND registrado_em=%s",
+                linha[:3],
+            )
+        )
+        if len(itens) != linha[4]:
+            raise ValueError("Inventário remoto incompleto")
+        local.executemany(inventario.inserir("estoque_frotistas", "?"), itens)
 
 
 def sincronizar(local):
@@ -136,6 +167,7 @@ def sincronizar(local):
                     f"Cópia local divergente em {tabela}. Cópia preservada."
                 )
             local.executemany(top20.inserir(tabela, "?"), arquivo - locais)
+        sincronizar_frotistas(local, remoto)
         novas = coletas[len(iniciais) :]
         if novas:
             local.executemany(
@@ -214,6 +246,17 @@ def coletar_top20(dia, janela=165, consultar_busca=top20.consultar):
             top20.registrar(db, dia, *args, marcador="%s")
 
     return top20.coletar(dia, anteriores, gravar, consultar_busca, janela)
+
+
+def coletar_frotistas(dia, consultar=frotistas.coletar):
+    with transacao() as db:
+        feitas = inventario.concluidas(db, dia, "%s")
+
+    def gravar(*args):
+        with transacao() as db:
+            inventario.registrar(db, dia, *args, marcador="%s")
+
+    return inventario.coletar(feitas, gravar, consultar)
 
 
 def main():

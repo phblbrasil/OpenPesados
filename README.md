@@ -2,6 +2,10 @@
 
 Projeto colaborativo para construir referências auditáveis de preços de ativos pesados no Brasil. A primeira etapa identifica quais **cavalos mecânicos usados 6x2 e 6x4** pesquisar. Ainda não há uma tabela de preços.
 
+## Estoque de frotistas
+
+Em 21/12/2026, a [Unidas e a Vamos](FROTISTAS.md) reuniram **1.508 anúncios**. Os portais classificaram 717 como caminhões ou cavalos mecânicos. Desse grupo, 36 ofertas de cinco modelos entraram na amostra do Top 20. Os preços de frotistas ficam fora das medianas do piloto. Consulte a [cobertura por categoria](dados/cobertura_frotistas.csv) e os [modelos confirmados](dados/modelos_frotistas.csv).
+
 ## Top 20 nacional de caminhões
 
 Em 20/12/2026, encontramos **576 anúncios de 19 dos 20 modelos** mais emplacados de janeiro a novembro. A ampliação acrescentou 324 ofertas aos 252 anúncios do piloto. O Axor 2545 S ficou sem oferta confirmada. Os 513 valores exibidos incluem anúncios em revisão. Somente os 112 preços candidatos do piloto seguem para a análise de suficiência.
@@ -71,6 +75,7 @@ python -m openpesados.piloto
 # Apenas em instalações locais independentes. Para uma réplica, veja NUVEM.md
 python -m openpesados.historico coletar
 python -m openpesados.top20
+python -m openpesados.inventario
 # Opcional. Levantamento de datas de publicação em 2026
 python -m openpesados.publicacoes
 
