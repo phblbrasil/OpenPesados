@@ -5,11 +5,11 @@
 | Destinatário | Canal oficial | Texto de referência | Situação | Prazo informado |
 |---|---|---|---|---|
 | Ministério dos Transportes / Senatran | [Informa.BR](https://informabr.cgu.gov.br/) | [Senatran](Senatran.txt) | Protocolado | 11/01/2027 |
-| Detran-SP | [Fala.SP](https://fala.sp.gov.br/Solicitacao/15/true) | [São Paulo](Detran-SP.txt) | Preparado | — |
-| Detran-PR | [Formulário do Detran-PR](https://www.detran.pr.gov.br/Pagina/Solicitacao-de-acesso-informacao) | [Paraná](Detran-PR.txt) | Preparado | — |
+| Detran-SP | [Fala.SP](https://fala.sp.gov.br/Solicitacao/15/true) | [São Paulo](Detran-SP.txt) | Manifestação cadastrada em 21/12/2026 | Não exibido |
+| Detran-PR | [Formulário do Detran-PR](https://www.detran.pr.gov.br/Pagina/Solicitacao-de-acesso-informacao) | [Paraná](Detran-PR.txt) | Atendimento atribuído no SIGO | Não exibido |
 | Detran-MG | [e-SIC de Minas Gerais](https://acessoainformacao.mg.gov.br/sistema/site/index.aspx) | [Minas Gerais](Detran-MG.txt) | Preparado | — |
 
-O comprovante federal confirma o registro e o prazo inicial, mas não exibe o texto enviado. O arquivo da Senatran contém o modelo proposto. Os pedidos estaduais aguardam confirmação de envio.
+O comprovante federal confirma o registro e o prazo inicial, mas não exibe o texto enviado. O arquivo da Senatran contém o modelo proposto. Os comprovantes de SP e PR confirmam o registro nos respectivos portais, sem indicar prazo de resposta. O pedido de MG aguarda confirmação de envio.
 
 ## O que queremos verificar
 
