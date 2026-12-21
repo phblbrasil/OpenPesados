@@ -1,0 +1,31 @@
+Dados estatísticos de preços de comercialização de caminhões-tratores usados
+
+À Secretaria Nacional de Trânsito (SENATRAN),
+
+Com fundamento na Lei Federal nº 12.527/2011, solicito acesso às informações estatísticas existentes sobre operações de compra e venda de caminhões-tratores usados registrados nos sistemas RENAVE e ATPV-e, no período de dezembro de 2025 a novembro de 2026, em território nacional.
+
+Campos e indicadores agregados de interesse, conforme disponibilidade
+
+- Mês e ano da transação
+- Unidade da Federação
+- Marca e modelo do veículo
+- Versão e configuração de tração
+- Ano de fabricação e ano-modelo
+- Faixa de quilometragem
+- Quantidade de transações
+- Valor médio e mediano de venda declarado
+- Primeiro e terceiro quartis dos valores de venda
+
+Há interesse especial nos modelos Volvo FH 460, FH 500, FH 540 e DAF XF 530, nas configurações 6x2 e 6x4.
+
+Solicito que os dados do RENAVE e da ATPV-e sejam apresentados separadamente, quando possível.
+
+Caso não existam informações consolidadas com esse nível de detalhamento, solicito o fornecimento das informações existentes no maior nível de desagregação passível de divulgação, juntamente com os respectivos dicionários de dados e documentação metodológica.
+
+Solicito preferencialmente o fornecimento em formato CSV ou XLSX.
+
+Não são solicitados dados pessoais, placas, chassis, números de RENAVAM, documentos fiscais ou quaisquer identificadores individuais de compradores e vendedores.
+
+Caso os dados solicitados estejam disponíveis mediante contratação de serviço específico, solicito a indicação do canal, requisitos e condições de acesso.
+
+Atenciosamente.

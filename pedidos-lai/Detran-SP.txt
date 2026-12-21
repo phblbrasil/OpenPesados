@@ -1,0 +1,11 @@
+SP — Valores declarados e transferências de caminhões-tratores usados
+
+Ao Detran-SP,
+
+Com base na Lei de Acesso à Informação (Lei nº 12.527/2011), solicito os relatórios ou arquivos estatísticos já existentes sobre vendas e transferências de propriedade de caminhões-tratores usados no estado de São Paulo, de 01/12/2025 a 30/11/2026.
+
+O interesse principal é o valor declarado de venda e a quantidade de operações, por mês, marca, modelo, versão, tração e ano-modelo. Se disponíveis, solicito também faixa de quilometragem, média, mediana e quartis dos valores em reais. Os modelos prioritários são Volvo FH 460, FH 500, FH 540 e DAF XF 530, nas configurações 6x2 e 6x4.
+
+Peço que sejam identificadas separadamente, quando possível, as transferências concluídas, as comunicações de venda e as saídas do RENAVE com motivo de venda. Para as transferências, priorizo a UF de registro após a operação. Peço que indiquem a fonte e o critério geográfico usado em cada série. O recorte desejado é mais específico que os totais municipais de comunicações de venda do portal Dados Abertos SP.
+
+Se esse recorte não estiver disponível, solicito os dados agregados existentes mais próximos, mesmo que apenas as quantidades por modelo. Prefiro CSV ou XLSX, com o dicionário de dados disponível. Não solicito a criação de novos cálculos, dados pessoais, identificadores de veículos ou documentos fiscais.

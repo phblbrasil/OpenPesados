@@ -34,6 +34,8 @@ Os emplacamentos da [Fenabrave, p. 40](https://www.fenabrave.org.br/portal/files
 
 A [FENAUTO](https://www.fenauto.org.br/news/venda-de-usados-supera-173-milhoes-e-se-aproxima-de-novo-recorde) registrou 2.603 transferências da família Volvo FH em novembro de 2026, líder entre comerciais pesados usados. A publicação não separa potências nem trações.
 
+Para comparar preços anunciados e valores declarados nas vendas, preparamos [pedidos de acesso à informação](pedidos-lai/README.md) para a Senatran e os Detrans de SP, PR e MG. Acompanhe os textos, os canais oficiais e os prazos de resposta.
+
 ## Base histórica de anúncios do piloto
 
 Em 20/12/2026, a coleta passou a cobrir **252 anúncios em 22 fontes**. Na [fase 2](FASE2.md) iniciamos a análise de preços pedidos por modelo, tração e ano-modelo. Encontramos 30 anúncios de DAF XF 530 6x2 e 15 preços candidatos. A concentração em uma loja ainda impede calcular uma mediana para esse recorte.
