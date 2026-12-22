@@ -12,6 +12,7 @@ from urllib.error import HTTPError
 from bs4 import BeautifulSoup
 
 from . import (
+    canais_norte,
     complementares,
     desmobilizacoes,
     norte_nordeste,
@@ -128,6 +129,8 @@ CONSULTAS["carrosp"].update(
 )
 CONSULTAS["napista"] = {"marcas/" + c: portais_regionais.NAPISTA + c for c in FILTROS}
 CONSULTAS.update(redes.CONSULTAS)
+for fonte, filtros in canais_norte.CONSULTAS.items():
+    CONSULTAS.setdefault(fonte, {}).update(filtros)
 NAVEGADOR = Lock()
 JANELA = 200
 
@@ -170,6 +173,10 @@ def estoque_dinamico(url):
             raise PermissionError
         if not resposta or resposta.status != 200 or pagina.url != url:
             raise ValueError("Resposta de estoque inválida")
+        if url == canais_norte.SCANIA:
+            from .seminovos_scania import vitrine
+
+            return vitrine(pagina)
         if url == redes.SAVAR:
             redes.completar_savar(pagina)
         else:
@@ -186,21 +193,29 @@ def pesquisar(
     base = CONSULTAS[fonte][busca]
 
     def detalhe(url):
+        if url in visita.paginas:
+            return visita.paginas[url]
         if monotonic() >= limite:
             raise JanelaEncerrada
         html = ler(url)
         visita.paginas[url] = html
         return html
 
-    html = render(base) if fonte in ("rodoeverton", "savar") else ler(base)
+    html = (
+        render(base) if fonte in ("rodoeverton", "savar", "rede_scania") else ler(base)
+    )
     if fonte in redes.CONSULTAS:
         visita.cartoes, visita.itens, visita.paginas = redes.pesquisar(
             fonte, html, detalhe, vistos
         )
         vistos.update((fonte, r["codigo"]) for r in visita.itens)
         return visita
-    p = BeautifulSoup(html, "html.parser")
-    if fonte == "napista":
+    if busca.startswith(canais_norte.PREFIXO):
+        visita.cartoes, visita.itens = canais_norte.pesquisar(
+            fonte, busca, html, detalhe, vistos
+        )
+    elif fonte == "napista":
+        p = BeautifulSoup(html, "html.parser")
         caminho = busca.removeprefix("marcas/")
         consulta = {
             "termo": FILTROS[caminho],
@@ -211,6 +226,7 @@ def pesquisar(
             consulta, p, detalhe, vistos, nacional=True
         )
     else:
+        p = BeautifulSoup(html, "html.parser")
         cards = list(ofertas.cartoes(fonte, base, p))
         visita.cartoes = len(cards)
         alvos = [(ofertas.modelo(nome), href, nome, card) for href, nome, card in cards]
@@ -233,7 +249,11 @@ def pesquisar(
             except (ValueError, KeyError, AttributeError, IndexError, TypeError):
                 continue
             visita.itens.append(r)
-    visita.paginas = {r["url"]: visita.paginas[r["url"]] for r in visita.itens}
+    visita.paginas = {
+        r["url"]: visita.paginas[r["url"]]
+        for r in visita.itens
+        if r["modelo"] not in canais_norte.OUTROS
+    }
     vistos.update((fonte, r["codigo"]) for r in visita.itens)
     return visita
 
@@ -307,6 +327,14 @@ def salvar(db, dia, visitas, marcador="?"):
     atuais = list(linhas_dia(db, dia, marcador))
     if not atuais:
         raise ValueError("Execute a coleta diária antes da ampliação por marca")
+    anteriores = db.execute(
+        f"SELECT fonte,codigo,modelo,ano_informado,km FROM scania_regionais WHERE dia={marcador}",
+        (dia,),
+    )
+    atuais.extend(
+        {"fonte": f, "codigo": c, "modelo": m, "ano_informado": ano, "km": km}
+        for f, c, m, ano, km in anteriores
+    )
     segmentos = {r["modelo"]: r["segmento"] for r in ranking()}
     segmentos.update(dict.fromkeys(complementares.MODELOS, "Pesado"))
     prontas = {
@@ -318,19 +346,43 @@ def salvar(db, dia, visitas, marcador="?"):
         if (v.fonte, v.busca) in prontas:
             continue
         aceitas = []
+        adicionais = []
         for r in v.itens:
             if not v.erro and not repetida(v.fonte, r, atuais):
-                aceitas.append(dict(r, segmento=segmentos[r["modelo"]]))
+                if r["modelo"] in canais_norte.OUTROS:
+                    km = r["km"]
+                    situacao = "informada"
+                    if km is None:
+                        situacao = "ausente"
+                    elif km > 3000000 or (
+                        km < 10000 and int(str(dia)[:4]) - r["ano_informado"] >= 2
+                    ):
+                        situacao = "revisar"
+                    adicionais.append(
+                        dict(
+                            r,
+                            criterio_uf=r.get("criterio_uf", "anuncio"),
+                            situacao_km=situacao,
+                        )
+                    )
+                else:
+                    aceitas.append(dict(r, segmento=segmentos[r["modelo"]]))
                 atuais.append(dict(r, fonte=v.fonte))
         b = {"fonte": v.fonte, "busca": v.busca}
-        if not regional.registrar(db, dia, b, v.cartoes, aceitas, v.erro, marcador):
+        ref = regional.registrar(db, dia, b, v.cartoes, aceitas, v.erro, marcador)
+        if not ref:
             continue
+        for r in adicionais:
+            db.execute(
+                regional.inserir("scania_regionais", marcador),
+                (*ref, *(r[k] for k in regional.SCANIA)),
+            )
         chave = v.fonte + "/" + v.busca
         if v.erro:
             resultado[chave] = "restrito" if v.erro == "AcessoRestrito" else "erro"
         else:
             prontas.add((v.fonte, v.busca))
-            resultado[chave] = len(aceitas)
+            resultado[chave] = len(aceitas) + len(adicionais)
         paginas.update({r["url"]: v.paginas[r["url"]] for r in aceitas})
     desmobilizacoes.classificar(db, dia, paginas, marcador)
     return resultado
@@ -342,8 +394,9 @@ def nuvem(dia, janela=JANELA):
     with transacao() as db:
         feitas = regional.anteriores(db, dia, "%s")
         existentes = db.execute(
-            "SELECT fonte,codigo FROM amostra_localizada WHERE dia=%s AND fonte='napista'",
-            (dia,),
+            "SELECT fonte,codigo FROM amostra_localizada WHERE dia=%s AND fonte='napista' "
+            "UNION ALL SELECT fonte,codigo FROM scania_regionais WHERE dia=%s AND fonte='napista'",
+            (dia, dia),
         ).fetchall()
     visitas = coletar(feitas, janela=janela, existentes=existentes)
     if not visitas:
@@ -370,9 +423,17 @@ def relatorio(db, dia=None, marcador="?"):
             "erro",
             "catalogo",
             "revisao_km",
+            "scania_fora_recorte",
         )
     )
     filtro = f" AND b.dia={marcador}" if dia else ""
+    adicionais = {
+        (data, f, b, t): n
+        for data, f, b, t, n in db.execute(
+            f"SELECT dia,fonte,busca,registrado_em,count(*) FROM scania_regionais b WHERE 1=1{filtro} GROUP BY 1,2,3,4",
+            (dia,) if dia else (),
+        )
+    }
     linhas = db.execute(
         f"""
         SELECT b.dia,b.fonte,b.busca,b.registrado_em,b.cartoes,b.novas,b.erro,
@@ -392,7 +453,7 @@ def relatorio(db, dia=None, marcador="?"):
                 or (tipo == "modelo" and km < 10000 and int(str(data)[:4]) - ano >= 2)
             )
             itens.append((modelo, alerta))
-    for (data, f, b, _, n, novas, erro), itens in grupos.items():
+    for (data, f, b, t, n, novas, erro), itens in grupos.items():
         modelos = [modelo for modelo, _ in itens]
         writer.writerow(
             (
@@ -408,6 +469,7 @@ def relatorio(db, dia=None, marcador="?"):
                 erro,
                 CONSULTAS.get(f, {}).get(b, ""),
                 sum(alerta for _, alerta in itens),
+                adicionais.get((data, f, b, t), 0),
             )
         )
     return destino.getvalue()

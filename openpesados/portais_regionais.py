@@ -92,10 +92,11 @@ def identificar(titulo):
     return None
 
 
-def napista(b, pagina, ler, vistos, *, nacional=False):
+def napista(b, pagina, ler, vistos, *, nacional=False, reconhecer=None):
     if nacional:
-        from .ofertas_marcas import AXOR
-        from .ofertas_marcas import modelo as reconhecer
+        from .ofertas_marcas import AXOR, modelo
+
+        reconhecer = reconhecer or modelo
     else:
         reconhecer = identificar
     termo = b["termo"] if nacional else "pesados em " + b["uf"]

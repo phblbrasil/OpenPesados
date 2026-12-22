@@ -42,6 +42,7 @@ class Apresentacao(unittest.TestCase):
             self.assertIn("terceirizadas.csv", links)
             self.assertIn("desmobilizacoes.csv", links)
             self.assertIn("ampliacao_marcas.csv", links)
+            self.assertIn("scania_regionais.csv", links)
             self.assertIn("triagem_setorial.csv", links)
             self.assertIn("amostra_aplicacoes.csv", links)
             self.assertIn("amostra_vinculos.csv", links)
@@ -61,6 +62,7 @@ class Apresentacao(unittest.TestCase):
         self.assertIn("/api/painel?csv=aplicacao_modelos", links)
         self.assertIn("/api/painel?csv=desmobilizacoes", links)
         self.assertIn("/api/painel?csv=ampliacao_marcas", links)
+        self.assertIn("/api/painel?csv=scania_regionais", links)
         self.assertIn("/api/painel?csv=triagem_setorial", links)
         permitidas = {
             *historico.VISOES,

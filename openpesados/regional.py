@@ -15,11 +15,25 @@ from .ranking import ranking
 
 CAMPOS = top20.CAMPOS + ("modelo", "segmento", "tipo_ano")
 TRIAGEM = ("codigo", "modelo", "tracao", "municipio", "motivo", "url")
+SCANIA = (
+    "codigo",
+    "modelo",
+    "tracao",
+    "ano_informado",
+    "tipo_ano",
+    "km",
+    "situacao_km",
+    "exibido_centavos",
+    "uf",
+    "criterio_uf",
+    "url",
+)
 TABELAS = {
     "buscas_regionais": top20.CHAVE + ("cartoes", "novas", "erro"),
     "ofertas_regionais": top20.CHAVE + CAMPOS,
     "triagem_carajas": top20.CHAVE + TRIAGEM,
     "triagem_setorial": top20.CHAVE + ("codigo", "modelo", "motivo", "url"),
+    "scania_regionais": top20.CHAVE + SCANIA,
 }
 
 

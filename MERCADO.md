@@ -331,3 +331,19 @@ Na primeira execução dos 18 filtros, 384 cartões levaram a 114 fichas confirm
 Das 91 inclusões, 34 vieram do Paraná, 22 de São Paulo, 15 do Rio Grande do Sul, oito de Minas Gerais, seis de Goiás, três de Santa Catarina e três de Mato Grosso. O recorte concentra ofertas no Sul e no Sudeste. Todas permanecem na amostra exploratória, fora da série de preços de referência. Os totais representam anúncios e podem incluir mais de um código para o mesmo veículo.
 
 O relatório privado `ampliacao_marcas.csv` identifica nove leituras para revisão. Oito ficaram abaixo de 10 mil km em veículos com dois anos-modelo ou mais e uma superou 3 milhões de km. Preservamos o valor publicado. A ausência desse alerta não garante a quilometragem real.
+
+### Ofertas no Norte e Nordeste
+
+Os [filtros regionais](openpesados/canais_norte.py) priorizam Axor 2545 S 6x2, Accelo 1117, VW 18.260 e Scania R 460 e R 560. A rotina confere também o Delivery 11.180 na Reche, que integra a amostra de 23 modelos. O 11.180 e o 18.260 são versões distintas. Para evitar confusão com a série de referência, as demais versões identificadas da Scania ficam em arquivo separado. Preservamos a designação da ficha, inclusive RN quando publicada.
+
+| Canal | Abrangência e verificação |
+|---|---|
+| [Seminovos Bravo](https://seminovos.bravocm.com.br/veiculos/) | A oferta deve declarar cidade e UF na Bahia. Conferimos preço, ano e km do cartão na ficha. |
+| [Cavalheiro](https://www.seminovoscavalheiro.com.br/15/Estoque.aspx?tipo=1) e [Daniel Caminhões](https://www.danielcaminhoes.com.br/15/estoque.aspx?tipo=1) | Seguimos os filtros de Mercedes-Benz, Volkswagen e Scania publicados nas vitrines de caminhões. O endereço da loja na ficha e a cidade no cadastro estruturado precisam coincidir em Vilhena ou Mossoró. |
+| [Reche Seminovos](https://recheseminovos.com.br/estoque?categoria=caminhao) | Conferimos o endereço indicado para o veículo com a ficha da unidade de Manaus. O preço, a condição de usado, o ano e o odômetro devem conferir com os dados estruturados. |
+| [Seminovos Scania](https://www.seminovosscania.com.br/) | A vitrine nacional de cavalos mecânicos é paginada. Selecionamos lojas com cidade reconhecida no Norte ou Nordeste e confirmamos o revendedor, a ordem e as especificações na ficha individual. |
+| [NaPista](https://napista.com.br/busca/pesados/pe/scania) e [Mercado Caminhões](https://www.mercadocaminhoes.com.br/buscar?state_id=29) | Quatro filtros por UF no primeiro portal e uma busca estadual no segundo. Usamos a primeira página e conferimos a localização do anúncio. |
+
+A coluna `criterio_uf` distingue a UF do anúncio (`anuncio`) da UF da unidade comercial vinculada à oferta (`loja_da_ficha`). A localização comercial não comprova onde o veículo operou. Uma oferta em site de transportadora ou locadora, por si só, também não comprova a propriedade anterior ou uma desmobilização. A coluna `situacao_km` distingue leituras informadas, ausentes e em revisão. Leituras acima de 3 milhões de km ou abaixo de 10 mil km em veículos com pelo menos dois anos de diferença recebem o alerta.
+
+Em 22/12/2026, os 85 filtros examinaram 146 cartões, incluindo sugestões fora do recorte e ofertas de outras regiões. Nenhum dos cinco alvos prioritários teve nova ficha confirmada nessa rodada. Duas ofertas do VW Delivery 11.180 em Manaus elevaram a amostra do dia para 1.130. O levantamento complementar registrou 24 Scania, com 12 em Rondônia, oito no Rio Grande do Norte, três em Pernambuco e um no Ceará. Sete vieram sem km e uma leitura ficou em revisão. São contagens de anúncios sujeitos à cobertura dos portais e à deduplicação diária.

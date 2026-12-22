@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup
 
-from . import maquinas, marketplaces, ofertas_marcas, redes, setores
+from . import canais_norte, maquinas, marketplaces, ofertas_marcas, redes, setores
 from .anuncios import FONTES, estoque
 from .fontes import abrir, verificar_acesso
 from .fontes_axor import texto
@@ -16,6 +16,11 @@ from .uso import Resultado, classificacao
 # Cada origem adicional é aceita apenas com o domínio e o formato de ficha
 # correspondentes. Não seguir URLs livres dos textos ou de contatos.
 ROTAS = {
+    **canais_norte.ROTAS,
+    "mercadocaminhoes": (
+        "www.mercadocaminhoes.com.br",
+        r"/caminhoes/[a-z0-9-]+/[a-z0-9-]+/(\d+)",
+    ),
     **redes.ROTAS,
     **ofertas_marcas.ROTAS,
     **setores.ROTAS,
@@ -123,6 +128,12 @@ def extrair(r, pagina):
         return setores.descricao(r, pagina)
     if f in redes.FONTES:
         return redes.descricao(f, pagina, codigo, url)
+    if f in canais_norte.FONTES:
+        return canais_norte.descricao(f, pagina)
+    if f == "mercadocaminhoes":
+        titulo = pagina.select_one("h1.vehicle-title")
+        conferir(titulo)
+        return texto(titulo.parent).partition("Descrição")[2]
     canonicas = {
         a["href"] for a in pagina.select("link[rel=canonical][href]") if a["href"]
     }

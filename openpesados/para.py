@@ -102,14 +102,16 @@ def oferta(url, codigo, nome, anos, km, preco):
     }
 
 
-def mercado(pagina, abrir):
+def mercado(
+    pagina, abrir, *, estado="Pará", ibge="15", reconhecer=identificar, montar=oferta
+):
     opcoes = pagina.select('select[name="state_id"] option[selected]')
     bloco = pagina.select_one(".mob-search-results")
     total = re.match(r"(\d+) veículos? encontrados?\b", texto(bloco))
     if (
         not total
         or not opcoes
-        or any(o.get("value") != "15" or texto(o) != "Pará" for o in opcoes)
+        or any(o.get("value") != ibge or texto(o) != estado for o in opcoes)
     ):
         raise ValueError("Filtro estadual do Mercado Caminhões não confirmado")
     cards = bloco.select(".mob-hcard")
@@ -125,14 +127,14 @@ def mercado(pagina, abrir):
         if not link:
             continue  # A página estadual também lista implementos.
         local = texto(card.select_one(".mob-hcard__details span:last-child"))
-        if not local.endswith(", Pará"):
+        if not local.endswith(", " + estado):
             raise ValueError("Anúncio fora do estado selecionado")
         nome = (
             texto(card.select_one(".mob-hcard__make"))
             + " "
             + texto(card.select_one(".mob-hcard__model"))
         )
-        if not identificar(nome) or INATIVO.search(texto(card)):
+        if not reconhecer(nome) or INATIVO.search(texto(card)):
             continue
         rota = re.fullmatch(r"/caminhoes/[a-z0-9-]+/[a-z0-9-]+/(\d+)", link["href"])
         if not rota:
@@ -155,13 +157,13 @@ def mercado(pagina, abrir):
         if (
             not info
             or INATIVO.search(corpo)
-            or f"Localização {local.removesuffix(', Pará')} - Pará"
+            or f"Localização {local.removesuffix(', ' + estado)} - {estado}"
             not in corpo.partition("Descrição")[0]
             or valor(info[1]) != valor(texto(card.select_one(".mob-hcard__price")))
             or f"{info[2]} • {info[3]} km" not in texto(card)
         ):
             continue
-        item = oferta(
+        item = montar(
             url, rota[1], corpo.partition("Preço ")[0], info[2], info[3], valor(info[1])
         )
         if item:
