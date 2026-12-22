@@ -122,6 +122,7 @@ def relatorio(db, tabela, dia=None):
                 "triagem_carajas",
                 "triagem_setorial",
                 "scania_regionais",
+                "triagem_direta",
                 "desmobilizacoes",
                 "ampliacao_marcas",
                 "terceirizadas",

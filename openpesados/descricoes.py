@@ -7,7 +7,15 @@ from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup
 
-from . import canais_norte, maquinas, marketplaces, ofertas_marcas, redes, setores
+from . import (
+    canais_norte,
+    maquinas,
+    marketplaces,
+    ofertas_marcas,
+    redes,
+    setores,
+    venda_direta,
+)
 from .anuncios import FONTES, estoque
 from .fontes import abrir, verificar_acesso
 from .fontes_axor import texto
@@ -22,6 +30,7 @@ ROTAS = {
         r"/caminhoes/[a-z0-9-]+/[a-z0-9-]+/(\d+)",
     ),
     **redes.ROTAS,
+    **venda_direta.ROTAS,
     **ofertas_marcas.ROTAS,
     **setores.ROTAS,
     "trucadao": ("www.trucadao.com.br", r"/[\w./-]+/(\d+)/?"),
@@ -124,6 +133,8 @@ def conferir(ok):
 
 def extrair(r, pagina):
     f, codigo, url = r["fonte"], r["codigo"], r["url"]
+    if f in venda_direta.FONTES:
+        return venda_direta.descricao(f, pagina, url)
     if f in setores.FONTES:
         return setores.descricao(r, pagina)
     if f in redes.FONTES:

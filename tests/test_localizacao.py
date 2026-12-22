@@ -193,4 +193,4 @@ class Ampliacao(unittest.TestCase):
                 (a["uf"], a["uf_comercial"], a["criterio_uf"]), ("", "PA", "revenda")
             )
             self.assertEqual(localizacao.pendentes(db, DIA)[0], [])
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 13)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 14)

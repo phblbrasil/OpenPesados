@@ -37,6 +37,7 @@ MIGRACAO_APLICACOES = MIGRACAO.with_name("20261222000200_aplicacoes.sql")
 MIGRACAO_VINCULOS = MIGRACAO.with_name("20261222000300_vinculos.sql")
 MIGRACAO_SETORES = MIGRACAO.with_name("20261222000400_setores.sql")
 MIGRACAO_SCANIA = MIGRACAO.with_name("20261222000500_scania_regionais.sql")
+MIGRACAO_DIRETA = MIGRACAO.with_name("20261222000600_triagem_direta.sql")
 MIGRACAO_AXOR = MIGRACAO.with_name("20261221000300_axor.sql")
 MIGRACAO_TOP20 = MIGRACAO.with_name("20261220000300_top20.sql")
 MIGRACAO_PUBLICACOES = MIGRACAO.with_name("20261220000200_publicacoes.sql")
@@ -210,6 +211,15 @@ def migrar(local):
                 cursor.executemany(
                     regional.inserir("scania_regionais", "%s"),
                     local.execute("SELECT * FROM scania_regionais"),
+                )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.triagem_direta')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_DIRETA.read_text(encoding="utf-8"))
+            with remoto.cursor() as cursor:
+                cursor.executemany(
+                    regional.inserir("triagem_direta", "%s"),
+                    local.execute("SELECT * FROM triagem_direta"),
                 )
         conferir(local, remoto)
 

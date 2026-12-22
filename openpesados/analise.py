@@ -96,9 +96,10 @@ def preparar(dados):
     from .portais_regionais import FONTES as REGIONAIS
     from .redes import FONTES as REDES
     from .setores import FONTES as TRANSPORTADORAS
+    from .venda_direta import FONTES as DIRETAS
 
     fontes = dados.setdefault("fontes", {})
-    for chave, (nome, canal) in (REGIONAIS | MARCAS | REDES | NORTE).items():
+    for chave, (nome, canal) in (REGIONAIS | MARCAS | REDES | NORTE | DIRETAS).items():
         fontes[chave] = {"nome": nome, "canal": canal, "exclusiva_regional": True}
     for chave, ref in TRANSPORTADORAS.items():
         fontes[chave] = {

@@ -34,6 +34,18 @@ TABELAS = {
     "triagem_carajas": top20.CHAVE + TRIAGEM,
     "triagem_setorial": top20.CHAVE + ("codigo", "modelo", "motivo", "url"),
     "scania_regionais": top20.CHAVE + SCANIA,
+    "triagem_direta": top20.CHAVE
+    + (
+        "codigo",
+        "modelo",
+        "situacao",
+        "banco",
+        "ano_cartao",
+        "ano_informado",
+        "km",
+        "exibido_centavos",
+        "url",
+    ),
 }
 
 

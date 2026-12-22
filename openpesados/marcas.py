@@ -12,6 +12,7 @@ from urllib.error import HTTPError
 from bs4 import BeautifulSoup
 
 from . import (
+    bancos,
     canais_norte,
     complementares,
     desmobilizacoes,
@@ -19,6 +20,8 @@ from . import (
     portais_regionais,
     redes,
     regional,
+    venda_direta,
+    volksconfia,
 )
 from . import ofertas_marcas as ofertas
 from .amostragem import linhas_dia
@@ -129,6 +132,7 @@ CONSULTAS["carrosp"].update(
 )
 CONSULTAS["napista"] = {"marcas/" + c: portais_regionais.NAPISTA + c for c in FILTROS}
 CONSULTAS.update(redes.CONSULTAS)
+CONSULTAS.update(venda_direta.CONSULTAS)
 for fonte, filtros in canais_norte.CONSULTAS.items():
     CONSULTAS.setdefault(fonte, {}).update(filtros)
 NAVEGADOR = Lock()
@@ -147,6 +151,7 @@ class Visita:
     erro: str | None = None
     itens: list = field(default_factory=list)
     paginas: dict = field(default_factory=dict, repr=False)
+    lotes: list = field(default_factory=list)
 
 
 def ler_publica(url):
@@ -173,6 +178,8 @@ def estoque_dinamico(url):
             raise PermissionError
         if not resposta or resposta.status != 200 or pagina.url != url:
             raise ValueError("Resposta de estoque inválida")
+        if url == volksconfia.BASE:
+            return volksconfia.coletar(pagina)
         if url == canais_norte.SCANIA:
             from .seminovos_scania import vitrine
 
@@ -201,8 +208,13 @@ def pesquisar(
         visita.paginas[url] = html
         return html
 
+    if base == volksconfia.BASE:
+        visita.cartoes, visita.itens, visita.paginas = render(base)
+        return visita
     html = (
-        render(base) if fonte in ("rodoeverton", "savar", "rede_scania") else ler(base)
+        render(base)
+        if fonte in ("rodoeverton", "savar", "rede_scania", "peres_diesel")
+        else ler(base)
     )
     if fonte in redes.CONSULTAS:
         visita.cartoes, visita.itens, visita.paginas = redes.pesquisar(
@@ -210,7 +222,15 @@ def pesquisar(
         )
         vistos.update((fonte, r["codigo"]) for r in visita.itens)
         return visita
-    if busca.startswith(canais_norte.PREFIXO):
+    if fonte in bancos.ROTAS:
+        visita.cartoes, visita.lotes = bancos.pesquisar(
+            fonte, base, html, detalhe, vistos
+        )
+    elif busca.startswith(venda_direta.PREFIXO):
+        visita.cartoes, visita.itens = venda_direta.pesquisar(
+            fonte, html, detalhe, vistos
+        )
+    elif busca.startswith(canais_norte.PREFIXO):
         visita.cartoes, visita.itens = canais_norte.pesquisar(
             fonte, busca, html, detalhe, vistos
         )
@@ -347,8 +367,19 @@ def salvar(db, dia, visitas, marcador="?"):
             continue
         aceitas = []
         adicionais = []
+        triagem = []
+        if not v.erro:
+            triagem.extend((lote, "leilao_banco") for lote in v.lotes)
         for r in v.itens:
-            if not v.erro and not repetida(v.fonte, r, atuais):
+            if v.erro:
+                continue
+            duplicada = repetida(v.fonte, r, atuais)
+            if v.busca.startswith(venda_direta.PREFIXO):
+                situacao = venda_direta.situacao(r, atuais, duplicada)
+                triagem.append((r, situacao))
+                if situacao != "incluida":
+                    continue
+            if not duplicada:
                 if r["modelo"] in canais_norte.OUTROS:
                     km = r["km"]
                     situacao = "informada"
@@ -372,6 +403,22 @@ def salvar(db, dia, visitas, marcador="?"):
         ref = regional.registrar(db, dia, b, v.cartoes, aceitas, v.erro, marcador)
         if not ref:
             continue
+        for r, situacao in triagem:
+            db.execute(
+                regional.inserir("triagem_direta", marcador),
+                (
+                    *ref,
+                    r["codigo"],
+                    r["modelo"],
+                    situacao,
+                    r.get("banco"),
+                    r.get("ano_cartao"),
+                    r.get("ano_informado"),
+                    r.get("km"),
+                    r.get("exibido_centavos"),
+                    r["url"],
+                ),
+            )
         for r in adicionais:
             db.execute(
                 regional.inserir("scania_regionais", marcador),
