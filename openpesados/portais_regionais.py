@@ -1,6 +1,7 @@
 """Páginas por UF do NaPista e catálogo público de Salvador Seminovos."""
 
 import re
+from urllib.error import HTTPError
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
@@ -122,6 +123,7 @@ def napista(b, pagina, ler, vistos, *, nacional=False):
         modelo = reconhecer(nome)
         if (
             modelo not in b["modelos"]
+            or (b.get("uf") and uf != b["uf"])
             or v["newVehicle"]
             or (
                 nacional
@@ -131,7 +133,12 @@ def napista(b, pagina, ler, vistos, *, nacional=False):
         ):
             continue
         url = urljoin(NAPISTA, caminho)
-        ficha = BeautifulSoup(ler(url), "html.parser")
+        try:
+            ficha = BeautifulSoup(ler(url), "html.parser")
+        except HTTPError as exc:
+            if exc.code not in (404, 410):
+                raise
+            continue
         a = dados(ficha)["offer"]["offer"]
         cartao = texto(cards[caminho])
         if (
@@ -161,12 +168,17 @@ def napista(b, pagina, ler, vistos, *, nacional=False):
             or valor(cartao) != 100 * a["price"]
         ):
             continue
-        tipo = (
-            CAVALO if re.search(r"\b[468]x[24]t\b", nome, re.IGNORECASE) else INDEFINIDO
-        )
+        tipo = INDEFINIDO
+        if re.search(r"\b[468]x[24]t\b", nome, re.IGNORECASE) or (
+            nacional
+            and modelo.startswith("DAF/XF ")
+            and re.match(r"DAF XF FT[TS]\s*\d", nome, re.IGNORECASE)
+        ):
+            tipo = CAVALO
         if (
             modelo.startswith(("M.BENZ/ATEGO", "M.BENZ/ACCELO"))
             or "DELIVERY" in nome.upper()
+            or re.search(r"\b[468]x[24]r\b", nome, re.IGNORECASE)
         ):
             tipo = RIGIDO
         eixos = tracao(
@@ -174,6 +186,10 @@ def napista(b, pagina, ler, vistos, *, nacional=False):
         )
         if nacional and modelo == AXOR:
             if eixos != "6x2":
+                continue
+            tipo = CAVALO
+        if nacional and modelo == "M.BENZ/AXOR 3344S":
+            if eixos != "6x4":
                 continue
             tipo = CAVALO
         r = registro(

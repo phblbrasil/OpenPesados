@@ -1,4 +1,4 @@
-"""Busca nacional complementar para os modelos de baixa cobertura das três marcas."""
+"""Busca nacional complementar por marca, versão e ano."""
 
 import csv
 import io
@@ -11,7 +11,14 @@ from urllib.error import HTTPError
 
 from bs4 import BeautifulSoup
 
-from . import desmobilizacoes, norte_nordeste, portais_regionais, redes, regional
+from . import (
+    complementares,
+    desmobilizacoes,
+    norte_nordeste,
+    portais_regionais,
+    redes,
+    regional,
+)
 from . import ofertas_marcas as ofertas
 from .amostragem import linhas_dia
 from .chromium import navegador
@@ -73,6 +80,45 @@ FILTROS.update(
     }
 )
 FILTROS["pesados/mercedes-benz-atego-1719"] = "pesados mercedes benz atego 1719"
+
+# O portal sugere outras versões mesmo em buscas por potência.
+CONSTELLATION = (
+    "VW TRUCK E BUS/17.210",
+    redes.VW,
+    complementares.CONSTELLATION,
+    "VW TRUCK E BUS/26.260",
+    "VW TRUCK E BUS/26.320",
+)
+VOLKSWAGEN = (
+    *CONSTELLATION,
+    "VW TRUCK E BUS/9.180",
+    "VW TRUCK E BUS/11.180",
+    complementares.METEOR,
+)
+COMPLEMENTOS = {
+    "pesados/mercedes-benz-axor-2545-6x2": (ofertas.AXOR,),
+    "pesados/mercedes-benz-accelo": (redes.ACCELO,),
+    "1117/mercedes-benz": (redes.ACCELO,),
+    "volkswagen/constellation-18-260": (redes.VW,),
+    "pesados/2025/mercedes-benz": tuple(m for m in MODELOS if m.startswith("M.BENZ/")),
+    "volkswagen/2024": VOLKSWAGEN,
+    "volkswagen/constellation": CONSTELLATION,
+    "pesados/sp/mercedes-benz-axor": (ofertas.AXOR, complementares.AXOR),
+    "go/volkswagen": VOLKSWAGEN,
+    "pr/volkswagen": VOLKSWAGEN,
+    "scania/r-460": ("SCANIA/R 460",),
+    "scania/r-560": ("SCANIA/R560",),
+    "scania/2024": ("SCANIA/R 460", "SCANIA/R560"),
+    "scania/2025": ("SCANIA/R 460", "SCANIA/R560"),
+    "volvo/vm-290": ("VOLVO/VM 290",),
+    "volvo/vm-360": ("VOLVO/VM 360",),
+    "daf/xf/530": ("DAF/XF 530",),
+    "daf/xf/480": ("DAF/XF 480",),
+}
+FILTROS.update({c: c.replace("/", " ").replace("-", " ") for c in COMPLEMENTOS})
+FILTROS["pesados/sp/mercedes-benz-axor"] = "pesados mercedes benz axor em SP"
+FILTROS["go/volkswagen"] = "volkswagen em GO"
+FILTROS["pr/volkswagen"] = "volkswagen em PR"
 CONSULTAS = {f: {"marcas/estoque": url} for f, url in CATALOGOS.items()}
 CONSULTAS["carrosp"].update(
     {
@@ -83,6 +129,11 @@ CONSULTAS["carrosp"].update(
 CONSULTAS["napista"] = {"marcas/" + c: portais_regionais.NAPISTA + c for c in FILTROS}
 CONSULTAS.update(redes.CONSULTAS)
 NAVEGADOR = Lock()
+JANELA = 200
+
+
+class JanelaEncerrada(Exception):
+    """O filtro incompleto volta à fila na próxima execução."""
 
 
 @dataclass
@@ -136,7 +187,7 @@ def pesquisar(
 
     def detalhe(url):
         if monotonic() >= limite:
-            raise TimeoutError
+            raise JanelaEncerrada
         html = ler(url)
         visita.paginas[url] = html
         return html
@@ -150,8 +201,12 @@ def pesquisar(
         return visita
     p = BeautifulSoup(html, "html.parser")
     if fonte == "napista":
-        termo = FILTROS[busca.removeprefix("marcas/")]
-        consulta = {"termo": termo, "modelos": MODELOS}
+        caminho = busca.removeprefix("marcas/")
+        consulta = {
+            "termo": FILTROS[caminho],
+            "modelos": COMPLEMENTOS.get(caminho, MODELOS),
+            "uf": FILTROS[caminho].partition(" em ")[2],
+        }
         visita.cartoes, visita.itens = portais_regionais.napista(
             consulta, p, detalhe, vistos, nacional=True
         )
@@ -183,14 +238,16 @@ def pesquisar(
     return visita
 
 
-def coletar(feitas, ler=ler_publica, render=estoque_dinamico, janela=145):
+def coletar(
+    feitas, ler=ler_publica, render=estoque_dinamico, janela=JANELA, *, existentes=()
+):
     limite = monotonic() + janela
     prontas = {(f, b) for f, b, e in feitas if e is None}
     bloqueadas = {f for f, _, e in feitas if e == "AcessoRestrito"}
 
     def consultar(fonte):
         visitas = []
-        vistos = set()
+        vistos = set(existentes) if fonte == "napista" else set()
         for busca in CONSULTAS[fonte]:
             if monotonic() >= limite:
                 break
@@ -198,6 +255,8 @@ def coletar(feitas, ler=ler_publica, render=estoque_dinamico, janela=145):
                 continue
             try:
                 v = pesquisar(fonte, busca, vistos, ler, render, limite)
+            except JanelaEncerrada:
+                break
             except (HTTPError, PermissionError) as exc:
                 restrito = isinstance(exc, PermissionError) or exc.code in (
                     401,
@@ -249,6 +308,7 @@ def salvar(db, dia, visitas, marcador="?"):
     if not atuais:
         raise ValueError("Execute a coleta diária antes da ampliação por marca")
     segmentos = {r["modelo"]: r["segmento"] for r in ranking()}
+    segmentos.update(dict.fromkeys(complementares.MODELOS, "Pesado"))
     prontas = {
         (f, b) for f, b, erro in regional.anteriores(db, dia, marcador) if erro is None
     }
@@ -276,12 +336,16 @@ def salvar(db, dia, visitas, marcador="?"):
     return resultado
 
 
-def nuvem(dia, janela=145):
+def nuvem(dia, janela=JANELA):
     from .postgres import transacao
 
     with transacao() as db:
         feitas = regional.anteriores(db, dia, "%s")
-    visitas = coletar(feitas, janela=janela)
+        existentes = db.execute(
+            "SELECT fonte,codigo FROM amostra_localizada WHERE dia=%s AND fonte='napista'",
+            (dia,),
+        ).fetchall()
+    visitas = coletar(feitas, janela=janela, existentes=existentes)
     if not visitas:
         return {}
     with transacao() as db:
@@ -305,12 +369,14 @@ def relatorio(db, dia=None, marcador="?"):
             "modelos_incluidos",
             "erro",
             "catalogo",
+            "revisao_km",
         )
     )
     filtro = f" AND b.dia={marcador}" if dia else ""
     linhas = db.execute(
         f"""
-        SELECT b.dia,b.fonte,b.busca,b.registrado_em,b.cartoes,b.novas,b.erro,o.modelo
+        SELECT b.dia,b.fonte,b.busca,b.registrado_em,b.cartoes,b.novas,b.erro,
+               o.modelo,o.km,o.ano_informado,o.tipo_ano
         FROM buscas_regionais b LEFT JOIN ofertas_regionais o USING(dia,fonte,busca,registrado_em)
         WHERE substr(b.busca,1,7)='marcas/'{filtro}
         ORDER BY b.dia,b.fonte,b.busca,b.registrado_em,o.codigo
@@ -318,11 +384,16 @@ def relatorio(db, dia=None, marcador="?"):
         (dia,) if dia else (),
     )
     grupos = {}
-    for data, f, b, t, n, novas, erro, modelo in linhas:
-        modelos = grupos.setdefault((data, f, b, t, n, novas, erro), [])
+    for data, f, b, t, n, novas, erro, modelo, km, ano, tipo in linhas:
+        itens = grupos.setdefault((data, f, b, t, n, novas, erro), [])
         if modelo:
-            modelos.append(modelo)
-    for (data, f, b, _, n, novas, erro), modelos in grupos.items():
+            alerta = km is not None and (
+                km > 3000000
+                or (tipo == "modelo" and km < 10000 and int(str(data)[:4]) - ano >= 2)
+            )
+            itens.append((modelo, alerta))
+    for (data, f, b, _, n, novas, erro), itens in grupos.items():
+        modelos = [modelo for modelo, _ in itens]
         writer.writerow(
             (
                 data,
@@ -336,6 +407,7 @@ def relatorio(db, dia=None, marcador="?"):
                 " | ".join(sorted(set(modelos))),
                 erro,
                 CONSULTAS.get(f, {}).get(b, ""),
+                sum(alerta for _, alerta in itens),
             )
         )
     return destino.getvalue()

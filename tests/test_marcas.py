@@ -4,6 +4,7 @@ import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from urllib.error import HTTPError
 
 from openpesados import aplicacoes, descricoes, historico, marcas, top20
@@ -153,6 +154,77 @@ class Leitura(unittest.TestCase):
         v["mileage"] = 0
         self.assertFalse(testar().itens)
 
+    def test_napista_complementos_por_versao_e_retomada(self):
+        for filtro, modelos in marcas.COMPLEMENTOS.items():
+            self.assertIn("marcas/" + filtro, marcas.CONSULTAS["napista"])
+            self.assertLessEqual(set(modelos), set(aplicacoes.modelos()))
+        nome = "Daf Xf Ftt530 6x4 Space Cab"
+        self.assertEqual(fichas.modelo("Daf Xf Fts480 6x2"), "DAF/XF 480")
+        for invalido in ("Daf Xf Ftt530 6x2", "Daf Xf Fts 480 6x4", nome + " 480"):
+            self.assertIsNone(fichas.modelo(invalido))
+        codigo = "aaaa1111-bb22-cc33-dd44-eeeeee555555"
+        oferta = {
+            "id": codigo,
+            "versionName": nome,
+            "makeName": "Daf",
+            "modelName": "XF",
+            "mileage": 84000,
+            "newVehicle": False,
+            "price": 420000,
+            "manufacturedYear": 2023,
+            "modelYear": 2024,
+            "location": {"city": "Brasília", "uf": "DF"},
+        }
+        consulta = "marcas/daf/xf/530"
+        prontas = [
+            (f, b, None)
+            for f, buscas in marcas.CONSULTAS.items()
+            for b in buscas
+            if b != consulta
+        ]
+        abertas = []
+
+        def ler(url):
+            if url.startswith("https://napista.com.br/busca/"):
+                termo = "daf xf " + url[-3:]
+                itens = {"nlTerms": termo, "offersTotal": 1, "offers": [oferta]}
+                return proxima({"searchResult": itens}) + (
+                    f'<a href="/anuncios/{codigo}">{nome} Brasília, DF R$ 420.000</a>'
+                )
+            abertas.append(url)
+            item = dict(oferta, status="PUBLISHED", category={"code": "TRUCK"})
+            return proxima({"offer": {"offer": item}}) + f"<h1>{nome}</h1>"
+
+        # O portal também sugere um 530 na busca do 480.
+        outra = marcas.pesquisar("napista", "marcas/daf/xf/480", set(), ler)
+        self.assertEqual(outra.itens, [])
+        salvo = [("napista", codigo)]
+        repetida = marcas.coletar(prontas, ler, existentes=salvo)[0]
+        self.assertEqual((repetida.cartoes, repetida.itens, abertas), (1, [], []))
+        novo = marcas.coletar(prontas, ler, existentes=[("outra", codigo)])[0]
+        self.assertEqual(len(abertas), 1)
+        item = novo.itens[0]
+        self.assertEqual(
+            (item["modelo"], item["tipo_veiculo"], item["tracao"]),
+            ("DAF/XF 530", "Cavalo mecânico", "6x4"),
+        )
+
+        def removida(url):
+            if "/anuncios/" in url:
+                raise HTTPError(url, 410, "", {}, None)
+            return ler(url)
+
+        retirada = marcas.coletar(prontas, removida)[0]
+        self.assertEqual((retirada.erro, retirada.itens), (None, []))
+
+    def test_fim_da_janela_deixa_filtro_incompleto_pendente(self):
+        alvo = {"selectrucks": marcas.CONSULTAS["selectrucks"]}
+        ler = {marcas.CATALOGOS["selectrucks"]: CARD, LINK: HTML}.__getitem__
+        with patch.object(marcas, "CONSULTAS", alvo):
+            with patch.object(marcas, "monotonic", side_effect=[0, 0, 2]):
+                self.assertEqual(marcas.coletar([], ler, janela=1), [])
+            self.assertEqual(len(marcas.coletar([], ler)[0].itens), 1)
+
     def test_frota_sem_local_ou_quilometragem_e_republicacao(self):
         url = "https://www.rodoevertonseminovos.com.br/19/DetalhesVeiculo.aspx?veiculo=123"
         card = f"""<div class="cards"><div class="card"><a class="card-link" href="{url}"></a>
@@ -287,6 +359,7 @@ class Importacao(unittest.TestCase):
         self.assertNotIn("Revisado na oficina", "".join(db.iterdump()))
         resumo = list(csv.DictReader(io.StringIO(marcas.relatorio(db, DIA))))
         self.assertEqual((len(resumo), resumo[0]["axor_2545s"]), (1, "1"))
+        self.assertEqual(resumo[0]["revisao_km"], "0")
         self.assertEqual(len(marcas.relatorio(db, "2026-12-23").splitlines()), 1)
         outro = "2026-12-23"
         top20.registrar(db, outro, base, 1, [dict(r, km=42100)])
@@ -294,3 +367,27 @@ class Importacao(unittest.TestCase):
             marcas.salvar(db, outro, [v]), {"selectrucks/marcas/estoque": 0}
         )
         self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
+
+    def test_complementar_fora_do_top20_preserva_km_e_sinaliza_revisao(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        db = historico.conectar(Path(tmp.name) / "base.db")
+        self.addCleanup(db.close)
+        v = consulta()
+        base = {
+            "fonte": "maquinas",
+            "modelo": fichas.AXOR,
+            "busca": "1",
+            "segmento": "Pesado",
+        }
+        top20.registrar(db, DIA, base, 1, [dict(v.itens[0], codigo="456")])
+        v.itens[0].update(
+            modelo="M.BENZ/AXOR 3344S", tracao="6x4", ano_informado=2023, km=340
+        )
+        marcas.salvar(db, DIA, [v])
+        self.assertEqual(
+            db.execute("SELECT segmento,km FROM ofertas_regionais").fetchone(),
+            ("Pesado", 340),
+        )
+        relatorio = next(csv.DictReader(io.StringIO(marcas.relatorio(db, DIA))))
+        self.assertEqual(relatorio["revisao_km"], "1")

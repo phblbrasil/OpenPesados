@@ -1,4 +1,4 @@
-"""Fichas individuais das buscas por Mercedes-Benz, Scania e Volkswagen."""
+"""Fichas individuais das buscas nacionais por marca."""
 
 import json
 import re
@@ -8,7 +8,7 @@ from urllib.parse import urljoin, urlsplit
 from . import setores
 from .fontes_axor import texto, valor
 from .geografia import REGIOES
-from .normalizacao import tracao
+from .normalizacao import revisar_atributos, tracao
 from .uso import normalizar
 from .vitrines import CAVALO, INDEFINIDO, RIGIDO
 
@@ -41,6 +41,10 @@ def modelo(nome):
     s = re.sub(r"^vw volkswagen ", "vw ", s)
     s = re.sub(r"^volkswagen delivery prime ", "volkswagen delivery ", s)
     s = re.sub(r"\b[ab]?([468]x[246])[tr]?\b", r"\1", s)
+    if s.startswith("daf xf "):
+        s = re.sub(r"\b(fts|ftt)(?=480\b|530\b)", r"\1 ", s)
+        if revisar_atributos(s.upper(), tracao(s, False), ""):
+            return None
     if re.search(r"\b2545", s):
         if not re.search(r"\baxor 2545 ?s\b", s) or re.search(
             r"\b(?:actros|ls|l s|25(?:40|44|46|48|50|51|53))\b", s

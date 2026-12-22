@@ -308,3 +308,26 @@ Em 22/12/2026, uma segunda rodada concentrou a busca no Mercedes-Benz Axor 2545 
 A sigla MB e o número 1117 isolados servem para localizar candidatos. A classificação exige Accelo 1117. Aceitamos a variante ortográfica “Acello 1117” na descrição quando o título também traz o código 1117 da Mercedes-Benz e nenhuma família conflitante aparece. Para o Axor, a compra de caminhões por uma frota não demonstra que as unidades estão à venda. A origem do anúncio tampouco comprova uso anterior ou desmobilização.
 
 A rodada adicional examinou 89 cartões em sete consultas. Houve uma inclusão do Accelo 1117 com ano isolado, mantida fora da série de referência. O VW 18.260 e o Axor 2545 S não tiveram inclusões. Os números da tabela anterior registram a primeira rodada. As buscas existentes de Scania, Volvo e DAF continuam em suas filas habituais.
+
+### Buscas por versão, ano e UF
+
+Em 22/12/2026, mais 18 filtros do [NaPista](https://napista.com.br/busca/pesados/daf/xf/530) passaram a cobrir versões das cinco marcas. A primeira página de cada filtro pode trazer sugestões de outras potências. A [lista de modelos por consulta](openpesados/marcas.py) limita os resultados aceitos. Por exemplo, uma oferta de XF 480 na busca do XF 530 fica de fora dessa consulta. Para o DAF XF, as grafias FTS e FTT com ou sem espaço antes da potência exigem, respectivamente, tração 6x2 e 6x4 na versão. A rotina confere a UF da oferta nos filtros estaduais. Uma ficha removida com HTTP 404 ou 410 é descartada individualmente.
+
+Na primeira execução dos 18 filtros, 384 cartões levaram a 114 fichas confirmadas. A regra de provável repetição descartou 23 fichas. As demais elevaram a amostra diária de 1.037 para 1.128 anúncios.
+
+| Modelo | Inclusões |
+|---|---:|
+| DAF XF 530 | 32 |
+| DAF XF 480 | 30 |
+| Volkswagen 11.180 | 14 |
+| Volkswagen 9.180 | 4 |
+| Volkswagen Meteor 29.520 | 3 |
+| Volvo VM 360 | 3 |
+| Volkswagen 26.260 | 2 |
+| Volkswagen 26.320 | 1 |
+| Volkswagen 25.420 | 1 |
+| Mercedes-Benz Axor 3344 S 6x4 | 1 |
+
+Das 91 inclusões, 34 vieram do Paraná, 22 de São Paulo, 15 do Rio Grande do Sul, oito de Minas Gerais, seis de Goiás, três de Santa Catarina e três de Mato Grosso. O recorte concentra ofertas no Sul e no Sudeste. Todas permanecem na amostra exploratória, fora da série de preços de referência. Os totais representam anúncios e podem incluir mais de um código para o mesmo veículo.
+
+O relatório privado `ampliacao_marcas.csv` identifica nove leituras para revisão. Oito ficaram abaixo de 10 mil km em veículos com dois anos-modelo ou mais e uma superou 3 milhões de km. Preservamos o valor publicado. A ausência desse alerta não garante a quilometragem real.
