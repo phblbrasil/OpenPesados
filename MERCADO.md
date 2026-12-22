@@ -291,3 +291,20 @@ Os catálogos da [Rodoeverton](https://www.rodoevertonseminovos.com.br/19/Estoqu
 A comparação com a base do dia descarta o mesmo código na mesma fonte e prováveis repetições de modelo, ano e quilometragem a partir de 10 mil km. A Rodoeverton compartilha identificadores com sua loja no Máquinas de Construção. Três ofertas de Scania já eram conhecidas por esse canal. Duas fichas da Codema também coincidiram com anúncios da base. Leituras de até 1 km foram excluídas desta ampliação. A regra reduz duplicidade e ainda permite que veículos diferentes com a mesma leitura sejam confundidos.
 
 Na primeira execução, os 701 cartões dos 29 filtros incluem sobreposição e outros modelos. Entraram 40 anúncios do NaPista, 15 da SelecTrucks e um do CarroSP. Dos 56 registros, 55 têm ano-modelo confirmado e um traz ano isolado. Todos têm preço exibido, UF e quilometragem. O total do dia passou de 980 para 1.036 anúncios. Os valores permanecem fora da série de referência. O resultado mede cobertura de ofertas e não comprova venda, transferência ou quantidade de veículos únicos.
+
+## Redes e renovação de frota
+
+Em 22/12/2026, uma segunda rodada concentrou a busca no Mercedes-Benz Axor 2545 S 6x2, no Mercedes-Benz Accelo 1117 e no Volkswagen 18.260. A [rotina diária](openpesados/redes.py) consulta os canais abaixo.
+
+| Canal | O que a coleta confere |
+| --- | --- |
+| [De Nigris](https://www.denigris.com.br/seminovos) | Paginação, identificador, estoque de seminovos, título, preço, ano e odômetro. A mesma oferta em duas páginas conta uma vez. |
+| [Savar](https://www.savarcaminhoesusados.com.br/seminovos) | Total após rolagem, condição de usado, código, versão e campos visíveis da ficha. |
+| [AB Abolição](https://www.grupoab.com.br/vw-caminhoes-onibus/seminovos/) | Estoque Volkswagen, código do veículo no álbum e concordância entre título, campos técnicos e cartão. |
+| [Botuverá](https://botuvera.com/seminovos/) | Identidade da [loja no Máquinas](https://www.maquinasdeconstrucao.com.br/rondonopolis/mt/loja/seminovos-botuvera/veiculo/9752), publicação ativa, versão, tração, disponibilidade para venda e preço. |
+| [VUC Locadora](https://www.vuclocadora.com.br/venda-de-seminovos.html) | Marca, versão, ano e odômetro do mesmo bloco. O preço de oferta fica separado da referência FIPE exibida ao lado. |
+| [Venda Truck](https://vendatruck.com.br/caminhoes/) | Vitrine geral e [filtro MB 1117](https://vendatruck.com.br/caminhoes/mercedes-benz/mb-1117/). O identificador do anúncio, o preço, o ano, a cidade, a UF e a leitura precisam concordar com a ficha. |
+
+A sigla MB e o número 1117 isolados servem para localizar candidatos. A classificação exige Accelo 1117. Aceitamos a variante ortográfica “Acello 1117” na descrição quando o título também traz o código 1117 da Mercedes-Benz e nenhuma família conflitante aparece. Para o Axor, a compra de caminhões por uma frota não demonstra que as unidades estão à venda. A origem do anúncio tampouco comprova uso anterior ou desmobilização.
+
+A rodada adicional examinou 89 cartões em sete consultas. Houve uma inclusão do Accelo 1117 com ano isolado, mantida fora da série de referência. O VW 18.260 e o Axor 2545 S não tiveram inclusões. Os números da tabela anterior registram a primeira rodada. As buscas existentes de Scania, Volvo e DAF continuam em suas filas habituais.

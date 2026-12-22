@@ -5,12 +5,13 @@ import io
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from http.client import HTTPException
+from threading import Lock
 from time import monotonic
 from urllib.error import HTTPError
 
 from bs4 import BeautifulSoup
 
-from . import desmobilizacoes, norte_nordeste, portais_regionais, regional
+from . import desmobilizacoes, norte_nordeste, portais_regionais, redes, regional
 from . import ofertas_marcas as ofertas
 from .amostragem import linhas_dia
 from .chromium import navegador
@@ -80,6 +81,8 @@ CONSULTAS["carrosp"].update(
     }
 )
 CONSULTAS["napista"] = {"marcas/" + c: portais_regionais.NAPISTA + c for c in FILTROS}
+CONSULTAS.update(redes.CONSULTAS)
+NAVEGADOR = Lock()
 
 
 @dataclass
@@ -101,7 +104,7 @@ def ler_publica(url):
 
 def estoque_dinamico(url):
     verificar_acesso(url)
-    with navegador(empacotado=True) as browser:
+    with NAVEGADOR, navegador(empacotado=True) as browser:
         pagina = browser.new_page()
         pagina.route(
             "**/*",
@@ -116,9 +119,12 @@ def estoque_dinamico(url):
             raise PermissionError
         if not resposta or resposta.status != 200 or pagina.url != url:
             raise ValueError("Resposta de estoque inválida")
-        pagina.locator(".cards .card a.card-link").first.wait_for(
-            state="attached", timeout=16000
-        )
+        if url == redes.SAVAR:
+            redes.completar_savar(pagina)
+        else:
+            pagina.locator(".cards .card a.card-link").first.wait_for(
+                state="attached", timeout=16000
+            )
         return pagina.content()
 
 
@@ -135,7 +141,13 @@ def pesquisar(
         visita.paginas[url] = html
         return html
 
-    html = render(base) if fonte == "rodoeverton" else ler(base)
+    html = render(base) if fonte in ("rodoeverton", "savar") else ler(base)
+    if fonte in redes.CONSULTAS:
+        visita.cartoes, visita.itens, visita.paginas = redes.pesquisar(
+            fonte, html, detalhe, vistos
+        )
+        vistos.update((fonte, r["codigo"]) for r in visita.itens)
+        return visita
     p = BeautifulSoup(html, "html.parser")
     if fonte == "napista":
         termo = FILTROS[busca.removeprefix("marcas/")]
@@ -288,6 +300,8 @@ def relatorio(db, dia=None, marcador="?"):
             "cartoes",
             "incluidas",
             "axor_2545s",
+            "accelo_1117",
+            "vw_18260",
             "modelos_incluidos",
             "erro",
             "catalogo",
@@ -317,6 +331,8 @@ def relatorio(db, dia=None, marcador="?"):
                 n,
                 novas,
                 modelos.count(ofertas.AXOR),
+                modelos.count(redes.ACCELO),
+                modelos.count(redes.VW),
                 " | ".join(sorted(set(modelos))),
                 erro,
                 CONSULTAS.get(f, {}).get(b, ""),

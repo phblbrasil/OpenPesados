@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup
 
-from . import maquinas, marketplaces, ofertas_marcas, setores
+from . import maquinas, marketplaces, ofertas_marcas, redes, setores
 from .anuncios import FONTES, estoque
 from .fontes import abrir, verificar_acesso
 from .fontes_axor import texto
@@ -16,6 +16,7 @@ from .uso import Resultado, classificacao
 # Cada origem adicional é aceita apenas com o domínio e o formato de ficha
 # correspondentes. Não seguir URLs livres dos textos ou de contatos.
 ROTAS = {
+    **redes.ROTAS,
     **ofertas_marcas.ROTAS,
     **setores.ROTAS,
     "trucadao": ("www.trucadao.com.br", r"/[\w./-]+/(\d+)/?"),
@@ -65,6 +66,10 @@ SELETORES = {
 
 def validar_url(r):
     f, u = r["fonte"], urlsplit(r["url"])
+    if f in redes.ROTAS:
+        codigo = redes.endereco(f, r["url"])
+        conferir(r["codigo"] == codigo if codigo else r["codigo"].isdecimal())
+        return True
     if f not in ROTAS:
         return False
     host, rota = ROTAS[f]
@@ -85,6 +90,9 @@ def validar_url(r):
 
 
 def ler_ficha(url, *, limite=4 * 1024 * 1024):
+    if url.startswith(redes.VUC + "#"):
+        redes.endereco("vuc", url)
+        url = redes.VUC
     verificar_acesso(url)
     with abrir(url) as resposta:
         if resposta.url != url or resposta.status != 200:
@@ -113,6 +121,8 @@ def extrair(r, pagina):
     f, codigo, url = r["fonte"], r["codigo"], r["url"]
     if f in setores.FONTES:
         return setores.descricao(r, pagina)
+    if f in redes.FONTES:
+        return redes.descricao(f, pagina, codigo, url)
     canonicas = {
         a["href"] for a in pagina.select("link[rel=canonical][href]") if a["href"]
     }

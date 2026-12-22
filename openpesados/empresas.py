@@ -31,6 +31,16 @@ class Empresa:
 
 
 FONTES = {
+    "botuvera": Empresa(
+        "Seminovos Botuverá",
+        "https://botuvera.com/seminovos/",
+        "na nossa frota voce nao perde tempo veiculos revisados",
+    ),
+    "vuc": Empresa(
+        "VUC Locadora",
+        "https://www.vuclocadora.com.br/venda-de-seminovos.html",
+        "nossa frota de locacao ao comprar um seminovo da vuc locadora",
+    ),
     "unidas": Empresa(
         "Unidas",
         "https://seminovospesados.unidas.com.br/faq/o-que-e-a-unidas-seminovos-pesados",

@@ -11,6 +11,7 @@ from .uso import normalizar
 VERSAO = 1
 # Em portais de terceiros a loja exige código, nome e rota pública concordantes.
 LOJAS = {
+    9752: ("botuvera", "Seminovos Botuverá", "rondonopolis/mt/loja/seminovos-botuvera"),
     15151: (
         "viadupla",
         "Via Dupla Transportes",
@@ -39,6 +40,7 @@ CANAIS = {
     "salvador_seminovos": "salvador",
     "rodoeverton": "rodoeverton",
     "g10": "g10",
+    "vuc": "vuc",
 }
 # Evitar nomes abreviados comuns e referências a clientes ou à marca do anúncio.
 ANTERIOR = re.compile(
