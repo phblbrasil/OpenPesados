@@ -27,7 +27,7 @@ def catalogo():
     return modelos
 
 
-def contar(arquivo, modelos, *, por_ano=False):
+def contar(arquivo, modelos, *, por_ano=False, por_municipio=False):
     cabecalho = next(arquivo).decode("utf-8-sig").strip()
     if (
         cabecalho
@@ -36,7 +36,7 @@ def contar(arquivo, modelos, *, por_ano=False):
         raise ValueError("Layout inesperado no RENAVAM")
     contagens = Counter()
     for linha in arquivo:
-        uf, _, registro, ano, quantidade = linha.split(b";")
+        uf, municipio, registro, ano, quantidade = linha.split(b";")
         if registro in modelos:
             inteiro, _, fracao = quantidade.strip().partition(b".")
             if not inteiro.isdigit() or fracao.strip(b"0"):
@@ -44,6 +44,8 @@ def contar(arquivo, modelos, *, por_ano=False):
             chave = (*modelos[registro], uf.decode())
             if por_ano:
                 chave += (ano.decode().strip(),)
+            if por_municipio:
+                chave += (municipio.decode().strip(),)
             contagens[chave] += int(inteiro)
     return contagens
 

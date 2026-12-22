@@ -298,7 +298,7 @@ def exportar(db, pasta=LOCAL / "relatorios"):
     from .aplicacoes import relatorio as resumo_uso
     from .compradores import relatorio as resumo_compradores
     from .desmobilizacoes import relatorio as resumo_setores
-    from .lotes import CADASTRO, mapa
+    from .lotes import CADASTRO, PRIORIDADES, REGIONAL, mapa
     from .marcas import relatorio as resumo_marcas
     from .terceirizadas import relatorio
 
@@ -337,6 +337,8 @@ def exportar(db, pasta=LOCAL / "relatorios"):
     for nome, conteudo in (
         ("compradores_23", resumo_compradores(db, todos=True)),
         ("mapa_compradores", mapa()),
+        ("monitor_regional", REGIONAL.read_text(encoding="utf-8")),
+        ("prioridades_regionais", PRIORIDADES.read_text(encoding="utf-8")),
         ("compras_frotas", CADASTRO.read_text(encoding="utf-8")),
     ):
         tmp = pasta / f"{nome}.tmp"

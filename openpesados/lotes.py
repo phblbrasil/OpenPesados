@@ -4,9 +4,11 @@ import csv
 import hashlib
 import io
 import re
+from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
 
@@ -16,7 +18,59 @@ from .fontes_axor import texto
 from .uso import normalizar
 
 CADASTRO = Path(__file__).resolve().parents[1] / "dados" / "compras_frotas.csv"
+REGIONAL = CADASTRO.with_name("monitor_regional.csv")
+PRIORIDADES = CADASTRO.with_name("prioridades_regionais.csv")
 INSTITUCIONAIS = {
+    "xinguara": (
+        "Município de Xinguara",
+        "https://xinguara.pa.gov.br/",
+        "prefeitura municipal de xinguara",
+    ),
+    "capim_grosso": (
+        "Município de Capim Grosso",
+        "https://capimgrosso.ba.gov.br/noticias/",
+        "prefeitura municipal de capim grosso",
+    ),
+    "costa_rica": (
+        "Município de Costa Rica",
+        "https://www.costarica.ms.gov.br/portal/editais/1",
+        "prefeitura de costa rica",
+    ),
+    "inova_locacoes": (
+        "Inova Locações",
+        "https://inovatintas.com.br/",
+        "inova locacoes",
+    ),
+    "amaggi": ("AMAGGI", "https://www.amaggi.com.br/leiloes/", "leiloes amaggi"),
+    "rodojunior": (
+        "Rodojunior Transportes",
+        "https://www.rodojunior.com.br/seminovos/",
+        "rodojunior transportes",
+    ),
+    "jose_alves": (
+        "Grupo José Alves",
+        "https://www.grupojosealves.com/",
+        "grupo jose alves",
+    ),
+    "cerradinho": (
+        "Usina Cerradinho",
+        "https://www.cerradinhobio.com.br/",
+        "cerradinho",
+    ),
+    "aracati": (
+        "Município do Aracati",
+        "https://aracati.ce.gov.br/licitacao.php",
+        "prefeitura do aracati",
+    ),
+    "enops": ("Enops Engenharia", "https://enops.com.br/", "enops engenharia"),
+    "estre": ("Estre Ambiental", "https://www.estre.com.br/", "sobre a estre"),
+    "goinfra": ("GOINFRA", "https://goias.gov.br/goinfra/", "goinfra"),
+    "bom_transportes": (
+        "BOM Transportes e Logística",
+        "https://bomtransportes.com.br/",
+        "bom transportes e logistica",
+    ),
+    "gees": ("GEES S/A", "https://geessa.com/", "gees s a"),
     "nutrymax": (
         "Nutrymax Alimentos",
         "https://www.nutrymaxalimentos.com/",
@@ -79,6 +133,16 @@ INSTITUCIONAIS = {
     "cincatarina": ("CINCATARINA", "https://www.cincatarina.sc.gov.br/", "cincatarina"),
 }
 PUBLICACOES = {
+    "lance_leiloes": (
+        "https://www.lanceleiloes.com.br/lotes/veiculo",
+        ".lote",
+        "lance leiloes",
+    ),
+    "rodomano": (
+        "https://www.rodomano.com.br/15/Satisfacao.aspx",
+        ".box-destaque",
+        "satisfacao rodomano",
+    ),
     "je_leiloes": ("https://www.jeleiloes.com.br/", ".leilao-item-ajax", "je leiloes"),
     "mega_leiloes": (
         "https://www.megaleiloes.com.br/veiculos/caminhoes",
@@ -105,6 +169,23 @@ NACIONAL = "Busca nacional"
 
 # Nomes completos e variações comerciais. Uma menção só abre revisão.
 ALIAS = {
+    "Município de Xinguara": (
+        "prefeitura de xinguara",
+        "prefeitura municipal de xinguara",
+    ),
+    "Município de Capim Grosso": (
+        "prefeitura de capim grosso",
+        "prefeitura municipal de capim grosso",
+    ),
+    "Município de Costa Rica": ("prefeitura de costa rica",),
+    "Município do Aracati": ("prefeitura do aracati", "municipio de aracati"),
+    "Rodojunior Transportes": ("rodojunior", "rodo junior transportes"),
+    "GEES S/A": ("risa s a", "risa sa", "gees sa", "gees agro"),
+    "Grupo José Alves": ("refrescos bandeirantes",),
+    "Usina Cerradinho": ("cerradinhobio", "cerradinho bio", "cerradinho hibrido"),
+    "Usina Vale do Verdão": ("vale do verdao s a",),
+    "Enops Engenharia": ("enops",),
+    "GOINFRA": ("agencia goiana de infraestrutura e transportes",),
     "Nutrymax Alimentos": ("nutrymax", "nutry max alimentos"),
     "Grupo Kothe": (
         "kothe transportes",
@@ -144,6 +225,17 @@ VEICULO = re.compile(
 def registros():
     with CADASTRO.open(encoding="utf-8") as arq:
         return tuple(csv.DictReader(arq))
+
+
+@lru_cache(maxsize=1)
+def regionais():
+    with REGIONAL.open(encoding="utf-8") as arq:
+        return tuple(csv.DictReader(arq))
+
+
+@lru_cache(maxsize=1)
+def alvos():
+    return frozenset(r["modelo"] for r in regionais())
 
 
 def mapa():
@@ -215,7 +307,7 @@ def padroes():
 
 @lru_cache(maxsize=1)
 def empresas():
-    nomes = sorted({r["organizacao"] for r in registros()})
+    nomes = sorted({r["organizacao"] for r in registros() + regionais()})
     return {
         nome: re.compile(
             r"\b(?:"
@@ -230,10 +322,46 @@ def chave(s):
     return hashlib.blake2s(s.encode(), digest_size=10).hexdigest()
 
 
+def avisos(fonte, p, s):
+    """Ignorar menus permanentes, mensagens de estoque vazio e prazos vencidos."""
+    if fonte == "amaggi":
+        hoje = datetime.now(ZoneInfo("America/Sao_Paulo")).date()
+        for a in p.select("a[href]"):
+            titulo = normalizar(texto(a))
+            if not re.match(r"(?:leilao|balcao) de vendas\b", titulo):
+                continue
+            prazo = re.search(r"\bate (\d{2} \d{2} \d{4})\b", titulo)
+            if prazo and datetime.strptime(prazo[1], "%d %m %Y").date() < hoje:
+                continue
+            yield titulo + " " + urlsplit(a["href"]).path
+    elif fonte == "rodojunior":
+        conferir("direto da nossa frota" in s)
+        if "nenhum veiculo a venda" not in s:
+            for modelo, padrao in padroes().items():
+                if padrao.search(s):
+                    yield modelo
+    else:
+        seletor = ".ed_edital" if fonte == "costa_rica" else ".card__article"
+        editais = p.select(seletor)
+        conferir(editais)
+        for edital in editais:
+            resumo = normalizar(texto(edital))
+            if ALIENACAO.search(resumo) and re.search(
+                r"\b(?:inserviveis|veiculos?|frota|caminhoes|caminhao|maquinas)\b",
+                resumo,
+            ):
+                yield resumo
+
+
 def pagina_empresa(fonte, p):
     _, base, identidade = INSTITUCIONAIS[fonte]
     s = normalizar(texto(p))
     conferir(identidade in s and len(s) > 200 and p.select_one("a[href]"))
+    if fonte in {"amaggi", "rodojunior", "costa_rica", "aracati"}:
+        for aviso in avisos(fonte, p, s):
+            rotulo = aviso if aviso in padroes() else "Revisar página"
+            yield chave(aviso), rotulo, "possivel_desmobilizacao"
+        return
     # O destino é apenas um indício. Não seguir URLs externas descobertas.
     for a in p.select("a[href]"):
         rota = urlsplit(a["href"]).path
@@ -279,10 +407,11 @@ def publicacoes(fonte, p):
     _, seletor, identidade = PUBLICACOES[fonte]
     blocos = p.select(seletor)
     conferir(blocos and identidade in normalizar(texto(p)))
-    leilao = seletor not in ("entry", "item")
+    feed = seletor in ("entry", "item")
+    leilao = not feed and fonte != "rodomano"
     for bloco in blocos:
-        pagina = PUBLICACOES[fonte][0] if leilao else artigo(fonte, bloco)
-        if leilao:
+        pagina = artigo(fonte, bloco) if feed else PUBLICACOES[fonte][0]
+        if not feed:
             s = normalizar(texto(bloco))
             identificador = chave(s)
         else:
@@ -298,15 +427,40 @@ def publicacoes(fonte, p):
         modelos = [m for m, ex in padroes().items() if ex.search(s)]
         if not modelos and not VEICULO.search(s):
             continue
-        if leilao or ALIENACAO.search(s):
-            for empresa, ex in empresas().items():
-                if ex.search(s):
+        nomes = [nome for nome, ex in empresas().items() if ex.search(s)]
+        if fonte == "rodomano":
+            # Só identificar pessoas jurídicas já cadastradas. Nunca copiar depoimentos.
+            if len(nomes) == 1:
+                for modelo in modelos:
                     yield (
-                        chave(empresa) + "-" + identificador,
-                        empresa,
-                        "possivel_desmobilizacao",
+                        "e-"
+                        + chave(nomes[0])
+                        + "-"
+                        + identificador
+                        + "-"
+                        + chave(modelo),
+                        modelo,
+                        "outro",
                         pagina,
                     )
+            continue
+        if leilao or ALIENACAO.search(s):
+            for empresa in nomes:
+                yield (
+                    chave(empresa) + "-" + identificador,
+                    empresa,
+                    "possivel_desmobilizacao",
+                    pagina,
+                )
+            if leilao and not nomes:
+                for modelo in modelos:
+                    if modelo in alvos():
+                        yield (
+                            "l-" + identificador + "-" + chave(modelo),
+                            modelo,
+                            "outro",
+                            pagina,
+                        )
         if not leilao and COMPRA.search(s):
             for modelo in modelos:
                 yield (

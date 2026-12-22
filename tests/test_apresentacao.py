@@ -45,7 +45,13 @@ class Apresentacao(unittest.TestCase):
             self.assertIn("scania_regionais.csv", links)
             self.assertIn("triagem_direta.csv", links)
             self.assertIn("compradores_axor.csv", links)
-            for nome in ("compradores_23", "mapa_compradores", "compras_frotas"):
+            for nome in (
+                "compradores_23",
+                "mapa_compradores",
+                "compras_frotas",
+                "monitor_regional",
+                "prioridades_regionais",
+            ):
                 self.assertIn(nome + ".csv", links)
             self.assertIn("triagem_setorial.csv", links)
             self.assertIn("amostra_aplicacoes.csv", links)
@@ -69,7 +75,13 @@ class Apresentacao(unittest.TestCase):
         self.assertIn("/api/painel?csv=scania_regionais", links)
         self.assertIn("/api/painel?csv=triagem_direta", links)
         self.assertIn("/api/painel?csv=compradores_axor", links)
-        for nome in ("compradores_23", "mapa_compradores", "compras_frotas"):
+        for nome in (
+            "compradores_23",
+            "mapa_compradores",
+            "compras_frotas",
+            "monitor_regional",
+            "prioridades_regionais",
+        ):
             self.assertIn("/api/painel?csv=" + nome, links)
         self.assertIn("/api/painel?csv=triagem_setorial", links)
         permitidas = {
@@ -82,6 +94,8 @@ class Apresentacao(unittest.TestCase):
             "compradores_23",
             "mapa_compradores",
             "compras_frotas",
+            "monitor_regional",
+            "prioridades_regionais",
         }
         self.assertLessEqual(links, {f"/api/painel?csv={v}" for v in permitidas})
 

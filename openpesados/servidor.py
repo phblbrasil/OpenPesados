@@ -24,6 +24,8 @@ RELATORIOS = (
     "compradores_23",
     "mapa_compradores",
     "compras_frotas",
+    "monitor_regional",
+    "prioridades_regionais",
     "ampliacao_marcas",
 )
 
@@ -141,14 +143,22 @@ def relatorio(db, tabela, dia=None):
             or date.fromisoformat(dia).isoformat() != dia
         ):
             raise ValueError("Filtro inválido")
-    if tabela in ("mapa_compradores", "compras_frotas"):
-        from .lotes import CADASTRO, mapa
+    if tabela in (
+        "mapa_compradores",
+        "compras_frotas",
+        "monitor_regional",
+        "prioridades_regionais",
+    ):
+        from .lotes import CADASTRO, PRIORIDADES, REGIONAL, mapa
 
-        return (
-            mapa()
-            if tabela == "mapa_compradores"
-            else CADASTRO.read_text(encoding="utf-8")
-        )
+        if tabela == "mapa_compradores":
+            return mapa()
+        arquivos = {
+            "compras_frotas": CADASTRO,
+            "monitor_regional": REGIONAL,
+            "prioridades_regionais": PRIORIDADES,
+        }
+        return arquivos[tabela].read_text(encoding="utf-8")
     if tabela in ("compradores_axor", "compradores_23"):
         from .compradores import relatorio as resumo_compradores
 

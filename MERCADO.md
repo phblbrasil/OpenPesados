@@ -18,7 +18,19 @@ Cada linha quantificada exige pelo menos dez unidades do mesmo modelo no negóci
 - **Operador** identifica a EcoOsasco. Há 18 caminhões em operação e o titular da aquisição não foi confirmado.
 - **Sem lote quantificado** indica lacuna de evidência. Os Volvo VM 290 e 360, Scania R 560, Atego 3033, Axor 3344 S, VW 17.210, 25.420, 26.320 e Meteor 29.520 permanecem nas buscas. Os nove Volvo VM da Potencial saem do cálculo por falta de potência. Um Meteor 29.530 não comprova aquisição de 29.520.
 
-O [monitor de frotas](NUVEM.md#monitor-dos-23-modelos) acompanha as 21 organizações, inclusive os dois casos fora da soma. Uma notícia de compra origina uma indicação para revisão. A inclusão no cadastro exige verificar o modelo, o ano, a empresa, o volume e possíveis duplicações.
+O [monitor de frotas](NUVEM.md#monitor-dos-23-modelos) acompanha as 21 organizações do cadastro nacional, inclusive os dois casos fora da soma, e as pistas regionais abaixo. Uma notícia de compra origina uma indicação para revisão. A inclusão no cadastro exige verificar o modelo, o ano, a empresa, o volume e possíveis duplicações.
+
+### Onde procurar os nove modelos sem grandes lotes confirmados
+
+Em 22/12/2026, a [lista de investigação](dados/monitor_regional.csv) reúne 19 vínculos de 18 organizações. Dezesseis organizações têm base ou operação nas três regiões prioritárias. A localização da Canadá Transportes aguarda confirmação e a Enops aparece como pista complementar em SC. Os links de origem permitem revisar cada caso. Publicações em perfis profissionais podem mudar de posição ou exigir login.
+
+- A coluna `ano_evidencia` informa o ano da referência, quando disponível. `unidades_citadas` registra o número explícito do modelo na fonte. As linhas incluem operações antigas, incorporações, lotes mistos, registros de serviço e relatos sem data confirmada. Não somar essa coluna ao cadastro de compras.
+- O relato sobre a Canadá Transportes discrimina dez Atego 3033 entre 33 veículos. Falta datar a negociação e confirmar a empresa. Para o Grupo José Alves, o total de 34 veículos inclui sete modelos sem divisão publicada.
+- Em Goiás, as ofertas de Axor 3344 S da Usina Cerradinho e da Usina Vale do Verdão justificam acompanhar a saída de ativos. A simples publicação de um lote não permite concluir que houve venda.
+
+O [roteiro municipal](dados/prioridades_regionais.csv) cruza os nove modelos com Norte, Nordeste e Centro-Oeste. Para reproduzir, execute `python -m openpesados.prioridades` na raiz do projeto. A rotina usa o mesmo arquivo de outubro de 2026 e o mesmo catálogo da frota de Mercado. Exibe os três municípios com mais veículos fabricados em 2025 e 2026 e os três com maior estoque de todos os anos, com desempate alfabético. A UF do registro não revela o proprietário, a data da compra nem onde o veículo circula.
+
+No recorte, o Axor 3344 S, o VW 25.420 e o Meteor 29.520 não têm registros com fabricação em 2025 ou 2026. Para buscar usados, priorizar também os polos de frota antiga, como Parauapebas/PA para o Axor, Castanhal/PA para o 25.420 e Manaus/AM para o Meteor.
 
 ## Quem comprou o Axor 2545 6x2 em 2025 e 2026
 

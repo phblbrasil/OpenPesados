@@ -571,6 +571,25 @@ def relatorio(db, dia=None, marcador="?", *, todos=False):
                     if item.sinal == "possivel_desmobilizacao":
                         linha = data, item.modelo, fonte, ultima
                         campos = codigo, None, item.sinal, None, None
+                    elif codigo.startswith("e-"):
+                        empresa = next(
+                            (
+                                n
+                                for n in lotes.empresas()
+                                if lotes.chave(n) == codigo.split("-")[1]
+                            ),
+                            lotes.NACIONAL,
+                        )
+                        linha = data, empresa, fonte, ultima
+                        campos = codigo, item.modelo, "revisar_entrega", None, None
+                    elif codigo.startswith("l-"):
+                        campos = (
+                            codigo,
+                            item.modelo,
+                            "revisar_lote_sem_vinculo",
+                            None,
+                            None,
+                        )
                     else:
                         campos = (
                             codigo,
