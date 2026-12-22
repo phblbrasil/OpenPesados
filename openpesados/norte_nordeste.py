@@ -10,7 +10,7 @@ from xml.etree import ElementTree
 
 from bs4 import BeautifulSoup
 
-from . import historico, localizacao, para, regional
+from . import carajas, historico, localizacao, para, regional
 from .amostragem import base_frota, linhas_dia
 from .estoques import sessao
 from .fontes import verificar_acesso
@@ -335,6 +335,7 @@ def plano(cartoes):
     yield "tracbel", "FH 540"
     yield "scvirtual", "Norte e Nordeste"
     yield from para.CONSULTAS
+    yield from carajas.CONSULTAS
     for uf in UFS:
         for fonte in ("tiaomaquinas", "popagro", "napista"):
             yield fonte, "catalogo/" + uf
@@ -350,6 +351,8 @@ def plano(cartoes):
 def pesquisar(fonte, busca, ler, render, vistos):
     from .pracas import estadual
 
+    if (fonte, busca) in carajas.CONSULTAS:
+        return carajas.pesquisar(fonte, busca, ler, render)
     if (fonte, busca) in para.CONSULTAS:
         return para.pesquisar(fonte, busca, ler, render, vistos)
 
@@ -375,7 +378,13 @@ def pesquisar(fonte, busca, ler, render, vistos):
 
 
 def coletar(
-    historico_buscas, gravar, *, empacotado=False, janela=None, consulta=pesquisar
+    historico_buscas,
+    gravar,
+    *,
+    empacotado=False,
+    janela=None,
+    consulta=pesquisar,
+    somente_carajas=False,
 ):
     from contextlib import ExitStack
     from time import monotonic
@@ -409,7 +418,8 @@ def coletar(
                 aba = browser.new_page()
             return renderizar(aba, url)
 
-        for fonte, busca in plano(cartoes):
+        roteiro = carajas.CONSULTAS if somente_carajas else plano(cartoes)
+        for fonte, busca in roteiro:
             if (fonte, busca) in cartoes or fonte in suspensas:
                 continue
             chave = fonte + "/" + busca
@@ -469,7 +479,7 @@ def salvar(db, dia, fonte, busca, n, itens, erro, marcador="?"):
     return importar(db, dia, [(fonte, busca, n, itens)], marcador).get(fonte, 0)
 
 
-def nuvem(dia, janela=165, *, empacotado=True):
+def nuvem(dia, janela=165, *, empacotado=True, somente_carajas=False):
     from .postgres import transacao
 
     with transacao() as db:
@@ -481,7 +491,13 @@ def nuvem(dia, janela=165, *, empacotado=True):
             db.execute("SELECT pg_advisory_xact_lock(724001)")
             return salvar(db, dia, *args, marcador="%s")
 
-    return coletar(feitas, gravar, empacotado=empacotado, janela=janela)
+    return coletar(
+        feitas,
+        gravar,
+        empacotado=empacotado,
+        janela=janela,
+        somente_carajas=somente_carajas,
+    )
 
 
 def repetida(fonte, r, ofertas):
@@ -515,17 +531,45 @@ def importar(db, dia, coletas, marcador="?"):
         if (fonte, busca) in feitas:
             continue
         aceitas = []
+        triagem = []
+        municipal = (fonte, busca) in carajas.CONSULTAS
         for r in itens:
+            if municipal:
+                if r["modelo"] not in (para.XF, para.METEOR, para.AXOR):
+                    continue
+                if r.get("motivo") in ("lote", "verificar_local", "ficha_incompleta"):
+                    triagem.append(r)
+                    continue
+                if (
+                    fonte in ("ativosvale", "mapadoleilao")
+                    or r.get("uf") != "PA"
+                    or r.get("municipio") not in carajas.CIDADES.values()
+                    or r["modelo"] == para.AXOR
+                    and r.get("tracao") != "6x4"
+                ):
+                    continue
             if (fonte, busca) in para.CONSULTAS and r["uf"] != "PA":
                 continue
-            if r["modelo"] not in catalogo or repetida(fonte, r, ofertas):
+            if r["modelo"] not in catalogo:
+                continue
+            duplicada = repetida(fonte, r, ofertas)
+            if municipal:
+                triagem.append(dict(r, motivo="repetido" if duplicada else "incluido"))
+            if duplicada:
                 continue
             if r["uf"] not in ESTADOS and not (fonte == "avanthy" and r["uf"] == "NI"):
                 continue
             aceitas.append(dict(r, segmento=segmentos.get(r["modelo"], "Pesado")))
             ofertas.append(dict(r, fonte=fonte))
         regional.registrar(
-            db, dia, {"fonte": fonte, "busca": busca}, n, aceitas, None, marcador
+            db,
+            dia,
+            {"fonte": fonte, "busca": busca},
+            n,
+            aceitas,
+            None,
+            marcador,
+            triagem=triagem,
         )
         if fonte == "avanthy" and aceitas:
             agora = datetime.now(historico.FUSO).isoformat()
@@ -547,6 +591,11 @@ def renderizar(aba, url):
     resposta = aba.goto(url, wait_until="domcontentloaded", timeout=30000)
     if resposta and resposta.status in (403, 429):
         raise PermissionError("Acesso restrito")
+    if url == carajas.VALE:
+        if not resposta or resposta.status != 200 or aba.url != url:
+            raise ValueError("Redirecionamento inesperado da Rede de Ativos")
+        carajas.carregar_vale(aba)
+        return BeautifulSoup(aba.content(), "html.parser")
     if url.startswith((para.SELECT, para.REVEMAR)):
         if not resposta or resposta.status != 200 or aba.url != url:
             raise ValueError("Redirecionamento inesperado do catálogo")
@@ -578,6 +627,9 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--supabase", action="store_true")
+    parser.add_argument(
+        "--carajas", action="store_true", help="Somente as consultas de Carajás"
+    )
     args = parser.parse_args()
     os.umask(0o077)
     dia = datetime.now(historico.FUSO).date().isoformat()
@@ -587,7 +639,9 @@ def main():
         from .postgres import RAIZ
 
         load_dotenv(RAIZ / ".env.local", interpolate=False)
-        resultado = nuvem(dia, janela=None, empacotado=False)
+        resultado = nuvem(
+            dia, janela=None, empacotado=False, somente_carajas=args.carajas
+        )
     else:
         with closing(historico.conectar()) as db:
 
@@ -595,7 +649,9 @@ def main():
                 with db:
                     return salvar(db, dia, *dados)
 
-            resultado = coletar(historico_dia(db, dia), gravar)
+            resultado = coletar(
+                historico_dia(db, dia), gravar, somente_carajas=args.carajas
+            )
             historico.exportar(db)
     print(resultado)
     if "erro" in resultado.values():

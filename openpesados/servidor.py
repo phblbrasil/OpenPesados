@@ -105,6 +105,7 @@ def relatorio(db, tabela, dia=None):
                 "verificacoes_uf",
                 "buscas_regionais",
                 "ofertas_regionais",
+                "triagem_carajas",
                 "amostra_geral",
                 "ofertas_axor",
                 "buscas_axor",

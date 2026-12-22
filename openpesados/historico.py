@@ -41,6 +41,7 @@ VISOES = (
     "verificacoes_uf",
     "buscas_regionais",
     "ofertas_regionais",
+    "triagem_carajas",
     "amostra_geral",
     "fichas_complementares",
     "complementares",
@@ -90,7 +91,10 @@ def conectar(caminho=BANCO):
     if versao in range(8):
         sql = Path(__file__).with_name("localizacao.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
-    elif versao != 8:
+    if versao in range(9):
+        sql = Path(__file__).with_name("carajas.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    elif versao != 9:
         db.close()
         raise ValueError("Versão de banco incompatível")
     return db

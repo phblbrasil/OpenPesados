@@ -133,6 +133,22 @@ A [referência](dados/amostra_uf.csv) aplica a participação do Pará na frota 
 
 Uma oferta de Benevides identificada como VW 29520 6x4 permaneceu fora da série por falta de confirmação da família Meteor na ficha. Um XF 530 localizado em uma cópia antiga de anúncio de Parauapebas também ficou fora da coleta diária. As ofertas antigas, vendidas ou sem localização individual confirmada continuam separadas das ativas com UF.
 
+### Marabá, Parauapebas e Canaã dos Carajás em 22/12/2026
+
+A primeira [coleta de Carajás](openpesados/carajas.py) completou 24 consultas em 14 fontes. Nenhuma nova ficha confirmou um Axor 3344 S 6x4, DAF XF 530 ou Meteor 29.520 nas três cidades. A tabela mostra apenas o volume examinado na ampliação. Um registro pode aparecer em mais de um canal e a maioria dos registros é de outros modelos.
+
+| Recorte da consulta | Revendas e portais | Transportadoras | Leilões e desmobilizações | Total |
+|---|---:|---:|---:|---:|
+| Marabá | 87 | — | 18 | 105 |
+| Parauapebas | 65 | — | 0 | 65 |
+| Canaã dos Carajás | 16 | — | 6 | 22 |
+| Catálogos nacionais | — | 22 | 41 | 63 |
+| Total | 168 | 22 | 65 | 255 |
+
+O [MF Rural de Parauapebas](https://www.mfrural.com.br/produtos/1-53/caminhoes/para/parauapebas) mostrou dois caminhões-pipa, um Axor 3131 e um Atego 2730. Em Canaã, os estoques da [Canaa Veiculos](https://booscar.com.br/lojas/pa/canaa-dos-carajas/canaa-veiculos) e da [Pioneira](https://booscar.com.br/lojas/pa/canaa-dos-carajas/pioneira-veiculos-e-locacoes) somaram 16 registros. As consultas municipais incluem lojas multimarcas e lotes de equipamentos.
+
+Na [Schindler](https://schindlertransportes.com.br/seminovos/), duas publicações de DAF XF 530 6x2 ficaram em triagem. Faltam preço, localização do veículo e identificação suficiente para distinguir as unidades. A [Rede de Ativos Vale](https://leiloei.com/busca/redeColaborativa/vale) inclui lotes encerrados e equipamentos fora de estrada. A sede da empresa, a filial e a abrangência da busca não comprovam a localização do bem. A triagem mantém lances e avaliações fora das séries de preços.
+
 ### Como calcular
 
 1. Agrupar as [descrições mapeadas](dados/frota_mercado.csv) por modelo e UF, somando os anos e as trações. Separar os registros sem UF.

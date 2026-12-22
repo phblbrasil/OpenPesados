@@ -31,6 +31,7 @@ MIGRACAO_FROTISTAS = MIGRACAO.with_name("20261221000100_frotistas.sql")
 MIGRACAO_COMPLEMENTARES = MIGRACAO.with_name("20261221000200_complementares.sql")
 MIGRACAO_LOCALIZACAO = MIGRACAO.with_name("20261221000500_localizacao.sql")
 MIGRACAO_REGIONAL = MIGRACAO.with_name("20261221000400_regional.sql")
+MIGRACAO_CARAJAS = MIGRACAO.with_name("20261222000100_carajas.sql")
 MIGRACAO_AXOR = MIGRACAO.with_name("20261221000300_axor.sql")
 MIGRACAO_TOP20 = MIGRACAO.with_name("20261220000300_top20.sql")
 MIGRACAO_PUBLICACOES = MIGRACAO.with_name("20261220000200_publicacoes.sql")
@@ -151,7 +152,7 @@ def migrar(local):
         ).fetchone()[0]:
             remoto.execute(MIGRACAO_REGIONAL.read_text(encoding="utf-8"))
             with remoto.cursor() as cursor:
-                for tabela in regional.TABELAS:
+                for tabela in ("buscas_regionais", "ofertas_regionais"):
                     cursor.executemany(
                         regional.inserir(tabela, "%s"),
                         local.execute(f"SELECT * FROM {tabela}"),
@@ -164,6 +165,15 @@ def migrar(local):
                 cursor.executemany(
                     localizacao.inserir("verificacoes_uf", "%s"),
                     local.execute("SELECT * FROM verificacoes_uf"),
+                )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.triagem_carajas')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_CARAJAS.read_text(encoding="utf-8"))
+            with remoto.cursor() as cursor:
+                cursor.executemany(
+                    regional.inserir("triagem_carajas", "%s"),
+                    local.execute("SELECT * FROM triagem_carajas"),
                 )
         conferir(local, remoto)
 

@@ -5,6 +5,7 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
+from . import carajas
 from .fontes_axor import texto, valor
 from .geografia import REGIOES
 from .maquinas import dados
@@ -14,6 +15,7 @@ from .vitrines import CAVALO, INDEFINIDO, RIGIDO, registro
 NAPISTA = "https://napista.com.br/busca/pesados/"
 SALVADOR = "https://salvadorseminovos.com.br/equipamentos/"
 FONTES = {
+    **carajas.FONTES,
     "napista": ("NaPista", "Marketplace"),
     "salvador_seminovos": ("Salvador Seminovos", "Revenda"),
     "querotruck": ("QueroTruck", "Marketplace"),

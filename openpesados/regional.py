@@ -14,9 +14,11 @@ from .buscas_regionais import consultar, plano, rede
 from .ranking import ranking
 
 CAMPOS = top20.CAMPOS + ("modelo", "segmento", "tipo_ano")
+TRIAGEM = ("codigo", "modelo", "tracao", "municipio", "motivo", "url")
 TABELAS = {
     "buscas_regionais": top20.CHAVE + ("cartoes", "novas", "erro"),
     "ofertas_regionais": top20.CHAVE + CAMPOS,
+    "triagem_carajas": top20.CHAVE + TRIAGEM,
 }
 
 
@@ -25,7 +27,7 @@ def inserir(tabela, marcador):
     return f"INSERT INTO {tabela} ({','.join(colunas)}) VALUES ({','.join([marcador] * len(colunas))})"
 
 
-def registrar(db, dia, b, cartoes, itens, erro, marcador="?"):
+def registrar(db, dia, b, cartoes, itens, erro, marcador="?", *, triagem=()):
     chave = dia, b["fonte"], b["busca"], datetime.now(historico.FUSO).isoformat()
     escrita = db.execute(
         inserir("buscas_regionais", marcador)
@@ -37,6 +39,12 @@ def registrar(db, dia, b, cartoes, itens, erro, marcador="?"):
             cursor.executemany(
                 inserir("ofertas_regionais", marcador),
                 [(*chave, *(r[k] for k in CAMPOS)) for r in itens],
+            )
+    if escrita and triagem:
+        with closing(db.cursor()) as cursor:
+            cursor.executemany(
+                inserir("triagem_carajas", marcador),
+                [(*chave, *(r[k] for k in TRIAGEM)) for r in triagem],
             )
 
 
