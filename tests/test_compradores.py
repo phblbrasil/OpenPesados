@@ -28,7 +28,7 @@ class Compradores(unittest.TestCase):
         with Path("dados/compradores_axor.csv").open(encoding="utf-8") as arq:
             lotes = list(csv.DictReader(arq))
         self.assertEqual(
-            {l["empresa"] for l in lotes}, {v.empresa for v in c.CANAIS.values()}
+            {l["empresa"] for l in lotes}, {c.CANAIS[f].empresa for f in c.AXOR}
         )
         for lote in lotes:
             self.assertGreaterEqual(int(lote["unidades_lote"]), 10)

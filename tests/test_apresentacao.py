@@ -45,6 +45,8 @@ class Apresentacao(unittest.TestCase):
             self.assertIn("scania_regionais.csv", links)
             self.assertIn("triagem_direta.csv", links)
             self.assertIn("compradores_axor.csv", links)
+            for nome in ("compradores_23", "mapa_compradores", "compras_frotas"):
+                self.assertIn(nome + ".csv", links)
             self.assertIn("triagem_setorial.csv", links)
             self.assertIn("amostra_aplicacoes.csv", links)
             self.assertIn("amostra_vinculos.csv", links)
@@ -67,6 +69,8 @@ class Apresentacao(unittest.TestCase):
         self.assertIn("/api/painel?csv=scania_regionais", links)
         self.assertIn("/api/painel?csv=triagem_direta", links)
         self.assertIn("/api/painel?csv=compradores_axor", links)
+        for nome in ("compradores_23", "mapa_compradores", "compras_frotas"):
+            self.assertIn("/api/painel?csv=" + nome, links)
         self.assertIn("/api/painel?csv=triagem_setorial", links)
         permitidas = {
             *historico.VISOES,
@@ -75,6 +79,9 @@ class Apresentacao(unittest.TestCase):
             "desmobilizacoes",
             "ampliacao_marcas",
             "compradores_axor",
+            "compradores_23",
+            "mapa_compradores",
+            "compras_frotas",
         }
         self.assertLessEqual(links, {f"/api/painel?csv={v}" for v in permitidas})
 

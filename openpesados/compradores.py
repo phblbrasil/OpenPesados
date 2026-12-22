@@ -14,7 +14,7 @@ from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
-from . import axor2545, empresas, maquinas, redes, regional, setores
+from . import axor2545, empresas, lotes, maquinas, redes, regional, setores
 from .descricoes import conferir, ler_ficha
 from .uso import normalizar
 
@@ -33,6 +33,21 @@ CANAIS = {
     "botuvera": Canal("Transportes Botuverá", empresas.FONTES["botuvera"].url, True),
     "gts": Canal("GTS Transportes", "https://www.gtstransportes.com.br/", True),
 }
+AXOR = frozenset(CANAIS)
+HUNGARO = maquinas.BASE + "maringa/pr/loja/seminovos-hungaro/veiculo/17325"
+FICHA_HUNGARO = "https://www.maquinasdeconstrucao.com.br/veiculo/maringa/pr/carreta/semi-reboque/graneleiro/202018/randon/4-eixos/seminovos-hungaro/1370977"
+CANAIS["hungaro"] = Canal("Hungaro Transportes", HUNGARO)
+PORTAL = ("maquinas", "botuvera_fichas", "hungaro")
+CANAIS["joanini"] = Canal("Joanini Transportes", "https://joaniniseminovos.com.br/")
+CANAIS.update(
+    {k: Canal(nome, url, True) for k, (nome, url, _) in lotes.INSTITUCIONAIS.items()}
+)
+CANAIS.update(
+    {
+        k: Canal(lotes.NACIONAL, url, True)
+        for k, (url, _, _) in lotes.PUBLICACOES.items()
+    }
+)
 PAGINA = "?jsf=jet-engine:filtro-carros&pagenum="
 PREFIXO = "compradores/"
 
@@ -232,13 +247,122 @@ def institucional(fonte, abrir):
     return itens
 
 
+def joanini(p, url):
+    conferir("procedentes da propria frota joanini" in normalizar(setores.texto(p)))
+    blocos = p.select("#gal .cc")
+    conferir(bool(blocos))
+    itens = {}
+    for bloco in blocos:
+        estado = normalizar(setores.texto(bloco.select_one(".cb")))
+        if setores.INDISPONIVEL.search(estado):
+            continue
+        conferir(estado == "disponivel")
+        nome = normalizar(setores.texto(bloco.select_one(".cnome")))
+        spec = normalizar(setores.texto(bloco.select_one(".csp")))
+        # A vitrine não oferece ID público. A imagem identifica o cartão,
+        # não o chassi. Não gravar o arquivo nem o endereço da imagem.
+        imagem = urlsplit(bloco.select_one("img.main-img")["src"])
+        conferir(imagem.netloc == urlsplit(url).netloc and imagem.path)
+        codigo = lotes.chave(imagem.path)
+        conferir(codigo not in itens and nome)
+        modelo, sinal = identificar(nome)
+        if modelo == "Outro":
+            if nome.startswith("carretas "):
+                modelo = "Grupo de implementos"
+            elif nome in (
+                "mercedes benz 2544 6x2",
+                "scania g 410 6x2",
+                "mercedes benz axor 2041 4x2",
+            ):
+                modelo = nome.upper()
+        ano = re.search(r"\bano (20\d\d)\b", spec)
+        km = re.search(r"\bkm (\d{1,3} \d{3}|\d{1,7})\b", spec)
+        itens[codigo] = Item(
+            codigo,
+            modelo,
+            sinal,
+            int(ano[1]) if ano else None,
+            int(km[1].replace(" ", "")) if km else None,
+            None,
+            url,
+        )
+    return itens
+
+
+def hungaro(abrir):
+    loja = maquinas.dados(abrir(HUNGARO))
+    nome = "Seminovos Hungaro"
+    conferir(str(loja["loja"]["id"]) == "17325" and loja["loja"]["nomLogo"] == nome)
+    fichas = list(loja["veiculo"])
+    try:
+        ficha = maquinas.dados(abrir(FICHA_HUNGARO))["veiculo"]
+        conferir(urljoin(maquinas.BASE, ficha["urlVeiculoPortal"]) == FICHA_HUNGARO)
+        fichas.append(ficha)
+    except HTTPError as e:
+        if e.code not in (404, 410):
+            raise
+    itens = {}
+    for v in fichas:
+        conferir(
+            str(v["idRevenda"]) == "17325"
+            and v["nomeRevenda"] == nome
+            and urljoin(maquinas.BASE, v["urlRevenda"]) == HUNGARO
+        )
+        if not (v["indAtivo"] and v["indPublicado"] and v["indComercializar"] == "V"):
+            continue
+        codigo = str(v["id"])
+        conferir(
+            codigo.isdecimal()
+            and v["urlVeiculoPortal"].endswith("/seminovos-hungaro/" + codigo)
+        )
+        modelo = v["modelo"]
+        tipo = modelo["marca"]["tipo"]["dscTipoVeiculo"]
+        if tipo == "CAMINHAO":
+            rotulo, sinal = identificar(modelo["dscModelo"] + " " + (v["tracao"] or ""))
+        elif tipo == "CARRETA":
+            rotulo, sinal = "Implemento", "outro"
+        else:
+            continue
+        registro = Item(
+            codigo,
+            rotulo,
+            sinal,
+            v["anoModelo"],
+            setores.odometro(str(v["nroKilometragem"])) if tipo == "CAMINHAO" else None,
+            round(v["vlrPreco"] * 100) if v["vlrPreco"] else None,
+            FICHA_HUNGARO if codigo == FICHA_HUNGARO.split("/")[-1] else HUNGARO,
+        )
+        conferir(codigo not in itens or itens[codigo] == registro)
+        itens[codigo] = registro
+    return itens
+
+
 def pesquisar(fonte, ler=ler_ficha, limite=float("inf"), urls=()):
     def abrir(url):
         if monotonic() >= limite:
             raise TimeoutError
-        return BeautifulSoup(ler(url), "html.parser")
+        html = ler(url)
+        if fonte in lotes.PUBLICACOES:
+            html = re.sub(r"^\s*<\?xml[^>]*>", "", html)
+        return BeautifulSoup(html, "html.parser")
 
     canal = CANAIS[fonte]
+    if fonte == "hungaro":
+        return hungaro(abrir)
+    if fonte == "joanini":
+        return joanini(abrir(canal.url), canal.url)
+    if fonte in lotes.PUBLICACOES:
+        return {
+            codigo: Item(codigo, rotulo, sinal, None, None, None, pagina)
+            for codigo, rotulo, sinal, pagina in lotes.publicacoes(
+                fonte, abrir(canal.url)
+            )
+        }
+    if fonte in lotes.INSTITUCIONAIS:
+        return {
+            codigo: Item(codigo, rotulo, sinal, None, None, None, canal.url)
+            for codigo, rotulo, sinal in lotes.pagina_empresa(fonte, abrir(canal.url))
+        }
     if canal.institucional:
         return institucional(fonte, abrir)
     if fonte == "botuvera_fichas":
@@ -252,11 +376,8 @@ def pendentes(feitas):
     pular = {
         f for f, b, e in feitas if e == "AcessoRestrito" or (b == PREFIXO + f and not e)
     }
-    if any(
-        f in ("maquinas", "botuvera_fichas") and e == "AcessoRestrito"
-        for f, _, e in feitas
-    ):
-        pular.update(("maquinas", "botuvera_fichas"))
+    if any(f in PORTAL and e == "AcessoRestrito" for f, _, e in feitas):
+        pular.update(PORTAL)
     return [f for f in CANAIS if f not in pular]
 
 
@@ -282,14 +403,13 @@ def coletar(feitas, ler=ler_ficha, janela=145, urls=()):
 
     with ThreadPoolExecutor(5) as pool:
         faltam = pendentes(feitas)
-        visitas = list(
-            pool.map(consultar, [f for f in faltam if f != "botuvera_fichas"])
-        )
+        visitas = list(pool.map(consultar, [f for f in faltam if f not in PORTAL]))
     # Mesmo domínio de Máquinas. Respeitar intervalo e eventual restrição de acesso.
-    if "botuvera_fichas" in faltam and not any(
-        f == "maquinas" and e == "AcessoRestrito" for f, _, e in visitas
-    ):
-        visitas.append(consultar("botuvera_fichas"))
+    for fonte in PORTAL:
+        if fonte in faltam:
+            visitas.append(consultar(fonte))
+            if visitas[-1][2] == "AcessoRestrito":
+                break
     return visitas
 
 
@@ -355,7 +475,7 @@ def mudanca(item, anterior, primeira, conhecido):
     return "permanece"
 
 
-def relatorio(db, dia=None, marcador="?"):
+def relatorio(db, dia=None, marcador="?", *, todos=False):
     """Comparar só leituras completas do mesmo canal, inclusive no filtro de um dia."""
     destino = io.StringIO()
     writer = csv.writer(destino, lineterminator="\n")
@@ -392,6 +512,8 @@ def relatorio(db, dia=None, marcador="?"):
     for (data, fonte, _, erro), linhas in groupby(
         db.execute(consulta, args), lambda r: r[:4]
     ):
+        if not todos and fonte not in AXOR:
+            continue
         canal = CANAIS[fonte]
         data = str(data)
         ultima, antes = anteriores.get(fonte, (None, {}))
@@ -443,11 +565,35 @@ def relatorio(db, dia=None, marcador="?"):
                 atual, anterior = atuais.get(codigo), antes.get(codigo)
                 evento = mudanca(atual, anterior, ultima is None, codigo in conhecidos)
                 item = atual or anterior
+                campos = item[:5]
+                linha = base
+                if fonte in lotes.PUBLICACOES:
+                    if item.sinal == "possivel_desmobilizacao":
+                        linha = data, item.modelo, fonte, ultima
+                        campos = codigo, None, item.sinal, None, None
+                    else:
+                        campos = (
+                            codigo,
+                            item.modelo,
+                            "revisar_noticia_de_compra",
+                            None,
+                            None,
+                        )
+                elif fonte == "hungaro":
+                    campos = (
+                        codigo,
+                        item.modelo,
+                        "revisar_vinculo_" + item.sinal,
+                        item.ano,
+                        item.km,
+                    )
+                elif todos and item.sinal == "outro" and item.modelo in lotes.padroes():
+                    campos = codigo, item.modelo, "modelo_monitorado", item.ano, item.km
                 writer.writerow(
                     (
-                        *base,
+                        *linha,
                         evento,
-                        *item[:5],
+                        *campos,
                         atual and atual.centavos,
                         anterior and anterior.centavos,
                         item.url,

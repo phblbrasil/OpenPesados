@@ -1,5 +1,25 @@
 # Mercado e validação das fichas de usados
 
+## Grandes compradores dos 23 modelos no Brasil
+
+Em 22/12/2026, o [cadastro de compras e fontes](dados/compras_frotas.csv) documenta 19 compradores com quantidades atribuíveis a 14 modelos. O levantamento nacional abrange operações divulgadas de 2025 e 2026. Os totais incluem entregas, pedidos e projetos anunciados. A cobertura depende da divulgação e concentra-se em empresas do Sul e do Sudeste. Não se pode inferir participação nacional nem emplacamentos a partir desta amostra.
+
+| Ano de referência | 16 empresas | 3 compradores públicos | Total de unidades |
+|---|---:|---:|---:|
+| 2025 | 299 | 30 | 329 |
+| 2026 até 22/12 | 767 | 70 | 837 |
+| Ambos | 1.066 | 100 | 1.166 |
+
+O ano de referência corresponde ao negócio ou à operação quando a fonte indica o período, ou ao anúncio quando a data do contrato permanece desconhecida. O local indica a base ou operação divulgada. A coluna de publicação permite conferir casos como AJS, DHL e Botuverá, divulgados em 2026 e atribuídos a 2025.
+
+Cada linha quantificada exige pelo menos dez unidades do mesmo modelo no negócio. Trações e combustíveis podem diferir. Por exemplo, as 160 unidades da Reiter Log são R 460 a gás, com duas configurações de eixos. Os 81 Delivery da TBForte usam chassi para blindagem. Essas diferenças importam na comparação de preços. A metodologia não aplica o volume da aquisição à frota de usados.
+
+- **Misto** identifica o Grupo Multilixo. O lote de 130 inclui quatro modelos e não há rateio publicado. As duas menções no cadastro remetem ao mesmo negócio.
+- **Operador** identifica a EcoOsasco. Há 18 caminhões em operação e o titular da aquisição não foi confirmado.
+- **Sem lote quantificado** indica lacuna de evidência. Os Volvo VM 290 e 360, Scania R 560, Atego 3033, Axor 3344 S, VW 17.210, 25.420, 26.320 e Meteor 29.520 permanecem nas buscas. Os nove Volvo VM da Potencial saem do cálculo por falta de potência. Um Meteor 29.530 não comprova aquisição de 29.520.
+
+O [monitor de frotas](NUVEM.md#monitor-dos-23-modelos) acompanha as 21 organizações, inclusive os dois casos fora da soma. Uma notícia de compra origina uma indicação para revisão. A inclusão no cadastro exige verificar o modelo, o ano, a empresa, o volume e possíveis duplicações.
+
 ## Quem comprou o Axor 2545 6x2 em 2025 e 2026
 
 O [mapa de compradores](dados/compradores_axor.csv) reúne lotes públicos de pelo menos dez unidades por empresa no Brasil. Esse corte serve para priorizar a pesquisa. Buscamos notícias da fabricante, das empresas e da imprensa setorial até 22/12/2026. A [ficha da Mercedes-Benz](https://www.mercedes-benz-trucks.com.br/caminhoes/axor/2545-s-6x2) identifica o cavalo mecânico como Axor 2545 S 6x2. Os comunicados abreviam a versão para 2545 6x2.

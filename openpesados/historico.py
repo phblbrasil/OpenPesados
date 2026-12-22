@@ -298,6 +298,7 @@ def exportar(db, pasta=LOCAL / "relatorios"):
     from .aplicacoes import relatorio as resumo_uso
     from .compradores import relatorio as resumo_compradores
     from .desmobilizacoes import relatorio as resumo_setores
+    from .lotes import CADASTRO, mapa
     from .marcas import relatorio as resumo_marcas
     from .terceirizadas import relatorio
 
@@ -333,6 +334,14 @@ def exportar(db, pasta=LOCAL / "relatorios"):
     tmp = pasta / "compradores_axor.tmp"
     tmp.write_text(resumo_compradores(db), encoding="utf-8")
     tmp.replace(pasta / "compradores_axor.csv")
+    for nome, conteudo in (
+        ("compradores_23", resumo_compradores(db, todos=True)),
+        ("mapa_compradores", mapa()),
+        ("compras_frotas", CADASTRO.read_text(encoding="utf-8")),
+    ):
+        tmp = pasta / f"{nome}.tmp"
+        tmp.write_text(conteudo, encoding="utf-8")
+        tmp.replace(pasta / f"{nome}.csv")
     tmp = pasta / "ampliacao_marcas.tmp"
     tmp.write_text(resumo_marcas(db), encoding="utf-8")
     tmp.replace(pasta / "ampliacao_marcas.csv")
