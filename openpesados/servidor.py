@@ -15,7 +15,13 @@ from .historico import ESTOQUE, FUSO, VISOES
 from .postgres import coletar, registros, transacao
 from .terceirizadas import relatorio as relatorio_terceirizadas
 
-RELATORIOS = (*VISOES, "terceirizadas", "aplicacao_modelos", "desmobilizacoes")
+RELATORIOS = (
+    *VISOES,
+    "terceirizadas",
+    "aplicacao_modelos",
+    "desmobilizacoes",
+    "ampliacao_marcas",
+)
 
 
 def autorizado(header):
@@ -116,6 +122,7 @@ def relatorio(db, tabela, dia=None):
                 "triagem_carajas",
                 "triagem_setorial",
                 "desmobilizacoes",
+                "ampliacao_marcas",
                 "terceirizadas",
                 "amostra_geral",
                 "ofertas_axor",
@@ -125,6 +132,10 @@ def relatorio(db, tabela, dia=None):
             or date.fromisoformat(dia).isoformat() != dia
         ):
             raise ValueError("Filtro inválido")
+    if tabela == "ampliacao_marcas":
+        from .marcas import relatorio as resumo_marcas
+
+        return resumo_marcas(db, dia, "%s")
     if tabela == "desmobilizacoes":
         from .desmobilizacoes import relatorio as resumo_setores
 

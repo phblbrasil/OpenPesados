@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup
 
-from . import maquinas, marketplaces, setores
+from . import maquinas, marketplaces, ofertas_marcas, setores
 from .anuncios import FONTES, estoque
 from .fontes import abrir, verificar_acesso
 from .fontes_axor import texto
@@ -16,6 +16,7 @@ from .uso import Resultado, classificacao
 # Cada origem adicional é aceita apenas com o domínio e o formato de ficha
 # correspondentes. Não seguir URLs livres dos textos ou de contatos.
 ROTAS = {
+    **ofertas_marcas.ROTAS,
     **setores.ROTAS,
     "trucadao": ("www.trucadao.com.br", r"/[\w./-]+/(\d+)/?"),
     "maquinas": ("www.maquinasdeconstrucao.com.br", r"/veiculo/[^?#]+/(\d+)/?"),
@@ -83,13 +84,13 @@ def validar_url(r):
     return True
 
 
-def ler_ficha(url):
+def ler_ficha(url, *, limite=4 * 1024 * 1024):
     verificar_acesso(url)
     with abrir(url) as resposta:
         if resposta.url != url or resposta.status != 200:
             raise ValueError("A ficha foi redirecionada")
-        dados = resposta.read(4 * 1024 * 1024)
-        if len(dados) >= 4 * 1024 * 1024:
+        dados = resposta.read(limite)
+        if len(dados) >= limite:
             raise ValueError("Resposta inesperada")
         return dados.decode("utf-8")
 
@@ -117,6 +118,9 @@ def extrair(r, pagina):
     }
     if canonicas and f != "avanthy":
         conferir(canonicas == {url})
+    if f in ofertas_marcas.FONTES:
+        conferir(canonicas)
+        return ofertas_marcas.descricao(f, pagina)
     if f in ("maquinas", "carretas"):
         v = maquinas.dados(pagina)["veiculo"]
         conferir(

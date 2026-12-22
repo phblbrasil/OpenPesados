@@ -283,6 +283,7 @@ def painel(db, pasta):
 def exportar(db, pasta=LOCAL / "relatorios"):
     from .aplicacoes import relatorio as resumo_uso
     from .desmobilizacoes import relatorio as resumo_setores
+    from .marcas import relatorio as resumo_marcas
     from .terceirizadas import relatorio
 
     pasta.mkdir(parents=True, exist_ok=True)
@@ -314,6 +315,9 @@ def exportar(db, pasta=LOCAL / "relatorios"):
     tmp = pasta / "desmobilizacoes.tmp"
     tmp.write_text(resumo_setores(db), encoding="utf-8")
     tmp.replace(pasta / "desmobilizacoes.csv")
+    tmp = pasta / "ampliacao_marcas.tmp"
+    tmp.write_text(resumo_marcas(db), encoding="utf-8")
+    tmp.replace(pasta / "ampliacao_marcas.csv")
     painel(db, pasta)
 
 

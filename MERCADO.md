@@ -19,7 +19,7 @@ As outras 11 fichas eram de Axor 3344 sem o sufixo S. Mesmo com 6x4 explícito, 
 
 O [coletor](openpesados/complementares.py) seleciona cartões de caminhões e cavalos por marca, família e versão. Prioriza o Axor e consulta as fichas públicas em série, com as regras de acesso da coleta de [frotistas](FROTISTAS.md). Compara a descrição, o ano, a leitura e o preço com o estoque. Na Vamos, confere também a URL canônica, os dados estruturados, a disponibilidade, a UF e a versão. A tração deve estar na ficha e ser compatível com o cartão. A ficha informou 6x2 nos 44 VW 25.420 cujos cartões omitiam a tração.
 
-O Axor exige o sufixo S e tração 6x4. O Meteor exige a família Meteor e o código 29.520. Para o VW 25.420, exigimos Volkswagen e o código 25.420. Não transferimos a tração do catálogo da frota para o anúncio. Uma categoria genérica de caminhão sem confirmação de tipo mantém o modelo identificado, com tipo em revisão. Isso vale para os 12 Axor da Unidas.
+O Axor 3344 exige o sufixo S e tração 6x4. O Meteor exige a família Meteor e o código 29.520. Para o VW 25.420, exigimos Volkswagen e o código 25.420. Não transferimos a tração do catálogo da frota para o anúncio. Uma categoria genérica de caminhão sem confirmação de tipo mantém o modelo identificado, com tipo em revisão. Isso vale para os 12 Axor da Unidas.
 
 As [regras da visão de análise](openpesados/complementares.sql) preservam leituras originais. Retemos para revisão valores ausentes ou divergentes, preços abaixo de R$ 10 mil, leitura sem unidade apropriada, até 1 km, acima de 3 milhões de km ou abaixo de 10 mil km em veículo com dois anos-modelo ou mais. Também sinalizamos tração ausente, km repetidos no mesmo dia, modelo, tração e ano-modelo e tipo sem confirmação. Repetições podem ocorrer em unidades diferentes. Não há deduplicação física comprovada.
 
@@ -263,3 +263,31 @@ Uma quilometragem mal formatada ou incoerente fica em branco. Um ano isolado per
 **Conferência de 22/12/2026.** Entre 70 itens, 25 apontaram para os modelos da pesquisa. Dois foram classificados como prováveis repetições, um como histórico e um apresentou divergência de marca. Entraram 21 anúncios com preço pedido, dos quais 12 com quilometragem aproveitável. Quatorze tinham indicação de saída de frota. Os demais sete identificavam o canal de venda. Os quatro modelos presentes nessa rodada foram DAF XF 480 e Volvo FH 460, 500 e 540.
 
 O relatório privado `desmobilizacoes.csv` resume tentativas, setores, inclusões e exclusões por catálogo. Em `triagem_setorial.csv`, consulte a decisão por ficha. A deduplicação diária considera o código na fonte e a coincidência de modelo, ano e quilometragem a partir de 10 mil km. O resumo também sinaliza outra oferta da mesma empresa no dia, em canal diferente, com modelo, ano, tração e preço idênticos. Essa coincidência requer revisão e não basta para fundir as duas fichas. A unidade de contagem é o anúncio.
+
+## Ampliação de Mercedes-Benz, Scania e Volkswagen
+
+A [busca complementar](openpesados/marcas.py) prioriza versões com poucos anúncios ou concentração em poucos canais. O recorte inicial usa a amostra do dia 22/12/2026 antes da ampliação. Os 11 alvos são explícitos no código e fazem parte dos 23 modelos acompanhados.
+
+| Modelo | Antes | Incluídos | Após a coleta | Fontes após a coleta |
+| --- | ---: | ---: | ---: | ---: |
+| Mercedes-Benz Axor 2545 S | 0 | 0 | 0 | 0 |
+| Mercedes-Benz Accelo 1117 | 3 | 1 | 4 | 2 |
+| Mercedes-Benz Atego 1719 | 41 | 24 | 65 | 7 |
+| Mercedes-Benz Atego 2429 | 16 | 6 | 22 | 4 |
+| Mercedes-Benz Atego 3033 | 10 | 4 | 14 | 3 |
+| Scania R 460 | 30 | 6 | 36 | 2 |
+| Scania R 560 | 22 | 4 | 26 | 3 |
+| Volkswagen 9.180 | 13 | 4 | 17 | 2 |
+| Volkswagen 17.210 | 12 | 4 | 16 | 3 |
+| Volkswagen 18.260 | 2 | 2 | 4 | 2 |
+| Volkswagen 26.320 | 10 | 1 | 11 | 3 |
+
+O [Axor 2545 S](https://www.mercedes-benz-trucks.com.br/caminhoes/axor/2545-s-6x2) exige a família Axor, o sufixo S e tração 6x2 na ficha. Os filtros cobrem grafias com e sem espaço, a família, os anos 2025 e 2026 e Mato Grosso. Actros, LS, 2544, 2545 sem S e trações incompatíveis ficam fora. Resultados indexados sem uma ficha individual verificável não comprovam disponibilidade, data de publicação ou preço vigente.
+
+As [regras por site](openpesados/ofertas_marcas.py) conferem o identificador, o título e os campos disponíveis entre vitrine, ficha e dados estruturados. A consulta da [SelecTrucks](https://selectrucks.com.br/seminovos-mercedes-benz/pagina/todos?est_m=Mercedes-Benz) lê todas as marcas presentes no HTML. A [Codema](https://www.codemaseminovos.com.br/estoque) usa RH em alguns cartões. A inclusão exige série R confirmada nos campos da ficha. No [CarroSP](https://www.carrosp.com.br/caminhoes/mercedes-benz/accelo/), os links repetidos nas versões de celular e computador são consolidados. No [NaPista](https://napista.com.br/busca/pesados/pesados/mercedes-benz-axor-2545), a coleta examina a primeira página pública de cada filtro e compara as informações com a ficha publicada.
+
+Os catálogos da [Rodoeverton](https://www.rodoevertonseminovos.com.br/19/Estoque.aspx) e do [G10](https://www.g10seminovos.com.br/caminhoes/) permitem acompanhar possíveis saídas de frota. Uma oferta no site da empresa identifica o canal. A análise do vínculo e da desmobilização depende das declarações verificadas na ficha ou no perfil. A sede da empresa não determina a UF do veículo.
+
+A comparação com a base do dia descarta o mesmo código na mesma fonte e prováveis repetições de modelo, ano e quilometragem a partir de 10 mil km. A Rodoeverton compartilha identificadores com sua loja no Máquinas de Construção. Três ofertas de Scania já eram conhecidas por esse canal. Duas fichas da Codema também coincidiram com anúncios da base. Leituras de até 1 km foram excluídas desta ampliação. A regra reduz duplicidade e ainda permite que veículos diferentes com a mesma leitura sejam confundidos.
+
+Na primeira execução, os 701 cartões dos 29 filtros incluem sobreposição e outros modelos. Entraram 40 anúncios do NaPista, 15 da SelecTrucks e um do CarroSP. Dos 56 registros, 55 têm ano-modelo confirmado e um traz ano isolado. Todos têm preço exibido, UF e quilometragem. O total do dia passou de 980 para 1.036 anúncios. Os valores permanecem fora da série de referência. O resultado mede cobertura de ofertas e não comprova venda, transferência ou quantidade de veículos únicos.

@@ -37,6 +37,8 @@ CANAIS = {
     "vamos": "vamos",
     "rodolatina": "rodolatina",
     "salvador_seminovos": "salvador",
+    "rodoeverton": "rodoeverton",
+    "g10": "g10",
 }
 # Evitar nomes abreviados comuns e referências a clientes ou à marca do anúncio.
 ANTERIOR = re.compile(

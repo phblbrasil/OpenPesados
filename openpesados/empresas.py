@@ -96,6 +96,11 @@ FONTES = {
         "85142446000103",
         "Rodoeverton Transportes Ltda",
     ),
+    "g10": Empresa(
+        "G10 Seminovos",
+        "https://cordiolli.com/seminovos/",
+        "conheca o site da g10 seminovos",
+    ),
     "gabardo": Empresa(
         "Transportes Gabardo",
         "https://gabardo.com/veiculos",

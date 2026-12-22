@@ -137,13 +137,19 @@ def salvar(db, dia, visitas, marcador="?"):
             resultado[fonte] = len(aceitas)
         for r in aceitas:
             paginas[r["url"]] = visita.paginas[r["url"]]
+    classificar(db, dia, paginas, marcador)
+    return resultado
+
+
+def classificar(db, dia, paginas, marcador):
+    """Reusar apenas as páginas das ofertas incluídas na própria transação."""
     if paginas:
 
         def fila(origem):
             return [
                 r
                 for r in aplicacoes.pendentes(db, dia, marcador, origem=origem)
-                if r["fonte"] in setores.FONTES and r["url"] in paginas
+                if r["url"] in paginas
             ]
 
         usos, vinculos, _ = aplicacoes.processar(
@@ -151,7 +157,6 @@ def salvar(db, dia, visitas, marcador="?"):
         )
         aplicacoes.gravar(db, usos, marcador)
         aplicacoes.gravar(db, vinculos, marcador, "vinculos_frota")
-    return resultado
 
 
 def nuvem(dia, janela=145):

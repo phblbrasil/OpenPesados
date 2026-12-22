@@ -91,31 +91,42 @@ def identificar(titulo):
     return None
 
 
-def napista(b, pagina, ler, vistos):
-    uf = b["uf"]
+def napista(b, pagina, ler, vistos, *, nacional=False):
+    if nacional:
+        from .ofertas_marcas import AXOR
+        from .ofertas_marcas import modelo as reconhecer
+    else:
+        reconhecer = identificar
+    termo = b["termo"] if nacional else "pesados em " + b["uf"]
     vitrine = dados(pagina)["searchResult"]
     cards = {a["href"]: a for a in pagina.select('a[href^="/anuncios/"]')}
     if (
-        vitrine["nlTerms"] != "pesados em " + uf
+        vitrine["nlTerms"] != termo
         or len(cards) != len(vitrine["offers"])
         or (not cards and vitrine["offersTotal"])
     ):
         raise ValueError("Vitrine do NaPista incompleta")
     aceitas = []
     for v in vitrine["offers"]:
+        uf = v["location"]["uf"] if nacional else b["uf"]
         codigo = v["id"]
         caminho = "/anuncios/" + codigo
         if (
             not re.fullmatch(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}", codigo)
             or caminho not in cards
+            or uf not in REGIOES
             or v["location"]["uf"] != uf
         ):
             raise ValueError("Anúncio fora da vitrine estadual")
         nome = v["versionName"]
-        modelo = identificar(nome)
+        modelo = reconhecer(nome)
         if (
             modelo not in b["modelos"]
             or v["newVehicle"]
+            or (
+                nacional
+                and (not str(v["mileage"]).isdecimal() or int(v["mileage"]) <= 1)
+            )
             or ("napista", codigo) in vistos
         ):
             continue
@@ -161,6 +172,10 @@ def napista(b, pagina, ler, vistos):
         eixos = tracao(
             re.sub(r"(\dx\d)[tr]\b", r"\1", nome, flags=re.IGNORECASE), piloto=False
         )
+        if nacional and modelo == AXOR:
+            if eixos != "6x2":
+                continue
+            tipo = CAVALO
         r = registro(
             url,
             codigo,

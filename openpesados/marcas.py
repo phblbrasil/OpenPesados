@@ -1,0 +1,325 @@
+"""Busca nacional complementar para os modelos de baixa cobertura das três marcas."""
+
+import csv
+import io
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from http.client import HTTPException
+from time import monotonic
+from urllib.error import HTTPError
+
+from bs4 import BeautifulSoup
+
+from . import desmobilizacoes, norte_nordeste, portais_regionais, regional
+from . import ofertas_marcas as ofertas
+from .amostragem import linhas_dia
+from .chromium import navegador
+from .descricoes import ler_ficha
+from .fontes import verificar_acesso
+from .ranking import ranking
+
+MODELOS = frozenset(
+    {
+        ofertas.AXOR,
+        "M.BENZ/ACCELO 1117",
+        "M.BENZ/ATEGO 3033",
+        "M.BENZ/ATEGO 2429",
+        "M.BENZ/ATEGO 1719",
+        "SCANIA/R560",
+        "SCANIA/R 460",
+        "VW TRUCK E BUS/18.260",
+        "VW TRUCK E BUS/26.320",
+        "VW TRUCK E BUS/17.210",
+        "VW TRUCK E BUS/9.180",
+    }
+)
+CATALOGOS = {
+    "selectrucks": "https://selectrucks.com.br/seminovos-mercedes-benz/pagina/todos?est_m=Mercedes-Benz",
+    "codema": "https://www.codemaseminovos.com.br/estoque",
+    "carrosp": "https://www.carrosp.com.br/caminhoes/mercedes-benz/accelo/",
+    "rodoeverton": "https://www.rodoevertonseminovos.com.br/19/Estoque.aspx",
+    "g10": "https://www.g10seminovos.com.br/caminhoes/",
+}
+FILTROS = {
+    "pesados/mercedes-benz-axor-2545": "pesados mercedes benz axor 2545",
+    "2545s/mercedes-benz-axor": "2545s mercedes benz axor",
+    "pesados/mt/mercedes-benz-axor": "pesados mercedes benz axor em MT",
+    "pesados/mt/2026/mercedes-benz": "pesados 2026 mercedes benz em MT",
+}
+FILTROS.update(
+    {
+        caminho: caminho.replace("/", " ").replace("-", " ")
+        for caminho in (
+            "pesados/2026/mercedes-benz-axor",
+            "pesados/2025/mercedes-benz-axor",
+            "pesados/mercedes-benz-axor",
+            "1117/mercedes-benz-accelo",
+            "pesados/mercedes-benz-atego-3033",
+            "pesados/mercedes-benz-atego-2429",
+            "scania/r560",
+            "scania/r460",
+            "volkswagen/18-260",
+            "volkswagen/26-320",
+            "volkswagen/17-210",
+            "volkswagen/9-180",
+        )
+    }
+)
+FILTROS.update(
+    {
+        f"sp/volkswagen/{ano}": f"volkswagen {ano} em SP"
+        for ano in (2024, 2023, 2025, 2022)
+    }
+)
+FILTROS["pesados/mercedes-benz-atego-1719"] = "pesados mercedes benz atego 1719"
+CONSULTAS = {f: {"marcas/estoque": url} for f, url in CATALOGOS.items()}
+CONSULTAS["carrosp"].update(
+    {
+        "marcas/" + marca: f"https://www.carrosp.com.br/caminhoes/{marca}/"
+        for marca in ("mercedes-benz", "scania", "volkswagen")
+    }
+)
+CONSULTAS["napista"] = {"marcas/" + c: portais_regionais.NAPISTA + c for c in FILTROS}
+
+
+@dataclass
+class Visita:
+    fonte: str
+    busca: str
+    cartoes: int = 0
+    erro: str | None = None
+    itens: list = field(default_factory=list)
+    paginas: dict = field(default_factory=dict, repr=False)
+
+
+def ler_publica(url):
+    if url == CATALOGOS["selectrucks"]:
+        # A resposta traz também os demais fabricantes e todas as páginas.
+        return ler_ficha(url, limite=12 * 1024 * 1024)
+    return ler_ficha(url)
+
+
+def estoque_dinamico(url):
+    verificar_acesso(url)
+    with navegador(empacotado=True) as browser:
+        pagina = browser.new_page()
+        pagina.route(
+            "**/*",
+            lambda r: (
+                r.abort()
+                if r.request.resource_type in ("image", "media", "font")
+                else r.continue_()
+            ),
+        )
+        resposta = pagina.goto(url, wait_until="domcontentloaded", timeout=30000)
+        if resposta and resposta.status in (401, 403, 429):
+            raise PermissionError
+        if not resposta or resposta.status != 200 or pagina.url != url:
+            raise ValueError("Resposta de estoque inválida")
+        pagina.locator(".cards .card a.card-link").first.wait_for(
+            state="attached", timeout=16000
+        )
+        return pagina.content()
+
+
+def pesquisar(
+    fonte, busca, vistos, ler=ler_publica, render=estoque_dinamico, limite=float("inf")
+):
+    visita = Visita(fonte, busca)
+    base = CONSULTAS[fonte][busca]
+
+    def detalhe(url):
+        if monotonic() >= limite:
+            raise TimeoutError
+        html = ler(url)
+        visita.paginas[url] = html
+        return html
+
+    html = render(base) if fonte == "rodoeverton" else ler(base)
+    p = BeautifulSoup(html, "html.parser")
+    if fonte == "napista":
+        termo = FILTROS[busca.removeprefix("marcas/")]
+        consulta = {"termo": termo, "modelos": MODELOS}
+        visita.cartoes, visita.itens = portais_regionais.napista(
+            consulta, p, detalhe, vistos, nacional=True
+        )
+    else:
+        cards = list(ofertas.cartoes(fonte, base, p))
+        visita.cartoes = len(cards)
+        alvos = [(ofertas.modelo(nome), href, nome, card) for href, nome, card in cards]
+        for modelo, href, nome, card in sorted(
+            alvos, key=lambda x: x[0] != ofertas.AXOR
+        ):
+            if modelo not in MODELOS:
+                continue
+            codigo, url = ofertas.endereco(fonte, base, href)
+            if (fonte, codigo) in vistos or url in visita.paginas:
+                continue
+            try:
+                ficha = BeautifulSoup(detalhe(url), "html.parser")
+            except HTTPError as exc:
+                if exc.code not in (404, 410):
+                    raise
+                continue
+            try:
+                r = ofertas.ficha(fonte, url, codigo, nome, card, ficha)
+            except (ValueError, KeyError, AttributeError, IndexError, TypeError):
+                continue
+            visita.itens.append(r)
+    visita.paginas = {r["url"]: visita.paginas[r["url"]] for r in visita.itens}
+    vistos.update((fonte, r["codigo"]) for r in visita.itens)
+    return visita
+
+
+def coletar(feitas, ler=ler_publica, render=estoque_dinamico, janela=145):
+    limite = monotonic() + janela
+    prontas = {(f, b) for f, b, e in feitas if e is None}
+    bloqueadas = {f for f, _, e in feitas if e == "AcessoRestrito"}
+
+    def consultar(fonte):
+        visitas = []
+        vistos = set()
+        for busca in CONSULTAS[fonte]:
+            if monotonic() >= limite:
+                break
+            if (fonte, busca) in prontas:
+                continue
+            try:
+                v = pesquisar(fonte, busca, vistos, ler, render, limite)
+            except (HTTPError, PermissionError) as exc:
+                restrito = isinstance(exc, PermissionError) or exc.code in (
+                    401,
+                    403,
+                    429,
+                )
+                v = Visita(
+                    fonte, busca, erro="AcessoRestrito" if restrito else "HTTPError"
+                )
+            except (
+                OSError,
+                HTTPException,
+                ValueError,
+                AttributeError,
+                KeyError,
+                IndexError,
+                TypeError,
+            ) as exc:
+                v = Visita(fonte, busca, erro=type(exc).__name__)
+            except Exception as exc:
+                # A dependência do navegador só é carregada em tempo de execução.
+                if not type(exc).__module__.startswith("playwright."):
+                    raise
+                v = Visita(fonte, busca, erro=type(exc).__name__)
+            visitas.append(v)
+            if v.erro == "AcessoRestrito":
+                break
+        return visitas
+
+    # Requisições em série por domínio. Os catálogos diretos precedem o marketplace.
+    with ThreadPoolExecutor(len(CONSULTAS)) as pool:
+        grupos = pool.map(consultar, [f for f in CONSULTAS if f not in bloqueadas])
+        return [v for grupo in grupos for v in grupo]
+
+
+def repetida(fonte, r, atuais):
+    if fonte == "rodoeverton" and any(
+        a["fonte"] == "maquinas"
+        and a["codigo"] == r["codigo"]
+        and "/rodoeverton-seminovos/" in a["url"]
+        for a in atuais
+    ):
+        return True
+    return norte_nordeste.repetida(fonte, r, atuais)
+
+
+def salvar(db, dia, visitas, marcador="?"):
+    atuais = list(linhas_dia(db, dia, marcador))
+    if not atuais:
+        raise ValueError("Execute a coleta diária antes da ampliação por marca")
+    segmentos = {r["modelo"]: r["segmento"] for r in ranking()}
+    prontas = {
+        (f, b) for f, b, erro in regional.anteriores(db, dia, marcador) if erro is None
+    }
+    resultado = {}
+    paginas = {}
+    for v in visitas:
+        if (v.fonte, v.busca) in prontas:
+            continue
+        aceitas = []
+        for r in v.itens:
+            if not v.erro and not repetida(v.fonte, r, atuais):
+                aceitas.append(dict(r, segmento=segmentos[r["modelo"]]))
+                atuais.append(dict(r, fonte=v.fonte))
+        b = {"fonte": v.fonte, "busca": v.busca}
+        if not regional.registrar(db, dia, b, v.cartoes, aceitas, v.erro, marcador):
+            continue
+        chave = v.fonte + "/" + v.busca
+        if v.erro:
+            resultado[chave] = "restrito" if v.erro == "AcessoRestrito" else "erro"
+        else:
+            prontas.add((v.fonte, v.busca))
+            resultado[chave] = len(aceitas)
+        paginas.update({r["url"]: v.paginas[r["url"]] for r in aceitas})
+    desmobilizacoes.classificar(db, dia, paginas, marcador)
+    return resultado
+
+
+def nuvem(dia, janela=145):
+    from .postgres import transacao
+
+    with transacao() as db:
+        feitas = regional.anteriores(db, dia, "%s")
+    visitas = coletar(feitas, janela=janela)
+    if not visitas:
+        return {}
+    with transacao() as db:
+        db.execute("SELECT pg_advisory_xact_lock(724001)")
+        return salvar(db, dia, visitas, "%s")
+
+
+def relatorio(db, dia=None, marcador="?"):
+    destino = io.StringIO()
+    writer = csv.writer(destino, lineterminator="\n")
+    writer.writerow(
+        (
+            "dia",
+            "fonte",
+            "busca",
+            "cartoes",
+            "incluidas",
+            "axor_2545s",
+            "modelos_incluidos",
+            "erro",
+            "catalogo",
+        )
+    )
+    filtro = f" AND b.dia={marcador}" if dia else ""
+    linhas = db.execute(
+        f"""
+        SELECT b.dia,b.fonte,b.busca,b.registrado_em,b.cartoes,b.novas,b.erro,o.modelo
+        FROM buscas_regionais b LEFT JOIN ofertas_regionais o USING(dia,fonte,busca,registrado_em)
+        WHERE substr(b.busca,1,7)='marcas/'{filtro}
+        ORDER BY b.dia,b.fonte,b.busca,b.registrado_em,o.codigo
+    """,
+        (dia,) if dia else (),
+    )
+    grupos = {}
+    for data, f, b, t, n, novas, erro, modelo in linhas:
+        modelos = grupos.setdefault((data, f, b, t, n, novas, erro), [])
+        if modelo:
+            modelos.append(modelo)
+    for (data, f, b, _, n, novas, erro), modelos in grupos.items():
+        writer.writerow(
+            (
+                data,
+                f,
+                b,
+                n,
+                novas,
+                modelos.count(ofertas.AXOR),
+                " | ".join(sorted(set(modelos))),
+                erro,
+                CONSULTAS.get(f, {}).get(b, ""),
+            )
+        )
+    return destino.getvalue()

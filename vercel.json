@@ -5,6 +5,10 @@
   "outputDirectory": "public",
   "regions": ["gru1"],
   "functions": {
+    "api/coletas/marcas.py": {
+      "maxDuration": 300,
+      "includeFiles": "{dados/*.csv,openpesados/*.crt,openpesados/navegador/*}"
+    },
     "api/coletas/portais.py": {
       "maxDuration": 300,
       "includeFiles": "{dados/*.csv,openpesados/*.crt,openpesados/navegador/*}"
@@ -27,6 +31,7 @@
     {"path": "/api/regional", "schedule": "0,10,20,30,40,50 13 * * *"},
     {"path": "/api/coletas/portais", "schedule": "0,7,14,21,28,35,42,49 14 * * *"},
     {"path": "/api/desmobilizacoes", "schedule": "18,38 14 * * *"},
+    {"path": "/api/coletas/marcas", "schedule": "10,30 16 * * *"},
     {"path": "/api/empresas", "schedule": "55 14,15 * * *"},
     {"path": "/api/aplicacoes", "schedule": "*/5 15 * * *"},
     {"path": "/api/coleta", "schedule": "0,15,30 12 * * *"}

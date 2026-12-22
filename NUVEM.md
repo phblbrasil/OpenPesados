@@ -56,6 +56,8 @@ Faça o deploy de produção com `vercel deploy --prod` a partir da raiz vincula
 | `/api/painel?csv=ofertas_regionais&dia=2026-12-21` | Somente as fichas adicionais da coleta regional |
 | `/api/painel?csv=triagem_carajas&dia=2026-12-22` | Publicações dos três modelos em Carajás e pistas nacionais por conferir |
 | `/api/painel?csv=terceirizadas&dia=2026-12-22` | Tentativas, volume examinado e resultados dos canais de desmobilização |
+| `/api/coletas/marcas` | Busca complementar de Mercedes-Benz, Scania e Volkswagen com autorização do Cron |
+| `/api/painel?csv=ampliacao_marcas&dia=2026-12-22` | Tentativas, cartões e inclusões por filtro, com coluna para o Axor 2545 S |
 | `/api/coleta` | Verifica a autorização do Cron e busca as fontes ainda pendentes no dia |
 
 A [migração adicional](supabase/migrations/20261221000300_axor.sql) cria as tabelas privadas `buscas_axor` e `ofertas_axor` e a visão `amostra_geral`. O coletor roda às 9h40 de Brasília e retoma fontes pendentes às 9h50. Uma busca concluída com zero resultados é diferente de uma falha de acesso. Para uma base local independente, use `python -m openpesados.axor`. O SQLite passa à versão 6.
@@ -196,3 +198,11 @@ A [rotina protegida](api/desmobilizacoes.py) é chamada todos os dias às 11h18 
 A [gravação](openpesados/desmobilizacoes.py) usa a mesma trava transacional dos portais regionais. A classificação de uso e de vínculo aproveita a resposta já lida, em memória, para as fichas pendentes. A rotina empresarial confere as declarações institucionais. O resultado de uma busca concluída não é reinserido no mesmo dia.
 
 No painel privado, `/api/painel?csv=desmobilizacoes` resume cada tentativa. `/api/painel?csv=triagem_setorial` identifica as fichas e o motivo da decisão. As duas rotas aceitam `&dia=AAAA-MM-DD`. Consulte a [interpretação dos campos](MERCADO.md#catálogos-de-transportadoras-por-setor). Para atualizar a réplica e os relatórios, execute os comandos habituais de sincronização e conferência.
+
+## Busca diária por marca
+
+A [rotina](api/coletas/marcas.py) usa o mesmo segredo das demais coletas. O Cron executa às 13h10 e retoma pendências às 13h30 de Brasília (16h10 e 16h30 UTC). As consultas concluídas, inclusive as que retornam zero, são ignoradas na segunda execução. Um bloqueio de acesso interrompe as demais buscas no domínio pelo resto do dia. Cada domínio tem uma fila em série. A janela para iniciar novas requisições é de 145 segundos por execução. O catálogo dinâmico da Rodoeverton usa o Chromium empacotado no build.
+
+As [29 consultas](openpesados/marcas.py) começam pelos filtros do Axor 2545 S no NaPista. A rotina busca as fichas fora da transação e compara os resultados com a amostra do dia sob a mesma trava dos demais coletores. A classificação de uso e de vínculo aproveita a ficha em memória. As páginas e os textos integrais não são gravados.
+
+O relatório privado `ampliacao_marcas.csv` mostra cada tentativa, o endereço consultado, os cartões examinados e os anúncios incluídos. A coluna `axor_2545s` conta inclusões confirmadas após deduplicação. Confira a coluna `erro` antes de interpretar um zero. Para localizar as fichas, filtre o campo `busca` pelo prefixo `marcas/` em `ofertas_regionais.csv`. Os dados usam as tabelas existentes. A [metodologia](MERCADO.md#ampliação-de-mercedes-benz-scania-e-volkswagen) detalha o recorte e suas limitações.
