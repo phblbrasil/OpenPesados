@@ -12,6 +12,7 @@ from pathlib import Path
 import psycopg
 
 from . import (
+    aplicacoes,
     axor,
     complementares,
     frotistas,
@@ -32,6 +33,7 @@ MIGRACAO_COMPLEMENTARES = MIGRACAO.with_name("20261221000200_complementares.sql"
 MIGRACAO_LOCALIZACAO = MIGRACAO.with_name("20261221000500_localizacao.sql")
 MIGRACAO_REGIONAL = MIGRACAO.with_name("20261221000400_regional.sql")
 MIGRACAO_CARAJAS = MIGRACAO.with_name("20261222000100_carajas.sql")
+MIGRACAO_APLICACOES = MIGRACAO.with_name("20261222000200_aplicacoes.sql")
 MIGRACAO_AXOR = MIGRACAO.with_name("20261221000300_axor.sql")
 MIGRACAO_TOP20 = MIGRACAO.with_name("20261220000300_top20.sql")
 MIGRACAO_PUBLICACOES = MIGRACAO.with_name("20261220000200_publicacoes.sql")
@@ -175,6 +177,11 @@ def migrar(local):
                     regional.inserir("triagem_carajas", "%s"),
                     local.execute("SELECT * FROM triagem_carajas"),
                 )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.aplicacoes')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_APLICACOES.read_text(encoding="utf-8"))
+            aplicacoes.gravar(remoto, local.execute("SELECT * FROM aplicacoes"), "%s")
         conferir(local, remoto)
 
 
@@ -219,7 +226,7 @@ def sincronizar(local):
             f"INSERT INTO publicacoes ({PUBLICACOES}) VALUES (?,?,?,?,?,?,?,?,?)",
             sorted(arquivo - locais),
         )
-        for modulo in (top20, axor, regional, localizacao):
+        for modulo in (top20, axor, regional, localizacao, aplicacoes):
             for tabela in modulo.TABELAS:
                 consulta = f"SELECT * FROM {tabela}"
                 arquivo = set(registros(remoto.execute(consulta)))

@@ -165,3 +165,13 @@ uv run --with-requirements requirements.txt --with playwright==1.63.0 python -m 
 ```
 
 Em seguida, sincronize, confira e gere os agregados como na seção anterior. O histórico guarda os campos estruturados e as referências públicas das ofertas. Os coletores não armazenam HTML, contatos ou imagens.
+
+## Classificação das aplicações
+
+A [migração](supabase/migrations/20261222000200_aplicacoes.sql) cria a tabela privada `aplicacoes` e a visão `amostra_aplicacoes`. O papel da aplicação pode consultar e inserir leituras. A visão usa as permissões de quem consulta. O [leitor](openpesados/descricoes.py) valida o domínio e o formato da URL de cada fonte e limita a análise à descrição da ficha. Só os resultados padronizados, a identificação da ficha, a versão e o momento da leitura são persistidos.
+
+A [rotina protegida](api/aplicacoes.py) executa diariamente a cada cinco minutos das 12h às 12h55 de Brasília, após a coleta regional. Processa primeiro as ofertas mais recentes. Cada chamada abre uma janela de 145 segundos para iniciar consultas em até quatro domínios, uma de cada vez por domínio. Respeita as regras de acesso da fonte. Se o portal negar ou limitar o acesso, suspende o domínio pelo restante do dia. Erros transitórios e restrições voltam à fila no dia seguinte. Uma ficha já processada na mesma versão não exige nova consulta a cada dia em que reaparece.
+
+Para a réplica local, use `python -m openpesados.postgres sincronizar` e `python -m openpesados.postgres conferir`. Para antecipar uma janela na nuvem, use `python -m openpesados.aplicacoes --supabase`. Em uma instalação independente que só usa SQLite, `python -m openpesados.aplicacoes` processa a fila local e regenera os relatórios. Evite gravar resultados independentes na réplica de uma base remota.
+
+Os CSVs privados de [aplicação](MERCADO.md#aplicação-dos-veículos) estão em `/api/painel?csv=amostra_aplicacoes` e `/api/painel?csv=aplicacao_modelos`. Ambos aceitam `&dia=AAAA-MM-DD` para filtrar a data de observação do anúncio.

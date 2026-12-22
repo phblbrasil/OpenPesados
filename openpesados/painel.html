@@ -213,6 +213,8 @@
       <label>UF<select id="uf"></select></label>
       <label>Canal<select id="canal"></select></label>
       <label>Fonte<select id="fonte"></select></label>
+      <label>Aplicação, carga ou implemento<select id="aplicacaoFiltro"></select></label>
+      <label>Evidência de uso<select id="evidenciaFiltro"></select></label>
       <label>Triagem<select id="triagem"><option value="">Todas</option><option value="candidato">Candidato</option><option value="exploratorio">Exploratório</option><option value="sem_preco">Sem preço</option><option value="revisao">Em revisão</option></select></label>
     </div>
     <div class="table"><table aria-label="Ofertas observadas">
@@ -301,6 +303,11 @@
       <div>Com preço exibido<strong id="nValores"></strong><small id="parteValores"></small></div>
       <div>Em revisão<strong id="nRevisao"></strong><small id="parteRevisao"></small></div>
       <div>Frota mapeada<strong id="nFrota"></strong><small id="periodoFrota"></small></div>
+    </div>
+    <div id="usoMercado">
+      <h3>Aplicação dos veículos</h3>
+      <p id="resumoUso"></p>
+      <p id="sinaisUso"></p>
     </div>
     <p id="avisoMercado" role="status" hidden></p>
   </div>
@@ -425,6 +432,9 @@
   <p>Consultamos anúncios de caminhões em concessionárias, revendas e marketplaces. Cada linha registra uma oferta na data da coleta. Um mesmo veículo pode aparecer em várias fontes. O link “Ver oferta” leva ao anúncio de origem, que pode mudar ou sair do ar.</p>
   <h3>Como ler os preços</h3>
   <p>Um preço candidato passou pela triagem inicial do piloto. Um preço exploratório vem da ampliação do Top 20 ou dos frotistas. Quando há informações incompletas ou divergentes, indicamos o motivo da revisão. A ausência de preço não equivale a zero. Os valores são pedidos pelos anunciantes e não comprovam uma venda.</p>
+  <h3>Como identificamos a aplicação</h3>
+  <p>Uma aplicação declarada exige que a descrição relate o uso do veículo. Um implemento especializado pode sugerir uma hipótese. Uma carga ou carroceria, sozinha, não revela a distância percorrida nem o setor do proprietário.</p>
+  <p>A classificação considera longa distância, transporte regional, mineração e operação severa, construção pesada e agronegócio. O painel sinaliza leituras posteriores à data da oferta. Essas informações não alteram preços, medianas ou a curva de depreciação.</p>
   <h3>Quando calculamos a mediana</h3>
   <p>Na aba Mercado, calculamos separadamente a distribuição dos preços pedidos por cada frotista, com pelo menos cinco anúncios comparáveis. A análise nacional considera apenas os preços candidatos do piloto de cavalos mecânicos 6×2 e 6×4. As ofertas exploratórias do Top 20 ficam fora do cálculo. Agrupamos os preços por dia, modelo, tração e ano-modelo. Os demais filtros da aba Ofertas não alteram a análise.</p>
   <p>Usamos apenas ano-modelo explícito e km positivos. Excluímos todas as quilometragens repetidas no grupo e as inferiores a 10 mil km em veículos com dois anos ou mais.</p>
@@ -436,6 +446,8 @@
   <p>Os relatórios incluem toda a base disponível, sem os filtros do painel. Mantenha os arquivos em ambiente privado.</p>
   <div class="downloads">
     <a href="amostra_localizada.csv" download>Todos os anúncios</a>
+    <a href="amostra_aplicacoes.csv" download>Aplicação por anúncio e dia</a>
+    <a href="aplicacao_modelos.csv" download>Aplicação por modelo</a>
     <a href="verificacoes_uf.csv" download>Conferência das UFs</a>
     <a href="ofertas_regionais.csv" download>Ofertas das buscas regionais</a>
     <a href="triagem_carajas.csv" download>Triagem de Carajás</a>
@@ -456,7 +468,18 @@
 const dados = __DADOS__;
 const el = id => document.getElementById(id);
 const nome = f => dados.fontes[f]?.nome || f;
-for (const r of dados.historico) r.canal=dados.fontes[r.fonte]?.canal || 'Outro';
+const evidenciaUso={
+ declarada:'Uso declarado',indicio:'Hipótese',uso_parcial:'Uso parcial',implemento:'Implemento citado',
+ conflito:'Sinais conflitantes',sem_evidencia:'Sem evidência de uso',sem_descricao:'Sem descrição',
+ indisponivel:'Ficha indisponível',divergente:'Ficha divergente',restrita:'Acesso restrito',
+ sem_adaptador:'Fonte sem leitor',erro:'Falha de leitura',pendente:'Leitura pendente'
+};
+for(const r of dados.historico){
+ r.canal=dados.fontes[r.fonte]?.canal || 'Outro';
+ r.aplicacaoFiltro=r.aplicacao||r.hipotese_uso||'Não determinada';
+ r.pistasUso=['implemento','uso_parcial'].includes(r.situacao_uso)?r.evidencia_uso.split(' / '):[];
+ r.evidenciaFiltro=evidenciaUso[r.situacao_uso]||evidenciaUso.pendente;
+}
 const statusNome = {sem_uf:'Sem UF',ano_nao_confirmado:'Ano-modelo a confirmar',lote:'Oferta em lote',sem_sufixo:'Sem sufixo S',sem_tracao:'Tração ausente',tipo_nao_confirmado:'Tipo a confirmar',pendente:'Ficha pendente',
  possivel_duplicata:'Possível duplicata',ficha_divergente:'Ficha divergente',
  candidato:'Candidato',sem_preco:'Sem preço',entrada_ou_parcelas:'Entrada ou parcelas',
@@ -468,7 +491,7 @@ const statusNome = {sem_uf:'Sem UF',ano_nao_confirmado:'Ano-modelo a confirmar',
 const moeda = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:2,maximumFractionDigits:2});
 const numero = new Intl.NumberFormat('pt-BR');
 const percentual = new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
-const campos = ['segmento','tipo_veiculo','modelo','carroceria','tracao','regiao','uf','canal','fonte'];
+const campos = ['segmento','tipo_veiculo','modelo','carroceria','tracao','regiao','uf','canal','fonte','aplicacaoFiltro','evidenciaFiltro'];
 const dias = [...new Set([...dados.coletas,...dados.buscas,...(dados.buscas_axor||[])].map(c=>c.dia))].sort().reverse();
 for(const dia of dias) el('dia').add(new Option(dia.split('-').reverse().join('/'),dia));
 if(!dias.length){
@@ -483,11 +506,34 @@ function opcoes(campo,linhas) {
  for(const v of valores) select.add(new Option(rotulo(v),v));
  if(valores.includes(anterior)) select.value=anterior;
 }
+function opcoesUso(linhas){
+ const select=el('aplicacaoFiltro'), anterior=select.value;
+ select.replaceChildren(new Option('Todas',''));
+ const grupos=[
+   ['Aplicação declarada ou hipótese',linhas.map(r=>r.aplicacaoFiltro),''],
+   ['Carga ou implemento sem aplicação definida',linhas.flatMap(r=>r.pistasUso),'pista:']
+ ];
+ for(const [label,valores,prefixo] of grupos){
+   if(!valores.length)continue;
+   const grupo=document.createElement('optgroup');grupo.label=label;
+   for(const v of [...new Set(valores)].sort((a,b)=>a.localeCompare(b,'pt-BR'))){
+     grupo.append(new Option(v,prefixo+v));
+   }
+   select.append(grupo);
+ }
+ if([...select.options].some(o=>o.value===anterior))select.value=anterior;
+}
+function correspondeFiltro(r,k){
+ const valor=el(k).value;
+ if(k==='aplicacaoFiltro'&&valor.startsWith('pista:'))return r.pistasUso.includes(valor.slice(6));
+ return !valor||r[k]===valor;
+}
 function categoria(r){return ['candidato','exploratorio','sem_preco'].includes(r.status)?r.status:'revisao'}
 function render(){
  const dia=el('dia').value;
  const hoje=dados.historico.filter(r=>r.dia===dia);
- for(const k of ['segmento','tipo_veiculo','modelo','carroceria','tracao','canal','regiao']) opcoes(k,hoje);
+ for(const k of ['segmento','tipo_veiculo','modelo','carroceria','tracao','canal','regiao','evidenciaFiltro']) opcoes(k,hoje);
+ opcoesUso(hoje);
  opcoes('uf',hoje.filter(r=>!el('regiao').value||r.regiao===el('regiao').value));
  el('uf').disabled=el('uf').options.length===1;
  analise(dia);
@@ -495,7 +541,7 @@ function render(){
  renderFrotistas(dia);
  if(ultimoDiaMercado!==dia){ultimoDiaMercado=dia;mercado()}
  opcoes('fonte',hoje.filter(r=>!el('canal').value||r.canal===el('canal').value));
- const amostra=hoje.filter(r=>campos.every(k=>!el(k).value||r[k]===el(k).value)
+ const amostra=hoje.filter(r=>campos.every(k=>correspondeFiltro(r,k))
     && (!el('triagem').value || categoria(r)===el('triagem').value));
  const ativos=[...campos,'triagem'].filter(k=>el(k).value);
  el('ativos').textContent=ativos.length;
@@ -532,6 +578,13 @@ function render(){
    const tipo=document.createElement('small');
    tipo.textContent=[r.segmento,r.tipo_veiculo,r.carroceria].filter(Boolean).join(' · ');
    modelo.append(tipo);
+   const uso=document.createElement('small');
+   uso.className='uso '+(r.situacao_uso||'pendente');
+   const leitura=r.dia_leitura?r.dia_leitura.split('-').reverse().join('/'):'';
+   uso.textContent=[r.evidenciaFiltro,r.aplicacao||r.hipotese_uso,r.evidencia_uso,
+       r.retrospectiva?'Leitura posterior em '+leitura:''].filter(Boolean).join(' · ');
+   if(leitura) uso.title='Classificação em '+leitura+' · Regra '+r.versao_uso;
+   modelo.append(uso);
    const canal=document.createElement('small');canal.textContent=r.canal+(r.uf?' · '+r.uf:'');const origem=cell(nome(r.fonte));origem.append(canal);
    if(r.criterio_uf){
      const detalhe=document.createElement('small');
@@ -776,6 +829,27 @@ function exibirCurva(modelo,dia){
  };
  seletor.onchange();
 }
+function resumoAplicacao(ofertas){
+ const n=ofertas.length;
+ const contaUso=s=>ofertas.filter(r=>r.situacao_uso===s).length;
+ const declaradas=contaUso('declarada'), hipoteses=contaUso('indicio');
+ const parciais=contaUso('uso_parcial'), implementos=contaUso('implemento');
+ const pendentes=contaUso('pendente'), conflitos=contaUso('conflito');
+ el('resumoUso').textContent=n?[
+   'Uso declarado em '+declaradas+' de '+n, 'Hipóteses em '+hipoteses,
+   'Uso parcial em '+parciais,'Apenas implemento em '+implementos,
+   conflitos?'Sinais conflitantes em '+conflitos:'',
+   pendentes?'Leitura pendente em '+pendentes:'',
+   'Sem informação em '+(n-declaradas-hipoteses-parciais-implementos-pendentes-conflitos)
+ ].filter(Boolean).join(' · '):'Sem anúncios deste modelo no dia selecionado.';
+ const sinais=contarPor(ofertas.filter(r=>r.evidencia_uso),
+   r=>r.evidenciaFiltro+' · '+(r.aplicacao||r.hipotese_uso||r.evidencia_uso));
+ el('sinaisUso').textContent=sinais.slice(0,4).map(([nome,n])=>nome+' ('+n+')').join('  /  ');
+ if(ofertas.some(r=>r.retrospectiva)){
+   el('resumoUso').textContent+=' · Inclui leituras posteriores à coleta';
+ }
+ el('sinaisUso').hidden=!sinais.length;
+}
 let ultimoDiaMercado;
 function mercado(){
  const modelo=el('mercadoModelo').value,dia=el('dia').value;
@@ -797,6 +871,7 @@ function mercado(){
  el('abrirModelo').onclick=()=>verModelo(modelo);
  el('nAnuncios').textContent=numero.format(n);
  el('nFontes').textContent=origens.length+(origens.length===1?' fonte':' fontes')+' · '+dia.split('-').reverse().join('/');
+ resumoAplicacao(ofertas);
  el('nValores').textContent=numero.format(precos);
  el('parteValores').textContent=n?taxa.format(precos/n)+' da amostra':'Sem observação';
  el('nRevisao').textContent=numero.format(revisar);

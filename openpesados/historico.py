@@ -38,6 +38,8 @@ VISOES = (
     "ofertas_axor",
     "amostra_regional",
     "amostra_localizada",
+    "amostra_aplicacoes",
+    "aplicacoes",
     "verificacoes_uf",
     "buscas_regionais",
     "ofertas_regionais",
@@ -94,7 +96,10 @@ def conectar(caminho=BANCO):
     if versao in range(9):
         sql = Path(__file__).with_name("carajas.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
-    elif versao != 9:
+    if versao in range(10):
+        sql = Path(__file__).with_name("aplicacoes.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    elif versao != 10:
         db.close()
         raise ValueError("Versão de banco incompatível")
     return db
@@ -254,7 +259,7 @@ def painel(db, pasta):
         "coletas": "SELECT dia, fonte, origem, erro FROM coletas ORDER BY id",
         "publicacoes": "SELECT fonte, codigo, modelo, publicado_em, consultado_em FROM publicacoes ORDER BY publicado_em",
         "historico": """SELECT h.*, v.variacao_brl, v.dia_anterior
-            FROM amostra_localizada h LEFT JOIN variacoes v USING (fonte, codigo, dia)
+            FROM amostra_aplicacoes h LEFT JOIN variacoes v USING (fonte, codigo, dia)
             ORDER BY modelo, tracao, ano_informado DESC, km""",
     }.items():
         cursor = db.execute(consulta)
@@ -266,6 +271,7 @@ def painel(db, pasta):
 
 
 def exportar(db, pasta=LOCAL / "relatorios"):
+    from .aplicacoes import relatorio as resumo_uso
     from .terceirizadas import relatorio
 
     pasta.mkdir(parents=True, exist_ok=True)
@@ -276,7 +282,7 @@ def exportar(db, pasta=LOCAL / "relatorios"):
         with temporario.open("w", encoding="utf-8", newline="") as f:
             writer = csv.writer(f, lineterminator="\n")
             campos = [campo[0] for campo in cursor.description]
-            if tabela == "amostra_localizada":
+            if tabela in ("amostra_localizada", "amostra_aplicacoes"):
                 from .analise import escrever_amostra
 
                 escrever_amostra(writer, campos, cursor)
@@ -284,6 +290,9 @@ def exportar(db, pasta=LOCAL / "relatorios"):
                 writer.writerow(campos)
                 writer.writerows(cursor)
         temporario.replace(destino)
+    tmp = pasta / "aplicacao_modelos.tmp"
+    tmp.write_text(resumo_uso(db), encoding="utf-8")
+    tmp.replace(pasta / "aplicacao_modelos.csv")
     tmp = pasta / "terceirizadas.tmp"
     tmp.write_text(relatorio(db), encoding="utf-8")
     tmp.replace(pasta / "terceirizadas.csv")

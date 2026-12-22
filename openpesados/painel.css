@@ -95,7 +95,7 @@ main.limite { margin-top:-31px;position:relative }
 #limpar:disabled { color:#637489 }
 .primario { background:var(--petroleo);color:white;padding:0 15px;min-height:38px;font-size:13px;margin-left:auto }
 .primario:hover { background:#00594f }
-#filtros { display:grid;grid-template-columns:1fr 1fr 1.28fr 1.25fr .85fr;gap:12px;margin:14px 22px 0 }
+#filtros { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 22px 0 }
 .resultados .table { margin-top:20px }
 label { display:grid;min-width:0;gap:6px;font-size:12px;color:#40586e;font-weight:750 }
 select {
@@ -122,6 +122,11 @@ td:nth-child(4),td:nth-child(5) { white-space:nowrap }
 #ofertas td:nth-child(5),#analise td:nth-child(4) { font-weight:800 }
 #analise td:nth-child(4) { color:var(--petroleo) }
 #analise td:nth-child(5) { white-space:normal }
+#usoMercado { margin-top:16px;padding-top:16px;border-top:1px solid #dce4ec }
+#usoMercado h3 { margin:0;font-size:14px }
+#usoMercado p { margin:5px 0 0;line-height:1.65;font-size:13px }
+#sinaisUso,td small.uso.declarada { color:var(--petroleo);font-weight:700 }
+td small.uso.indicio { color:#865113;font-weight:700 }
 td:first-child small { white-space:normal;max-width:287px }
 td small { display:block;color:var(--secundario);font-size:12px;margin-top:2px;font-weight:550 }
 tbody tr:hover { background:#f5fbfa }
@@ -185,7 +190,7 @@ dialog p { margin-top:9px }
   .metricas { gap:7px;grid-template-columns:1fr 1.2fr 1fr 1fr 1fr }
   .metrica small { font-size:12px }
   .metrica strong { font-size:25px }
-  #filtros { grid-template-columns:repeat(5,minmax(0,1fr)) }
+  #filtros { grid-template-columns:repeat(3,minmax(0,1fr)) }
 }
 @media (max-width:850px) {
   .resultados .table,.quadro.table { overflow:visible }

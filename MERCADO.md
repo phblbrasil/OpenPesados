@@ -185,3 +185,33 @@ O [planejador](openpesados/buscas_regionais.py) ordena as buscas de cada fonte p
 As [rotas por versão](dados/rotas_regionais.csv) usam filtros publicados pelo [Máquinas de Construção](https://www.maquinasdeconstrucao.com.br/) e pelo [Trucadão](https://www.trucadao.com.br/). Para filtros estaduais do primeiro portal, a prioridade mínima é 0,5 fora do Norte e Nordeste. Nessas duas regiões basta uma lacuna positiva. A rotina também verifica catálogos estaduais do [MF Rural](https://www.mfrural.com.br/) e do [NaPista](https://napista.com.br/busca/pesados/ba) e a localização declarada no catálogo da [Salvador Seminovos](https://salvadorseminovos.com.br/equipamentos/). A disponibilidade de rotas e versões varia. Cada rodada cobre as páginas definidas no código, sem garantia de esgotar os estoques.
 
 A [coleta regional](openpesados/regional.py) limita as entradas de cada modelo e UF ao arredondamento para cima da prioridade anterior à rodada. Desconta o que entrou em tentativas anteriores no mesmo dia. Evita repetir códigos de catálogos compartilhados e, a partir de 10 mil km, retém fora da ampliação prováveis republicações com modelo, ano e quilometragem iguais. Pode haver falsos positivos, assim como veículos repetidos com códigos ou dados diferentes. As novas observações ficam fora das medianas do piloto e da curva de depreciação.
+
+## Aplicação dos veículos
+
+O [classificador](openpesados/uso.py) usa a descrição individual das fichas do Top 20 e dos três modelos complementares. Considera cinco aplicações e separa o relato do anunciante de uma hipótese. O nome do vendedor, o município, o modelo, a tração e a quilometragem não entram nas regras.
+
+| Aplicação | Exemplo de relato de uso |
+| --- | --- |
+| Rodoviária de longa distância | Rodava em viagens longas |
+| Transporte regional | Trabalhava em entregas urbanas |
+| Mineração e operação severa | Transportava minério |
+| Construção pesada | Trabalhou em terraplenagem |
+| Agronegócio | Transportava grãos |
+
+Os exemplos são sintéticos. Cada ficha recebe uma situação. A coluna `aplicacao` só é preenchida para um relato explícito de uso. A declaração é do anunciante e pode conter erros. O classificador descarta expressões promocionais, negações e referências comerciais reconhecidas nas regras. Quando há várias aplicações declaradas, marca conflito e deixa a classe em aberto.
+
+- Uma betoneira ou um graneleiro sugerem hipóteses de construção ou agro, registradas em `hipotese_uso`. Uma caçamba sozinha permite identificar o implemento, sem distinguir construção, mineração e outras operações.
+- O relato de transporte em tanque indica uso parcial. Sem informação adicional, ainda não sabemos se a rota era regional ou de longa distância. Uma menção ao implemento sem relato de uso fica em uma categoria separada.
+- Uma descrição sem evidência reconhecida difere de uma ficha sem descrição. Acesso restrito, ficha indisponível ou divergente, fonte sem leitor, erro e leitura pendente também são identificados separadamente.
+
+No painel privado, **Ofertas** filtra por aplicação, carga ou implemento e pelo tipo de evidência. **Mercado** mostra a cobertura do modelo no dia. A classificação não altera os critérios de preço ou a curva de depreciação. A falta de descrição varia entre fontes e pode enviesar uma comparação por uso.
+
+### Como interpretar o histórico
+
+A coleta inicial não armazenava os textos livres. A [rotina](openpesados/aplicacoes.py) consulta a URL original e associa a leitura mais recente da versão mais alta à mesma fonte, código, URL, modelo e ano informado. A descrição pode ter mudado. O campo `retrospectiva=1` identifica uma leitura posterior ao dia da oferta. Para um estudo que use apenas informação disponível no dia, exclua essas leituras. O dia da leitura não informa a data de uso do veículo.
+
+O relatório privado `amostra_aplicacoes.csv` preserva cada observação diária com UF, região, situação, evidência padronizada e data da consulta. O resumo `aplicacao_modelos.csv` conta uma vez cada par de portal e código pela observação mais recente do recorte. Inclui os 23 modelos, mesmo sem anúncios. As colunas por classe detalham os totais de declarações e hipóteses. Um veículo anunciado em dois portais ainda pode aparecer duas vezes.
+
+A primeira conferência em 22/12/2026 abrangeu 1.102 anúncios distintos em 37 fontes, presentes em 22 modelos. O Axor 2545 S ainda não tinha oferta. Das 803 descrições com texto, 10 sugeriram uma aplicação, 48 trouxeram uso parcial, 130 citaram apenas um implemento e 615 ficaram sem evidência reconhecida. Nenhuma relatou uso inequívoco em uma das cinco classes. As outras 299 fichas ficaram sem descrição acessível ou verificável. Esses números registram o primeiro lote e mudam com as coletas.
+
+Para propor uma regra, acrescente exemplos sintéticos positivos e negativos aos [testes](tests/test_aplicacoes.py). Atualize `VERSAO` ao mudar o significado das regras ou a extração. A nova leitura preserva o resultado anterior no histórico de classificações.

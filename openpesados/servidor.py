@@ -15,7 +15,7 @@ from .historico import ESTOQUE, FUSO, VISOES
 from .postgres import coletar, registros, transacao
 from .terceirizadas import relatorio as relatorio_terceirizadas
 
-RELATORIOS = (*VISOES, "terceirizadas")
+RELATORIOS = (*VISOES, "terceirizadas", "aplicacao_modelos")
 
 
 def autorizado(header):
@@ -60,7 +60,7 @@ def painel(db, dia=None):
         db.execute(
             """
         SELECT h.*, v.variacao_brl, v.dia_anterior
-        FROM amostra_localizada h LEFT JOIN variacoes v USING (fonte,codigo,dia)
+        FROM amostra_aplicacoes h LEFT JOIN variacoes v USING (fonte,codigo,dia)
         WHERE h.dia=%s ORDER BY modelo,tracao,ano_informado DESC,km
     """,
             (dia,),
@@ -105,6 +105,8 @@ def relatorio(db, tabela, dia=None):
                 "amostra_expandida",
                 "amostra_regional",
                 "amostra_localizada",
+                "amostra_aplicacoes",
+                "aplicacao_modelos",
                 "verificacoes_uf",
                 "buscas_regionais",
                 "ofertas_regionais",
@@ -118,6 +120,10 @@ def relatorio(db, tabela, dia=None):
             or date.fromisoformat(dia).isoformat() != dia
         ):
             raise ValueError("Filtro inválido")
+    if tabela == "aplicacao_modelos":
+        from .aplicacoes import relatorio as resumo_uso
+
+        return resumo_uso(db, dia, "%s")
     if tabela == "terceirizadas":
         return relatorio_terceirizadas(db, dia, "%s")
     if dia is not None:
@@ -129,7 +135,7 @@ def relatorio(db, tabela, dia=None):
     destino = io.StringIO()
     writer = csv.writer(destino, lineterminator="\n")
     campos = [c.name for c in consulta.description]
-    if tabela == "amostra_localizada":
+    if tabela in ("amostra_localizada", "amostra_aplicacoes"):
         from .analise import escrever_amostra
 
         escrever_amostra(writer, campos, registros(consulta))
