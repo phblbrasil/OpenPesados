@@ -125,7 +125,11 @@ td:nth-child(4),td:nth-child(5) { white-space:nowrap }
 #usoMercado { margin-top:16px;padding-top:16px;border-top:1px solid #dce4ec }
 #usoMercado h3 { margin:0;font-size:14px }
 #usoMercado p { margin:5px 0 0;line-height:1.65;font-size:13px }
-#sinaisUso,td small.uso.declarada { color:var(--petroleo);font-weight:700 }
+#usoMercado p+h3 { margin-top:14px }
+.origemFrota { max-width:287px;white-space:normal;color:var(--petroleo);font-weight:700;font-size:12px;margin-top:5px }
+.origemFrota summary { cursor:pointer }
+.origemFrota a { font-size:12px;margin-top:4px }
+#contextoVinculo,#sinaisUso,td small.uso.declarada { color:var(--petroleo);font-weight:700 }
 td small.uso.indicio { color:#865113;font-weight:700 }
 td:first-child small { white-space:normal;max-width:287px }
 td small { display:block;color:var(--secundario);font-size:12px;margin-top:2px;font-weight:550 }

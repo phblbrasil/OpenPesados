@@ -40,6 +40,8 @@ class Apresentacao(unittest.TestCase):
             self.assertIn("historico.csv", links)
             self.assertIn("terceirizadas.csv", links)
             self.assertIn("amostra_aplicacoes.csv", links)
+            self.assertIn("amostra_vinculos.csv", links)
+            self.assertIn("perfis_empresas.csv", links)
             self.assertIn("aplicacao_modelos.csv", links)
             self.assertTrue(all((pasta / link).is_file() for link in links))
 
@@ -50,6 +52,8 @@ class Apresentacao(unittest.TestCase):
         self.assertIn("/api/painel?csv=historico", links)
         self.assertIn("/api/painel?csv=terceirizadas", links)
         self.assertIn("/api/painel?csv=amostra_aplicacoes", links)
+        self.assertIn("/api/painel?csv=amostra_vinculos", links)
+        self.assertIn("/api/painel?csv=perfis_empresas", links)
         self.assertIn("/api/painel?csv=aplicacao_modelos", links)
         permitidas = {*historico.VISOES, "terceirizadas", "aplicacao_modelos"}
         self.assertLessEqual(links, {f"/api/painel?csv={v}" for v in permitidas})

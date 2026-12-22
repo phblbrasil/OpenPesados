@@ -175,3 +175,14 @@ A [rotina protegida](api/aplicacoes.py) executa diariamente a cada cinco minutos
 Para a réplica local, use `python -m openpesados.postgres sincronizar` e `python -m openpesados.postgres conferir`. Para antecipar uma janela na nuvem, use `python -m openpesados.aplicacoes --supabase`. Em uma instalação independente que só usa SQLite, `python -m openpesados.aplicacoes` processa a fila local e regenera os relatórios. Evite gravar resultados independentes na réplica de uma base remota.
 
 Os CSVs privados de [aplicação](MERCADO.md#aplicação-dos-veículos) estão em `/api/painel?csv=amostra_aplicacoes` e `/api/painel?csv=aplicacao_modelos`. Ambos aceitam `&dia=AAAA-MM-DD` para filtrar a data de observação do anúncio.
+
+## Automação de vínculos empresariais
+
+A [migração dos vínculos](supabase/migrations/20261222000300_vinculos.sql) acrescenta duas tabelas privadas com controle por linha e uma visão com privilégios do consulente. A cópia SQLite passa à versão 11. A aplicação pode ler e inserir registros. A sincronização verifica a igualdade das tabelas e da visão.
+
+- A rota protegida [empresas](api/empresas.py) consulta os perfis às 11h55 de Brasília. Às 12h55 retoma perfis que ficaram pendentes. A janela de 130 segundos limita o início de requisições. Um bloqueio suspende aquele domínio na rodada e erros registrados voltam na atualização diária seguinte.
+- A rotina [aplicacoes](api/aplicacoes.py) reúne as duas filas antes de abrir uma ficha. Uma mesma leitura atende à aplicação e ao vínculo. Cada fila mantém versão independente e só recebe o que ainda falta. A identificação usa fonte, código, modelo, URL e ano. Uma indisponibilidade do cadastro não descarta a classificação textual.
+- A validação de CNPJ consulta apenas empresas do catálogo e reaproveita a resposta do IBGE para a mesma subclasse na rodada. A persistência exclui descrições originais, documentos pessoais, quadro societário, dados de contato e identificadores de circulação.
+- Os relatórios privados `amostra_vinculos`, `perfis_empresas` e `aplicacao_modelos` estão disponíveis em `/api/painel?csv=NOME` e aceitam `&dia=AAAA-MM-DD`. O dia em `perfis_empresas` é o da verificação. Nas duas outras consultas é o dia da oferta.
+
+O comando `python -m openpesados.aplicacoes --supabase` antecipa as duas rotinas. Para acrescentar uma empresa, valide a página institucional e o CNPJ publicado quando disponível, cadastre os endereços em [empresas.py](openpesados/empresas.py) e confira a chave da loja em [vinculos.py](openpesados/vinculos.py). Quando mudar a identificação das ofertas, incremente a versão de vínculos e acrescente [testes sintéticos](tests/test_vinculos.py). A primeira leitura de cada versão é preservada.

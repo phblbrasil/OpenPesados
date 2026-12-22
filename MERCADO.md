@@ -215,3 +215,29 @@ O relatório privado `amostra_aplicacoes.csv` preserva cada observação diária
 A primeira conferência em 22/12/2026 abrangeu 1.102 anúncios distintos em 37 fontes, presentes em 22 modelos. O Axor 2545 S ainda não tinha oferta. Das 803 descrições com texto, 10 sugeriram uma aplicação, 48 trouxeram uso parcial, 130 citaram apenas um implemento e 615 ficaram sem evidência reconhecida. Nenhuma relatou uso inequívoco em uma das cinco classes. As outras 299 fichas ficaram sem descrição acessível ou verificável. Esses números registram o primeiro lote e mudam com as coletas.
 
 Para propor uma regra, acrescente exemplos sintéticos positivos e negativos aos [testes](tests/test_aplicacoes.py). Atualize `VERSAO` ao mudar o significado das regras ou a extração. A nova leitura preserva o resultado anterior no histórico de classificações.
+
+## Origem de frota, proprietário citado e atividade econômica
+
+A [regra de vínculo](openpesados/vinculos.py) usa a mesma ficha da classificação por aplicação. A [consulta empresarial](openpesados/empresas.py) verifica um conjunto público de empresas, com endereços e identificadores conhecidos. A [consulta da Senatran](https://www.gov.br/pt-br/servicos/consultar-dados-de-veiculo-na-base-renavam) exige a identificação do proprietário como entrada. A base agregada de frota por UF não identifica titulares individuais.
+
+**Como ler os resultados**
+
+- Uma empresa pode aparecer como proprietária anterior citada ou compradora original declarada. Para a segunda situação, é preciso que a ficha cite a empresa, a compra zero km e a condição de único dono e que a identificação da loja confira. Isso não comprova uma transferência.
+- Uma declaração de frota pode vir da própria ficha ou de um canal que declare a origem dos veículos ofertados. Os registros sem nome permanecem separados. A menção a um fornecedor ou a expressão “único dono”, isoladamente, não identifica um proprietário.
+- Uma desmobilização indica uma oferta de saída ou renovação de frota. A oferta pode continuar ativa. A contagem inclui frotas sem nome e pode se sobrepor às anteriores.
+- No marketplace, o identificador, o nome e o caminho público da loja precisam coincidir. A categoria “Só canal de venda” exclui esses anúncios das contagens de frota identificada. A [Rodolatina aceita consignações](https://rodolatinaseminovos.com.br/consignado/), por exemplo.
+- O CNPJ é da entidade empresarial de referência, que pode ser a comercializadora do grupo. A rotina confere o número no site empresarial, verifica razão social e situação ativa na [BrasilAPI](https://brasilapi.com.br/docs#tag/CNPJ) e compara o código e a descrição da atividade principal com a [CNAE do IBGE](https://servicodados.ibge.gov.br/api/v2/cnae/subclasses/4930202). Divergências deixam o CNAE em branco. Nunca se procura uma pessoa pelo nome, placa ou número do Renavam.
+
+**Como a informação afeta a classificação**
+
+A [Unidas](https://seminovospesados.unidas.com.br/faq/o-que-e-a-unidas-seminovos-pesados) e o [Grupo Salvador](https://salvadorseminovos.com.br/sobre-nos/) informam a origem de seus estoques. Ainda pode faltar informação sobre a atividade do cliente que operava o veículo. O CNAE de uma locadora ou revendedora não define a aplicação de um caminhão.
+
+O campo `contexto_operacional` só entra quando há vínculo direto declarado na ficha e uma atividade econômica compatível. Uma transportadora de cargas pode atuar em diferentes distâncias. A [Via Dupla](https://seminovos.viadupla.com/sobre) declara a aquisição de sua frota zero km e [atende mais de um segmento](https://viadupla.com/). O CNAE de produtos perigosos não identifica a carga de uma unidade. O contexto tem filtro próprio em Ofertas e preserva a classificação por descrição, inclusive conflitos. Nenhum sinal de frota altera a mediana ou a curva.
+
+### Conferência de 22/12/2026
+
+No recorte de 1.106 anúncios distintos por portal e código, a análise identificou a frota em 24 anúncios de sete modelos. Sete tinham declaração individual e 17 tinham origem declarada pelo canal. Uma das sete fichas citou a compradora original. Outras 218 identificaram somente o canal. Houve 25 sinais de desmobilização, incluindo dois sem nome da empresa. As contagens se sobrepõem.
+
+Os sete cadastros validados entre as onze fontes empresariais deram contexto econômico a 228 anúncios. Destes, 207 tinham apenas vínculo comercial. Em três casos houve informação suficiente para acrescentar contexto operacional à oferta. O relatório inclui os 23 modelos, mesmo sem oferta. Essa cobertura parcial não estima a participação de cada atividade no mercado de usados.
+
+No CSV `amostra_vinculos.csv`, consulte `vinculo`, `evidencia_vinculo`, `fonte_empresa`, `fonte_cadastro` e as respectivas datas. A consulta usa o perfil mais recente, e `vinculo_posterior=1` indica informação posterior ao dia da oferta. Para reconstruir o que se conhecia na data, confira também `retrospectiva` e as leituras originais. A contagem de anúncios distintos segue a mesma convenção do relatório por modelo.

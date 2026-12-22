@@ -39,6 +39,9 @@ VISOES = (
     "amostra_regional",
     "amostra_localizada",
     "amostra_aplicacoes",
+    "amostra_vinculos",
+    "perfis_empresas",
+    "vinculos_frota",
     "aplicacoes",
     "verificacoes_uf",
     "buscas_regionais",
@@ -99,7 +102,10 @@ def conectar(caminho=BANCO):
     if versao in range(10):
         sql = Path(__file__).with_name("aplicacoes.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
-    elif versao != 10:
+    if versao in range(11):
+        sql = Path(__file__).with_name("vinculos.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    elif versao != 11:
         db.close()
         raise ValueError("Versão de banco incompatível")
     return db
@@ -259,7 +265,7 @@ def painel(db, pasta):
         "coletas": "SELECT dia, fonte, origem, erro FROM coletas ORDER BY id",
         "publicacoes": "SELECT fonte, codigo, modelo, publicado_em, consultado_em FROM publicacoes ORDER BY publicado_em",
         "historico": """SELECT h.*, v.variacao_brl, v.dia_anterior
-            FROM amostra_aplicacoes h LEFT JOIN variacoes v USING (fonte, codigo, dia)
+            FROM amostra_vinculos h LEFT JOIN variacoes v USING (fonte, codigo, dia)
             ORDER BY modelo, tracao, ano_informado DESC, km""",
     }.items():
         cursor = db.execute(consulta)
@@ -282,7 +288,11 @@ def exportar(db, pasta=LOCAL / "relatorios"):
         with temporario.open("w", encoding="utf-8", newline="") as f:
             writer = csv.writer(f, lineterminator="\n")
             campos = [campo[0] for campo in cursor.description]
-            if tabela in ("amostra_localizada", "amostra_aplicacoes"):
+            if tabela in (
+                "amostra_localizada",
+                "amostra_aplicacoes",
+                "amostra_vinculos",
+            ):
                 from .analise import escrever_amostra
 
                 escrever_amostra(writer, campos, cursor)

@@ -193,7 +193,7 @@ def extrair(r, pagina):
     return texto(bloco) if bloco else ""
 
 
-def avaliar(r, ler=ler_ficha):
+def avaliar(r, ler=ler_ficha, ao_extrair=None):
     try:
         if not validar_url(r):
             return Resultado("sem_adaptador")
@@ -203,4 +203,6 @@ def avaliar(r, ler=ler_ficha):
         return Resultado("divergente")
     if descricao is None:
         return Resultado("indisponivel")
+    if ao_extrair:
+        ao_extrair(r, pagina, descricao)
     return classificacao(descricao)

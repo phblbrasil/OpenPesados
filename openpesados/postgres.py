@@ -34,6 +34,7 @@ MIGRACAO_LOCALIZACAO = MIGRACAO.with_name("20261221000500_localizacao.sql")
 MIGRACAO_REGIONAL = MIGRACAO.with_name("20261221000400_regional.sql")
 MIGRACAO_CARAJAS = MIGRACAO.with_name("20261222000100_carajas.sql")
 MIGRACAO_APLICACOES = MIGRACAO.with_name("20261222000200_aplicacoes.sql")
+MIGRACAO_VINCULOS = MIGRACAO.with_name("20261222000300_vinculos.sql")
 MIGRACAO_AXOR = MIGRACAO.with_name("20261221000300_axor.sql")
 MIGRACAO_TOP20 = MIGRACAO.with_name("20261220000300_top20.sql")
 MIGRACAO_PUBLICACOES = MIGRACAO.with_name("20261220000200_publicacoes.sql")
@@ -182,6 +183,14 @@ def migrar(local):
         ).fetchone()[0]:
             remoto.execute(MIGRACAO_APLICACOES.read_text(encoding="utf-8"))
             aplicacoes.gravar(remoto, local.execute("SELECT * FROM aplicacoes"), "%s")
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.vinculos_frota')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_VINCULOS.read_text(encoding="utf-8"))
+            for tabela in ("perfis_empresas", "vinculos_frota"):
+                aplicacoes.gravar(
+                    remoto, local.execute(f"SELECT * FROM {tabela}"), "%s", tabela
+                )
         conferir(local, remoto)
 
 
