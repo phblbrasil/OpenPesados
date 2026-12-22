@@ -13,6 +13,9 @@ from .anuncios import catalogo
 from .apresentacao import montar_painel
 from .historico import ESTOQUE, FUSO, VISOES
 from .postgres import coletar, registros, transacao
+from .terceirizadas import relatorio as relatorio_terceirizadas
+
+RELATORIOS = (*VISOES, "terceirizadas")
 
 
 def autorizado(header):
@@ -85,11 +88,11 @@ def painel(db, dia=None):
         "historico": linhas,
         "diaServidor": dia,
     }
-    return montar_painel(dados, visoes_remotas=VISOES)
+    return montar_painel(dados, visoes_remotas=RELATORIOS)
 
 
 def relatorio(db, tabela, dia=None):
-    if tabela not in VISOES:
+    if tabela not in RELATORIOS:
         raise ValueError("Relatório desconhecido")
     if dia is not None:
         from datetime import date
@@ -106,6 +109,7 @@ def relatorio(db, tabela, dia=None):
                 "buscas_regionais",
                 "ofertas_regionais",
                 "triagem_carajas",
+                "terceirizadas",
                 "amostra_geral",
                 "ofertas_axor",
                 "buscas_axor",
@@ -114,6 +118,9 @@ def relatorio(db, tabela, dia=None):
             or date.fromisoformat(dia).isoformat() != dia
         ):
             raise ValueError("Filtro inválido")
+    if tabela == "terceirizadas":
+        return relatorio_terceirizadas(db, dia, "%s")
+    if dia is not None:
         consulta = db.execute(
             f"SELECT * FROM {tabela} WHERE dia=%s ORDER BY 1, 2, 3", (dia,)
         )

@@ -266,6 +266,8 @@ def painel(db, pasta):
 
 
 def exportar(db, pasta=LOCAL / "relatorios"):
+    from .terceirizadas import relatorio
+
     pasta.mkdir(parents=True, exist_ok=True)
     for tabela in VISOES:
         cursor = db.execute(f"SELECT * FROM {tabela} ORDER BY 1, 2, 3")
@@ -282,6 +284,9 @@ def exportar(db, pasta=LOCAL / "relatorios"):
                 writer.writerow(campos)
                 writer.writerows(cursor)
         temporario.replace(destino)
+    tmp = pasta / "terceirizadas.tmp"
+    tmp.write_text(relatorio(db), encoding="utf-8")
+    tmp.replace(pasta / "terceirizadas.csv")
     painel(db, pasta)
 
 

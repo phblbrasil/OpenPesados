@@ -10,7 +10,7 @@ from xml.etree import ElementTree
 
 from bs4 import BeautifulSoup
 
-from . import carajas, historico, localizacao, para, regional
+from . import carajas, historico, localizacao, para, regional, terceirizadas
 from .amostragem import base_frota, linhas_dia
 from .estoques import sessao
 from .fontes import verificar_acesso
@@ -22,6 +22,7 @@ from .ranking import ranking
 from .vitrines import CAVALO, INDEFINIDO, RIGIDO
 
 QT = "https://querotruck.com.br/"
+CARAJAS = carajas.CONSULTAS | terceirizadas.CONSULTAS
 SCV = "https://www.socaminhoesvirtual.com.br/"
 TRACBEL = "https://seminovos.tracbel.com.br/arrematar/veiculos"
 AVANTHY = "https://www.avanthycaminhoes.com.br/semi-novos"
@@ -335,7 +336,7 @@ def plano(cartoes):
     yield "tracbel", "FH 540"
     yield "scvirtual", "Norte e Nordeste"
     yield from para.CONSULTAS
-    yield from carajas.CONSULTAS
+    yield from CARAJAS
     for uf in UFS:
         for fonte in ("tiaomaquinas", "popagro", "napista"):
             yield fonte, "catalogo/" + uf
@@ -351,6 +352,8 @@ def plano(cartoes):
 def pesquisar(fonte, busca, ler, render, vistos):
     from .pracas import estadual
 
+    if (fonte, busca) in terceirizadas.CONSULTAS:
+        return terceirizadas.pesquisar(fonte, busca, ler)
     if (fonte, busca) in carajas.CONSULTAS:
         return carajas.pesquisar(fonte, busca, ler, render)
     if (fonte, busca) in para.CONSULTAS:
@@ -418,11 +421,21 @@ def coletar(
                 aba = browser.new_page()
             return renderizar(aba, url)
 
-        roteiro = carajas.CONSULTAS if somente_carajas else plano(cartoes)
+        roteiro = CARAJAS if somente_carajas else plano(cartoes)
         for fonte, busca in roteiro:
             if (fonte, busca) in cartoes or fonte in suspensas:
                 continue
             chave = fonte + "/" + busca
+            # Uma leitura integral da SOLD envolve dezenas de páginas. Se a
+            # janela já está curta, avançar nos demais filtros sem reiniciá-la.
+            if (
+                fonte == "todosleiloes"
+                and fim
+                and resultado
+                and fim - monotonic() < 120
+            ):
+                resultado[chave] = "pendente"
+                continue
             # Se uma ficha falhar, ainda precisamos rever o lote inteiro em outra janela.
             lote = vistos.copy()
             try:
@@ -532,20 +545,26 @@ def importar(db, dia, coletas, marcador="?"):
             continue
         aceitas = []
         triagem = []
-        municipal = (fonte, busca) in carajas.CONSULTAS
+        municipal = (fonte, busca) in CARAJAS
         for r in itens:
             if municipal:
-                if r["modelo"] not in (para.XF, para.METEOR, para.AXOR):
+                if (
+                    r["modelo"] not in (para.XF, para.METEOR, para.AXOR)
+                    or fonte == "locar"
+                    or r["modelo"] == para.AXOR
+                    and r.get("tracao") != "6x4"
+                ):
+                    continue
+                if fonte in ("ativosvale", "mapadoleilao", "todosleiloes") and r.get(
+                    "motivo"
+                ) not in ("lote", "verificar_local"):
                     continue
                 if r.get("motivo") in ("lote", "verificar_local", "ficha_incompleta"):
                     triagem.append(r)
                     continue
                 if (
-                    fonte in ("ativosvale", "mapadoleilao")
-                    or r.get("uf") != "PA"
+                    r.get("uf") != "PA"
                     or r.get("municipio") not in carajas.CIDADES.values()
-                    or r["modelo"] == para.AXOR
-                    and r.get("tracao") != "6x4"
                 ):
                     continue
             if (fonte, busca) in para.CONSULTAS and r["uf"] != "PA":

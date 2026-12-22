@@ -55,6 +55,7 @@ Faça o deploy de produção com `vercel deploy --prod` a partir da raiz vincula
 | `/api/painel?csv=buscas_regionais&dia=2026-12-21` | Histórico de tentativas, cartões lidos, inclusões e erros |
 | `/api/painel?csv=ofertas_regionais&dia=2026-12-21` | Somente as fichas adicionais da coleta regional |
 | `/api/painel?csv=triagem_carajas&dia=2026-12-22` | Publicações dos três modelos em Carajás e pistas nacionais por conferir |
+| `/api/painel?csv=terceirizadas&dia=2026-12-22` | Tentativas, volume examinado e resultados dos canais de desmobilização |
 | `/api/coleta` | Verifica a autorização do Cron e busca as fontes ainda pendentes no dia |
 
 A [migração adicional](supabase/migrations/20261221000300_axor.sql) cria as tabelas privadas `buscas_axor` e `ofertas_axor` e a visão `amostra_geral`. O coletor roda às 9h40 de Brasília e retoma fontes pendentes às 9h50. Uma busca concluída com zero resultados é diferente de uma falha de acesso. Para uma base local independente, use `python -m openpesados.axor`. O SQLite passa à versão 6.
@@ -121,13 +122,18 @@ O campo `cartoes` mede o volume examinado por filtro, incluindo outras versões,
 
 Antes de publicar a função, aplique a [migração de Carajás](supabase/migrations/20261222000100_carajas.sql) com o procedimento de carga e conferência. A tabela privada `triagem_carajas` vincula cada publicação à tentativa que concluiu a consulta. O SQLite usa a versão 9 do esquema. O relatório individual fica restrito ao painel autenticado.
 
-As [24 consultas municipais e nacionais](openpesados/carajas.py) rodam na mesma função diária das 11h, com chaves iniciadas por `carajas/`. Procuram Axor 3344 S com tração 6x4 explícita, DAF XF 530 e Meteor 29.520 independentemente da cota por UF.
+As [24 consultas municipais e nacionais](openpesados/carajas.py) e as [seis verificações de terceirizadas](openpesados/terceirizadas.py) rodam na mesma função diária das 11h, com chaves iniciadas por `carajas/`. Procuram Axor 3344 S com tração 6x4 explícita, DAF XF 530 e Meteor 29.520 independentemente da cota por UF.
 
 | Canal | Consultas | Fontes |
 |---|---:|---|
 | Lojas e portais | 16 | Prime Car, Nova Veículos, Só Seminovos, Nunes Car, cinco lojas no Carro Quente, duas no Booscar, duas unidades da Umuarama e os três municípios no MF Rural |
 | Transportadoras | 4 | Renova Lenarge, Tora Seminovos, Sidertrans e Schindler |
 | Leilões e mineração | 4 | Mapa do Leilão por município e Rede de Ativos Vale nacional |
+| Terceirizadas | 6 | U&M, VIX no MF Rural e RXMAQ, Mills, Locar e o catálogo da SOLD no Todos Leilões |
+
+O relatório privado `terceirizadas.csv` cruza `buscas_regionais` e `triagem_carajas` pela tentativa completa, com o prefixo `carajas/terceirizadas/`. Cada linha registra o canal e o endereço consultado. Falhas e a verificação da página ilustrativa da Locar deixam as contagens em branco. Uma mudança no formato ou o surgimento de preços e versões na vitrine ilustrativa exige nova conferência. O relatório é gerado no SQLite e no painel autenticado sem migração adicional.
+
+O catálogo da SOLD inclui muitos vendedores. A consulta confere paginação e identificadores únicos, até 80 páginas, e abre as fichas dos modelos procurados. Uma página ausente, repetida ou com contagem inconsistente deixa a tentativa incompleta. A rotina adia a leitura integral para a próxima chamada quando outras consultas já consumiram a janela e restam menos de 120 segundos. Somente comitentes identificados na lista do coletor geram registros de triagem. O código do lote recebe o prefixo da empresa. O leiloeiro e o comitente são campos distintos. Acesso restrito a uma loja direta não autoriza atribuir a ela os lotes de terceiros.
 
 Somente uma ficha de venda com município e PA explícitos e dados consistentes pode gerar uma oferta. O relatório indica `incluido` ou `repetido` após conferir as duplicatas do dia. Fichas incompletas ficam em `ficha_incompleta`. Publicações resumidas sem localização comprovada ficam em `verificar_local` com município vazio. Os lotes locais ficam em `lote`. A triagem não guarda preços, contatos, imagens ou descrições. Os registros nacionais sem localização não têm UF atribuída.
 

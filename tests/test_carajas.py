@@ -237,11 +237,12 @@ class TestCarajas(TestCase):
 
     def test_plano_independente_e_retomada(self):
         self.assertEqual(
-            set(c.CONSULTAS), {k for k in n.plano({}) if k[1].startswith("carajas/")}
+            set(n.CARAJAS), {k for k in n.plano({}) if k[1].startswith("carajas/")}
         )
         self.assertEqual(len(c.CONSULTAS), 24)
-        self.assertTrue(all(f in FONTES for f, _ in c.CONSULTAS))
-        realizadas = [(f, b, 0, None) for f, b in c.CONSULTAS]
+        self.assertEqual(len(n.CARAJAS), 30)
+        self.assertTrue(all(f in FONTES for f, _ in n.CARAJAS))
+        realizadas = [(f, b, 0, None) for f, b in n.CARAJAS]
         consultar = Mock(return_value=(0, []))
         gravar = Mock(return_value=0)
         self.assertEqual(

@@ -149,6 +149,26 @@ O [MF Rural de Parauapebas](https://www.mfrural.com.br/produtos/1-53/caminhoes/p
 
 Na [Schindler](https://schindlertransportes.com.br/seminovos/), duas publicações de DAF XF 530 6x2 ficaram em triagem. Faltam preço, localização do veículo e identificação suficiente para distinguir as unidades. A [Rede de Ativos Vale](https://leiloei.com/busca/redeColaborativa/vale) inclui lotes encerrados e equipamentos fora de estrada. A sede da empresa, a filial e a abrangência da busca não comprovam a localização do bem. A triagem mantém lances e avaliações fora das séries de preços.
 
+### Terceirizadas de Carajás e do S11D em 22/12/2026
+
+A ampliação adicionou seis verificações diárias à [coleta de Carajás](openpesados/terceirizadas.py). A primeira rodada não encontrou novas ofertas dos três modelos com localização confirmada em Marabá, Parauapebas ou Canaã dos Carajás.
+
+| Canal | Registros examinados | Resultado |
+|---|---:|---|
+| [U&M](https://www.uem.com.br/semi-novos-uem/) | 1 | A ficha de um 3344S em MG não confirmou a família nem a tração. Horas de uso não servem como quilometragem. |
+| VIX no [MF Rural](https://www.mfrural.com.br/vixseminovos) e no [RXMAQ](https://rxmaq.com/stores/cmrf4c9tr000ctk0ekxmt7x53) | 17 e 29 | Os estoques podem se sobrepor. Nenhuma oferta elegível. |
+| [Mills](https://seminovos.mills.com.br/collections/caminhoes) | 1 | Outra versão de caminhão. |
+| [SOLD no Todos Leilões](https://todosleiloes.com.br/veiculos/leiloeiro/sold) | 1.004 | 42 páginas de vários vendedores. Quatro lotes com Axor 3344 S 6x4 no título pertenciam a outros comitentes em MG e GO. |
+| [Locar](https://www.locar.com.br/equipamentos-a-venda/) | — | A página exibe modelos ilustrativos. A rotina verifica se o conteúdo mudou. |
+
+Os 48 registros de venda e os 1.004 lotes são o volume nacional examinado. O total inclui outros modelos e equipamentos. A contagem de ofertas adicionais usa apenas as fichas conferidas. Lotes de leilão seguem para triagem, sem alimentar a curva de preços.
+
+#### Como selecionamos as empresas
+
+A [U&M](https://www.uem.com.br/wp-content/uploads/2026/02/Terra-a-Vista-Pt-BR.pdf#page=5) relata participação na implantação do S11D. A [VIXPar](https://grupovixpar.com/wp-content/uploads/relatorios/relatorio-sustentabilidade-2023.pdf#page=65) registrou operações de fretamento em Carajás e no S11D em 2023. A [Makro](https://makroengenharia.com.br/makro-conquista-o-premio-top-crane-2026/) descreve uma operação de içamento no S11D. A [Mills](https://www.mills.com.br/mapa-de-atuacao/mills-parauapebas) atua em Parauapebas e [documentou locação para a mina de Carajás](https://api.mziq.com/mzfilemanager/v2/d/5a4be2ff-b3a2-4792-b967-e745978e71f9/ba53c995-5adf-4bce-b717-0b3ab7e141da?origin=1#page=16). A [Locar](https://www.locar.com.br/filiais/) tem unidade em Canaã dos Carajás e há [registro de entrega ao S11D](https://pt.linkedin.com/posts/henriquecamargocorreadesousa_trabalhobemfeito-contratofechado-seguran%C3%A7aemprimeirolugar-activity-7420503236668870656-SLLX). A [Transpes](https://transpes.com.br/sobre-a-transpes/) relata parceria com a Vale e abertura de filial em Carajás.
+
+Esses registros, inclusive históricos, orientam a busca. A vigência de cada contrato e o uso de um veículo específico em mineração exigem comprovação própria. O coletor não infere aplicação severa pelo nome do vendedor.
+
 ### Como calcular
 
 1. Agrupar as [descrições mapeadas](dados/frota_mercado.csv) por modelo e UF, somando os anos e as trações. Separar os registros sem UF.

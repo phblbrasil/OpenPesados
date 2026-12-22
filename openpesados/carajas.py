@@ -100,6 +100,7 @@ def municipio(cidade):
 
 
 def normalizar(titulo):
+    titulo = re.sub(r"\b(3344\s*S)(?=6[Xx]4T?\b)", r"\1 ", titulo, flags=re.IGNORECASE)
     # Há revendas que apresentam modelo e marca em ordem inversa no cartão.
     titulo = re.sub(
         r"\b(XF\s*(?:FT[ST]\s*)?530)\s+DAF\b", r"DAF \1", titulo, flags=re.IGNORECASE
@@ -432,41 +433,42 @@ def mfrural(url, cidade, abrir):
         return 0, []
     total = quantidade(s, rf"Caminhões em {cidade} \((\d+)\)")
     conferir(total, cards)
-    novos = []
-    for card in cards:
-        nome = texto(card.select_one(".card-imagem-text"))
-        if not alvo(nome):
-            continue
-        link = endereco(url, card["href"], r"/detalhe/\d+/[\w-]+")
-        ficha = abrir(link)
-        local = texto(ficha.select_one(".tipo-cidade"))
-        obs = texto(ficha.select_one(".descricao-texto"))
-        if (
-            texto(card.select_one(".products__container-link span")) != cidade + " - PA"
-            or local != f"Tipo: Usado {cidade}/PA"
-            or texto(ficha.h1) != nome
-            or ficha.select_one('link[rel="canonical"]')["href"] != link
-            or "Fale com o anunciante" not in texto(ficha)
-            or para.INATIVO.search(texto(card))
-        ):
-            continue
-        anos = re.search(r"\bAno[: ]+(\d{4}(?:/\d{4})?)\b", nome, re.IGNORECASE)
-        kms = km_descricao(obs + " " + nome)
-        preco = valor(
-            " ".join(texto(a) for a in ficha.select("strong") if "R$" in texto(a))
-        )
-        r = venda(
-            link,
-            link.split("/")[-2],
-            nome,
-            anos[1] if anos else "",
-            str(kms.pop()) if len(kms) == 1 else "",
-            preco if preco == valor(texto(card)) else None,
-            f"Veículo em {cidade}/PA, {obs}",
-        )
-        if r:
-            novos.append(r)
+    novos = [r for card in cards if (r := ficha_mfrural(url, cidade, card, abrir))]
     return total, novos
+
+
+def ficha_mfrural(url, cidade, card, abrir, *, loja=None):
+    nome = texto(card.select_one(".card-imagem-text"))
+    if not alvo(nome):
+        return None
+    link = endereco(url, card["href"], r"/detalhe/\d+/[\w-]+")
+    ficha = abrir(link)
+    local = texto(ficha.select_one(".tipo-cidade"))
+    obs = texto(ficha.select_one(".descricao-texto"))
+    if (
+        texto(card.select_one(".products__container-link span")) != cidade + " - PA"
+        or local != f"Tipo: Usado {cidade}/PA"
+        or texto(ficha.h1) != nome
+        or ficha.select_one('link[rel="canonical"]')["href"] != link
+        or (loja and not ficha.find("a", href=loja))
+        or "Fale com o anunciante" not in texto(ficha)
+        or para.INATIVO.search(texto(card))
+    ):
+        return None
+    anos = re.search(r"\bAno[: ]+(\d{4}(?:/\d{4})?)\b", nome, re.IGNORECASE)
+    kms = km_descricao(obs + " " + nome)
+    preco = valor(
+        " ".join(texto(a) for a in ficha.select("strong") if "R$" in texto(a))
+    )
+    return venda(
+        link,
+        link.split("/")[-2],
+        nome,
+        anos[1] if anos else "",
+        str(kms.pop()) if len(kms) == 1 else "",
+        preco if preco == valor(texto(card)) else None,
+        f"Veículo em {cidade}/PA, {obs}",
+    )
 
 
 def sem_ficha(fonte, url, abrir):

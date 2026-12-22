@@ -38,6 +38,7 @@ class Apresentacao(unittest.TestCase):
             html = (pasta / "painel.html").read_text(encoding="utf-8")
             links = self.conferir_painel(html, "Base local")
             self.assertIn("historico.csv", links)
+            self.assertIn("terceirizadas.csv", links)
             self.assertTrue(all((pasta / link).is_file() for link in links))
 
     @patch("openpesados.servidor.dicionarios", return_value=[])
@@ -45,7 +46,9 @@ class Apresentacao(unittest.TestCase):
         html = servidor.painel(Mock())
         links = self.conferir_painel(html, "Base na nuvem")
         self.assertIn("/api/painel?csv=historico", links)
-        self.assertLessEqual(links, {f"/api/painel?csv={v}" for v in historico.VISOES})
+        self.assertIn("/api/painel?csv=terceirizadas", links)
+        permitidas = {*historico.VISOES, "terceirizadas"}
+        self.assertLessEqual(links, {f"/api/painel?csv={v}" for v in permitidas})
 
     def test_dados_nao_alteram_o_modelo(self):
         texto = "</script><b>__MARCA__</b>"
