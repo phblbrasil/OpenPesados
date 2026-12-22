@@ -1,5 +1,20 @@
 # Mercado e validação das fichas de usados
 
+## Quem comprou o Axor 2545 6x2 em 2025 e 2026
+
+O [mapa de compradores](dados/compradores_axor.csv) reúne lotes públicos de pelo menos dez unidades por empresa no Brasil. Esse corte serve para priorizar a pesquisa. Buscamos notícias da fabricante, das empresas e da imprensa setorial até 22/12/2026. A [ficha da Mercedes-Benz](https://www.mercedes-benz-trucks.com.br/caminhoes/axor/2545-s-6x2) identifica o cavalo mecânico como Axor 2545 S 6x2. Os comunicados abreviam a versão para 2545 6x2.
+
+| Empresa e local de referência | Lote anunciado | Entregues ou em operação na publicação | Como interpretar |
+|---|---:|---:|---|
+| [Grupo Kothe](https://www.mercedes-benz-trucks.com.br/imprensa/releases/grupo-kothe-adquire-210-caminhoes-extrapesados-mercedes-benz-axor-2545-6x2-para-renovacao-de-frota-710) · SP e TO | 210 | 180 | Renovação divulgada em abril de 2026. As 30 restantes estavam previstas para abril. |
+| [GTS Transportes](https://www.tecnologistica.com.br/noticias/geral/21878/gts-transportes-inicia-operacao-na-mineracao-com-26-caminhoes-mercedes-benz-axor/) · MG | 45 | 26 | Operação de minério em Nova Lima. Em setembro de 2026 o projeto previa chegar a 45. |
+| [Transportes Botuverá](https://www.mercedes-benz-trucks.com.br/imprensa/releases/botuvera-reafirma-satisfacao-com-o-caminhao-extrapesado-mercedes-benz-axor-e-adquire-36-unidades-para-transporte-de-graos-de-milho-721) · MT | 36 | 36 | Segundo a empresa, compra no lançamento de 2025, divulgada em maio de 2026. São 20 unidades para milho e 16 para contêineres. |
+| Total | **291** | **242** | Cada lote aparece uma vez. |
+
+As publicações permitem identificar uma parte do mercado. O ano de divulgação pode diferir do contrato e do emplacamento. A UF indica a base ou a operação citada. Os volumes nacionais de atacado combinam versões diferentes e o RENAVAM agregado não identifica proprietários. Excluímos os [outros planos da GTS](https://www.canaldiesel.com.br/2026/09/mercedes-benz-axor-2545-ganha.html) sem confirmação equivalente de versão, tração e aplicação.
+
+O [monitor diário](NUVEM.md#compradores-do-axor-2545) acompanha as frotas dessas empresas. Uma oferta de outro modelo pode sinalizar renovação. A compra de um lote não identifica o veículo substituído. A tela de mercado continua contando só as ofertas que passam pelos coletores da amostra principal.
+
 ## O que mudou em 21/12/2026
 
 O painel reúne 23 modelos. Os vinte primeiros vêm do [ranking de emplacamentos](TOP20.md). A amostra complementar acompanha três modelos encontrados no estoque da [Unidas](https://seminovospesados.unidas.com.br/estoque) e da [Vamos](https://vamos.com.br/seminovos-vamos). A escolha dos três reflete a oferta observada de usados e preserva a classificação da Fenabrave.

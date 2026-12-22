@@ -50,6 +50,7 @@ VISOES = (
     "triagem_setorial",
     "scania_regionais",
     "triagem_direta",
+    "monitor_frotas",
     "amostra_geral",
     "fichas_complementares",
     "complementares",
@@ -119,7 +120,10 @@ def conectar(caminho=BANCO):
     if versao in range(14):
         sql = Path(__file__).with_name("triagem_direta.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
-    elif versao != 14:
+    if versao in range(15):
+        sql = Path(__file__).with_name("monitor_frotas.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    elif versao != 15:
         db.close()
         raise ValueError("Versão de banco incompatível")
     return db
@@ -292,6 +296,7 @@ def painel(db, pasta):
 
 def exportar(db, pasta=LOCAL / "relatorios"):
     from .aplicacoes import relatorio as resumo_uso
+    from .compradores import relatorio as resumo_compradores
     from .desmobilizacoes import relatorio as resumo_setores
     from .marcas import relatorio as resumo_marcas
     from .terceirizadas import relatorio
@@ -325,6 +330,9 @@ def exportar(db, pasta=LOCAL / "relatorios"):
     tmp = pasta / "desmobilizacoes.tmp"
     tmp.write_text(resumo_setores(db), encoding="utf-8")
     tmp.replace(pasta / "desmobilizacoes.csv")
+    tmp = pasta / "compradores_axor.tmp"
+    tmp.write_text(resumo_compradores(db), encoding="utf-8")
+    tmp.replace(pasta / "compradores_axor.csv")
     tmp = pasta / "ampliacao_marcas.tmp"
     tmp.write_text(resumo_marcas(db), encoding="utf-8")
     tmp.replace(pasta / "ampliacao_marcas.csv")

@@ -199,6 +199,16 @@ A [gravação](openpesados/desmobilizacoes.py) usa a mesma trava transacional do
 
 No painel privado, `/api/painel?csv=desmobilizacoes` resume cada tentativa. `/api/painel?csv=triagem_setorial` identifica as fichas e o motivo da decisão. As duas rotas aceitam `&dia=AAAA-MM-DD`. Consulte a [interpretação dos campos](MERCADO.md#catálogos-de-transportadoras-por-setor). Para atualizar a réplica e os relatórios, execute os comandos habituais de sincronização e conferência.
 
+## Compradores do Axor 2545
+
+A [migração do monitor](supabase/migrations/20261222000700_monitor_frotas.sql) guarda as leituras em `monitor_frotas` no esquema privado. A [rotina autenticada](api/compradores.py) roda às 14h10 de Brasília. Às 14h40 retoma apenas canais pendentes, respeitando bloqueios. A [lista de lotes](dados/compradores_axor.csv) é revisada manualmente. Para incluir outra empresa, verifique o vínculo da vitrine, acrescente o canal em [compradores.py](openpesados/compradores.py) e teste o leitor.
+
+- [4K](https://4kcaminhoes.com.br/vender/) e [K Log](https://klogcaminhoes.com.br/vender/) identificam a Kothe como origem. Conferimos a declaração e percorremos os catálogos até a última página. O identificador é o do anúncio em cada portal. Os links apontam à vitrine para evitar placas no endereço das fichas.
+- A loja Seminovos Botuverá no Máquinas de Construção exige o código 9752, veículo ativo, publicado e à venda. A vitrine (`maquinas`) pode estar incompleta. A consulta `botuvera_fichas` verifica diretamente as fichas encontradas na pesquisa inicial e na coleta dos 23 modelos, inclusive em leituras anteriores. Para contar anúncios da empresa, deduplique esses dois canais pelo código do portal. O monitor também procura indicações de venda no [site da empresa](https://botuvera.com/seminovos/).
+- Para a [GTS de Betim](https://www.gtstransportes.com.br/), consultamos a página inicial e o [índice do blog](https://www.gtstransportes.com.br/blog). Menções a renovação, venda, leilão ou desmobilização e links para seminovos geram sinais para revisão. Até haver um canal de estoque verificado, a disponibilidade é desconhecida.
+
+O painel oferece `/api/painel?csv=compradores_axor`, com filtro opcional `&dia=AAAA-MM-DD`. Cada linha compara a oferta com a última leitura válida do mesmo canal. O relatório indica primeira leitura, entrada, mudança, reaparecimento e ausência. Falhas ficam explícitas e preservam a referência anterior. Uma ausência não comprova venda. O sinal de Axor exige versão S e tração 6x2 explícitas no cartão. Grafias incompletas vão para revisão. Os preços estão em centavos e os cartões podem aparecer em outros portais. O monitor não grava ofertas na amostra de preços.
+
 ## Busca diária por marca
 
 A [rotina](api/coletas/marcas.py) usa o mesmo segredo das demais coletas. O Cron executa às 13h10 e retoma pendências às 13h30, 13h40 e 13h50 de Brasília (16h10, 16h30, 16h40 e 16h50 UTC). A rotina pula as consultas concluídas no dia, inclusive as que retornam zero. Um bloqueio de acesso interrompe as demais buscas no domínio pelo resto do dia. Cada domínio tem uma fila em série. A rotina inicia requisições por até 200 segundos em cada execução. Se o prazo acabar no meio de um filtro, o filtro continua pendente. O catálogo dinâmico da Rodoeverton usa o Chromium empacotado no build.

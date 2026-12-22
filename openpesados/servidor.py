@@ -20,6 +20,7 @@ RELATORIOS = (
     "terceirizadas",
     "aplicacao_modelos",
     "desmobilizacoes",
+    "compradores_axor",
     "ampliacao_marcas",
 )
 
@@ -123,6 +124,8 @@ def relatorio(db, tabela, dia=None):
                 "triagem_setorial",
                 "scania_regionais",
                 "triagem_direta",
+                "monitor_frotas",
+                "compradores_axor",
                 "desmobilizacoes",
                 "ampliacao_marcas",
                 "terceirizadas",
@@ -134,6 +137,10 @@ def relatorio(db, tabela, dia=None):
             or date.fromisoformat(dia).isoformat() != dia
         ):
             raise ValueError("Filtro inválido")
+    if tabela == "compradores_axor":
+        from .compradores import relatorio as resumo_compradores
+
+        return resumo_compradores(db, dia, "%s")
     if tabela == "ampliacao_marcas":
         from .marcas import relatorio as resumo_marcas
 
