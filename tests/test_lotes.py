@@ -18,7 +18,11 @@ class Mapa(unittest.TestCase):
         self.assertEqual(len(lotes.padroes()), 23)
         self.assertEqual(
             ({v.empresa for v in compradores.CANAIS.values()} - {lotes.NACIONAL})
-            | {r["organizacao"] for r in lotes.regionais() if not r["canal_direto"]},
+            | {
+                r["organizacao"]
+                for r in lotes.regionais() + lotes.polos()
+                if not r["canal_direto"]
+            },
             lotes.empresas().keys(),
         )
         unicos = set()

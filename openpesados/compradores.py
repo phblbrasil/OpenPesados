@@ -337,6 +337,35 @@ def hungaro(abrir):
     return itens
 
 
+def vamos_parauapebas(p):
+    """Reusar a ficha de estoque e manter a chave da amostra exploratória."""
+    from .frotistas import cartao_vamos, texto
+
+    cartoes = p.select(".est-grid article.est-card")
+    conferir(cartoes and "vamos seminovos" in normalizar(p.get_text(" ", strip=True)))
+    itens = {}
+    for cartao in cartoes:
+        if normalizar(texto(cartao, ".est-loc")) != "parauapebas pa":
+            continue
+        if not re.search(r"\baxor ?33 ?44 ?s\b", normalizar(texto(cartao, ".est-ver"))):
+            continue
+        r = cartao_vamos(cartao)
+        if r["tracao"] != "6x4" or r["categoria"] != "Cavalo mecânico":
+            continue
+        conferir(r["uf"] == "PA" and "mercedes" in normalizar(r["marca"]))
+        codigo = r["codigo"]
+        itens[codigo] = Item(
+            codigo,
+            "M.BENZ/AXOR 3344S",
+            "possivel_desmobilizacao",
+            r["ano_modelo"],
+            r["leitura"] if r["unidade"] == "km" else None,
+            r["exibido_centavos"] if r["status"] == "vitrine" else None,
+            r["url"],
+        )
+    return itens
+
+
 def pesquisar(fonte, ler=ler_ficha, limite=float("inf"), urls=()):
     def abrir(url):
         if monotonic() >= limite:
@@ -351,6 +380,8 @@ def pesquisar(fonte, ler=ler_ficha, limite=float("inf"), urls=()):
         return hungaro(abrir)
     if fonte == "joanini":
         return joanini(abrir(canal.url), canal.url)
+    if fonte == "vamos_parauapebas":
+        return vamos_parauapebas(abrir(canal.url))
     if fonte in lotes.PUBLICACOES:
         return {
             codigo: Item(codigo, rotulo, sinal, None, None, None, pagina)

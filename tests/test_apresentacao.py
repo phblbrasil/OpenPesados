@@ -51,6 +51,8 @@ class Apresentacao(unittest.TestCase):
                 "compras_frotas",
                 "monitor_regional",
                 "prioridades_regionais",
+                "frota_polos",
+                "canais_polos",
             ):
                 self.assertIn(nome + ".csv", links)
             self.assertIn("triagem_setorial.csv", links)
@@ -81,6 +83,8 @@ class Apresentacao(unittest.TestCase):
             "compras_frotas",
             "monitor_regional",
             "prioridades_regionais",
+            "frota_polos",
+            "canais_polos",
         ):
             self.assertIn("/api/painel?csv=" + nome, links)
         self.assertIn("/api/painel?csv=triagem_setorial", links)
@@ -96,6 +100,8 @@ class Apresentacao(unittest.TestCase):
             "compras_frotas",
             "monitor_regional",
             "prioridades_regionais",
+            "frota_polos",
+            "canais_polos",
         }
         self.assertLessEqual(links, {f"/api/painel?csv={v}" for v in permitidas})
 

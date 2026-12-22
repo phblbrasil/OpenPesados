@@ -203,7 +203,7 @@ No painel privado, `/api/painel?csv=desmobilizacoes` resume cada tentativa. `/ap
 
 O mesmo cron de compradores atende aos 23 modelos. O [cadastro com as fontes](dados/compras_frotas.csv) é distribuído com os demais CSVs do projeto. A [triagem nacional](openpesados/lotes.py) usa a lista de modelos de mercado e procura nomes e variações comerciais das organizações no cadastro.
 
-O painel privado e a exportação do SQLite oferecem cinco relatórios.
+O painel privado e a exportação do SQLite oferecem sete relatórios.
 
 | CSV no painel | Conteúdo |
 |---|---|
@@ -211,9 +211,11 @@ O painel privado e a exportação do SQLite oferecem cinco relatórios.
 | `compras_frotas` | Compradores, operadores, fontes, ano de referência e critério de inclusão. |
 | `monitor_regional` | Vínculos a investigar para os nove modelos, com fonte e canal direto quando disponível. |
 | `prioridades_regionais` | Frota por região e municípios prioritários para coleta. |
+| `frota_polos` | Estoque por modelo e município em três edições do RENAVAM, com saldo líquido e recorte 6x4. |
+| `canais_polos` | Evidências e páginas para as buscas de VM 360, R 560 e Axor 3344 S nos sete municípios. |
 | `compradores_23` | Histórico de observações por canal. Aceita `&dia=AAAA-MM-DD`. O relatório `compradores_axor` preserva o recorte anterior. |
 
-Em 22/12/2026 são 45 consultas diárias, com seis consultas de vitrines ou fichas, 32 verificações institucionais e sete fontes compartilhadas. A [galeria Joanini](https://joaniniseminovos.com.br/) usa o caminho da foto como identificação indireta do cartão. Trocas de foto podem simular entradas e saídas. A [loja Seminovos Hungaro](https://www.maquinasdeconstrucao.com.br/maringa/pr/loja/seminovos-hungaro/veiculo/17325) e uma ficha externa à vitrine exigem identificação da loja e publicação ativa. O vínculo com a transportadora fica em revisão. A página da Letsara divulga um canal de contato, sem detalhar o estoque.
+Em 22/12/2026 são 55 consultas diárias, com seis consultas de vitrines ou fichas, 32 verificações institucionais, sete páginas específicas dos polos e dez fontes compartilhadas. A [galeria Joanini](https://joaniniseminovos.com.br/) usa o caminho da foto como identificação indireta do cartão. Trocas de foto podem simular entradas e saídas. A [loja Seminovos Hungaro](https://www.maquinasdeconstrucao.com.br/maringa/pr/loja/seminovos-hungaro/veiculo/17325) e uma ficha externa à vitrine exigem identificação da loja e publicação ativa. O vínculo com a transportadora fica em revisão. A página da Letsara divulga um canal de contato, sem detalhar o estoque.
 
 Nos sites institucionais, a rotina identifica sinais de venda, leilões, desfazimento e renovação. Em [JE Leilões](https://www.jeleiloes.com.br/) e [Mega Leilões](https://www.megaleiloes.com.br/veiculos/caminhoes), avalia cada cartão da página consultada isoladamente. Nos feeds de Agência Transporta Brasil, Blog do Caminhoneiro e Caminhões e Carretas, confere cada notícia separadamente. O monitor cobre o conteúdo disponível nessas páginas e feeds, sem garantia de capturar todos os editais ou ofertas do país.
 
@@ -222,6 +224,10 @@ A [lista regional](dados/monitor_regional.csv) acrescenta 18 nomes às buscas co
 A Rodojunior sinaliza modelos na vitrine quando a mensagem de estoque vazio desaparece. A AMAGGI sinaliza links de leilão ou balcão de vendas, descartando prazos vencidos pela data de São Paulo. Costa Rica e Aracati exigem evidência no próprio edital. As demais páginas institucionais são verificadas por menção a venda ou renovação da frota.
 
 Em [Lance Leilões](https://www.lanceleiloes.com.br/lotes/veiculo), JE e Mega, um dos nove modelos sem organização reconhecida gera `revisar_lote_sem_vinculo`. Na [Rodomano](https://www.rodomano.com.br/15/Satisfacao.aspx), o mesmo depoimento deve conter o modelo e uma única organização reconhecida para gerar `revisar_entrega`. A rotina guarda um identificador derivado do conteúdo, sem copiar o depoimento. Conferir versão, volume e data. O dia da leitura pode ser posterior à entrega.
+
+O [cadastro dos sete polos](dados/canais_polos.csv) usa `modelo_procurado` para delimitar cada busca. A rotina de compradores verifica também Reche, Prefeitura de Caetité, Comber, Transpanorama, notícias da Vale, Vamos Parauapebas e GC Transportes. Faz a leitura da página configurada de Gutemberg Araújo, Leilões Judiciais e Casa de Leilões. A cobertura se limita aos cartões e notícias visíveis em cada endereço. O monitor de Parauapebas usa o identificador original da Vamos para detectar alterações e não reinsere o anúncio na amostra de preços.
+
+Top Transportes e Agromen Vale do Verdão são acompanhadas por menções em fontes compartilhadas. A página do evento da Superbid serve de referência para revisão. O coletor diário não lê diretamente esse catálogo. A pesquisa semanal de fontes públicas configurada no Codex do responsável complementa essas consultas e depende desse dispositivo. Não faz parte da instalação do repositório.
 
 Leia o campo `sinal` antes de contar os anúncios. Uma possível desmobilização requer conferir o papel da empresa. Uma notícia de compra pode repetir um lote cadastrado. As fontes compartilhadas usam a classificação `revisar_noticia_de_compra` para separar essas menções. Não há inclusão automática na base de preços. Uma leitura sem sinal deixa a disponibilidade da frota em aberto. Restrições de acesso suspendem as demais tentativas do domínio no dia.
 

@@ -20,7 +20,52 @@ from .uso import normalizar
 CADASTRO = Path(__file__).resolve().parents[1] / "dados" / "compras_frotas.csv"
 REGIONAL = CADASTRO.with_name("monitor_regional.csv")
 PRIORIDADES = CADASTRO.with_name("prioridades_regionais.csv")
+FROTA_POLOS = CADASTRO.with_name("frota_polos.csv")
+CANAIS_POLOS = CADASTRO.with_name("canais_polos.csv")
+SELETORES_POLOS = {
+    "reche_polos": 'a[href*="/estoque/"]',
+    "caetite": "article",
+    "comber": "body",
+    "transpanorama": ".js-item-product",
+    "vale_noticias": 'a[href*="/pt/w/"]',
+    "gc_biomassa": "#seminovos h4",
+}
 INSTITUCIONAIS = {
+    "reche_polos": (
+        "Reche Gestão de Frotas",
+        "https://recheseminovos.com.br/estoque?categoria=caminhao",
+        "seminovos em manaus",
+    ),
+    "caetite": (
+        "Município de Caetité",
+        "https://caetite.ba.gov.br/",
+        "prefeitura de caetite",
+    ),
+    "comber": (
+        "Comber Seminovos",
+        "https://comber.com.br/seminovos/",
+        "comber seminovos",
+    ),
+    "transpanorama": (
+        "Transpanorama",
+        "https://www.transpanoramaseminovos.com.br/caminhoes/",
+        "transpanorama seminovos",
+    ),
+    "vale_noticias": (
+        "Vale S.A.",
+        "https://www.vale.com/pt/a-vale-agora",
+        "a vale agora",
+    ),
+    "vamos_parauapebas": (
+        "Vamos Seminovos",
+        "https://vamos.com.br/caminhoes-usados/parauapebas-pa",
+        "vamos seminovos",
+    ),
+    "gc_biomassa": (
+        "GC Transportes",
+        "https://www.gcbiomassa.com.br/",
+        "gc transportes",
+    ),
     "xinguara": (
         "Município de Xinguara",
         "https://xinguara.pa.gov.br/",
@@ -133,6 +178,21 @@ INSTITUCIONAIS = {
     "cincatarina": ("CINCATARINA", "https://www.cincatarina.sc.gov.br/", "cincatarina"),
 }
 PUBLICACOES = {
+    "gutemberg": (
+        "https://www.gutembergaraujoleiloes.com.br/lotes/veiculo",
+        ".lote",
+        "gutemberg araujo leiloes",
+    ),
+    "judiciais_caminhoes": (
+        "https://www.leiloesjudiciais.com.br/veiculos/caminhoes",
+        "a.card-lote-leilao",
+        "leilao de caminhoes",
+    ),
+    "casa_ms": (
+        "https://www.casadeleiloes.com.br/",
+        ".box-leilao-home",
+        "casa de leiloes",
+    ),
     "lance_leiloes": (
         "https://www.lanceleiloes.com.br/lotes/veiculo",
         ".lote",
@@ -183,7 +243,16 @@ ALIAS = {
     "GEES S/A": ("risa s a", "risa sa", "gees sa", "gees agro"),
     "Grupo José Alves": ("refrescos bandeirantes",),
     "Usina Cerradinho": ("cerradinhobio", "cerradinho bio", "cerradinho hibrido"),
-    "Usina Vale do Verdão": ("vale do verdao s a",),
+    "Usina Vale do Verdão": ("vale do verdao s a", "agromen vale do verdao", "agromen"),
+    "Vale S.A.": ("vale sa", "mineradora vale", "vale base metals"),
+    "Reche Gestão de Frotas": ("reche frotas", "reche seminovos"),
+    "Top Transportes": ("top transportes eireli",),
+    "Município de Caetité": (
+        "prefeitura de caetite",
+        "prefeitura municipal de caetite",
+    ),
+    "Comber Seminovos": ("grupo comber", "comber transportes"),
+    "Vamos Seminovos": ("grupo vamos", "vamos locacao"),
     "Enops Engenharia": ("enops",),
     "GOINFRA": ("agencia goiana de infraestrutura e transportes",),
     "Nutrymax Alimentos": ("nutrymax", "nutry max alimentos"),
@@ -230,6 +299,12 @@ def registros():
 @lru_cache(maxsize=1)
 def regionais():
     with REGIONAL.open(encoding="utf-8") as arq:
+        return tuple(csv.DictReader(arq))
+
+
+@lru_cache(maxsize=1)
+def polos():
+    with CANAIS_POLOS.open(encoding="utf-8") as arq:
         return tuple(csv.DictReader(arq))
 
 
@@ -307,7 +382,7 @@ def padroes():
 
 @lru_cache(maxsize=1)
 def empresas():
-    nomes = sorted({r["organizacao"] for r in registros() + regionais()})
+    nomes = sorted({r["organizacao"] for r in registros() + regionais() + polos()})
     return {
         nome: re.compile(
             r"\b(?:"
@@ -353,10 +428,45 @@ def avisos(fonte, p, s):
                 yield resumo
 
 
+def sinais_polos(fonte, p):
+    """Uma ficha por vez. Conservar só chave, rótulo e página de consulta."""
+    blocos = p.select(SELETORES_POLOS[fonte])
+    conferir(blocos)
+    alvo = next(r["modelo_procurado"] for r in polos() if r["canal_direto"] == fonte)
+    for bloco in blocos:
+        s = normalizar(texto(bloco))
+        if fonte in {"caetite", "vale_noticias"}:
+            if ALIENACAO.search(s) and (VEICULO.search(s) or "maquinas" in s):
+                yield chave(s), "Revisar publicação", "possivel_desmobilizacao"
+            continue
+        if fonte == "transpanorama":
+            indisponivel = bloco.select_one(".js-stock-label")
+            if (
+                indisponivel
+                and "display:none" not in indisponivel.get("style", "").replace(" ", "")
+                and "hidden" not in indisponivel.get("class", ())
+            ) and "esgotado" in normalizar(texto(indisponivel)):
+                continue
+            s = normalizar(texto(bloco.select_one(".js-item-name")))
+        if re.search(r"\b(vendido|indisponivel|reservado)\b", s):
+            continue
+        if not padroes()[alvo].search(s):
+            continue
+        if alvo.endswith("3344S") and not re.search(r"\baxor ?33 ?44 ?s\b", s):
+            continue
+        # Uma mudança no preço ou na quilometragem não cria uma nova unidade.
+        link = bloco if bloco.name == "a" else bloco.select_one("a[href]")
+        identificador = urlsplit(link["href"]).path if link and fonte != "comber" else s
+        yield chave(identificador), alvo, "possivel_desmobilizacao"
+
+
 def pagina_empresa(fonte, p):
     _, base, identidade = INSTITUCIONAIS[fonte]
     s = normalizar(texto(p))
     conferir(identidade in s and len(s) > 200 and p.select_one("a[href]"))
+    if fonte in SELETORES_POLOS:
+        yield from sinais_polos(fonte, p)
+        return
     if fonte in {"amaggi", "rodojunior", "costa_rica", "aracati"}:
         for aviso in avisos(fonte, p, s):
             rotulo = aviso if aviso in padroes() else "Revisar página"
@@ -414,6 +524,12 @@ def publicacoes(fonte, p):
         if not feed:
             s = normalizar(texto(bloco))
             identificador = chave(s)
+            if fonte in {"judiciais_caminhoes", "gutemberg", "casa_ms"}:
+                link = bloco if bloco.name == "a" else bloco.select_one("a[href]")
+                if not link and fonte == "casa_ms":
+                    link = bloco.find_parent("a", href=True)
+                if link:
+                    identificador = chave(urlsplit(link["href"]).path)
         else:
             titulo = bloco.select_one("title")
             conferir(titulo is not None)

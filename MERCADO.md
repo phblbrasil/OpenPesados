@@ -32,6 +32,26 @@ O [roteiro municipal](dados/prioridades_regionais.csv) cruza os nove modelos com
 
 No recorte, o Axor 3344 S, o VW 25.420 e o Meteor 29.520 não têm registros com fabricação em 2025 ou 2026. Para buscar usados, priorizar também os polos de frota antiga, como Parauapebas/PA para o Axor, Castanhal/PA para o 25.420 e Manaus/AM para o Meteor.
 
+### Compras e saídas de frota em sete polos
+
+A [série de frota](dados/frota_polos.csv) compara três edições do [RENAVAM](https://dados.transportes.gov.br/dataset/registro-nacional-de-veiculos-automotores-renavam). Cada cidade entra com apenas o modelo investigado. Os 443 registros de dezembro de 2024 passaram a 806 em dezembro de 2025 e 1.052 em outubro de 2026. O saldo de 2026 cobre dez meses. Emplacamentos, transferências entre municípios, baixas e correções cadastrais podem alterar o total.
+
+| Modelo | Município | Dez/24 | Dez/25 | Out/26 | Fabricados em 2025 e 2026 na última edição |
+|---|---|---:|---:|---:|---:|
+| VM 360 | Manaus/AM | 74 | 247 | 305 | 204 |
+| VM 360 | Caetité/BA | 36 | 96 | 144 | 90 |
+| R 560 | Rio Verde/GO | 37 | 96 | 182 | 145 |
+| R 560 | Rondonópolis/MT | 108 | 166 | 214 | 62 |
+| Axor 3344 S | Parauapebas/PA | 72 | 84 | 88 | 0 |
+| Axor 3344 S | Maurilândia/GO | 55 | 56 | 57 | 0 |
+| Axor 3344 S | Campo Grande/MS | 61 | 61 | 62 | 0 |
+
+Execute `python -m openpesados.polos` na raiz para reproduzir a tabela. O programa confere os três arquivos e mantém as mesmas grafias e trações de Mercado nas três edições. A coluna de fabricação usa o ano do CRV. Dos 501 veículos recentes, 452 são 6x4. O arquivo agregado não informa titular, placa, data de aquisição nem comprador. A seleção de polos baseada na frota atual favorece mercados concentrados, sem representar todo o Brasil.
+
+O [cadastro dos polos](dados/canais_polos.csv) informa o modelo procurado e a evidência que liga cada organização à investigação. Há empresas com histórico do modelo e lojas locais que podem anunciá-lo. Uma filial no município não basta para localizar a compra. O laudo da Top Transportes indica locação. A Transpanorama tem registro de operação do R 560. Os negócios da Rodojunior e da AMAGGI são anteriores a 2025.
+
+No evento 788049 da Agromen Vale do Verdão, encerrado em 13/07/2026, os [lotes 22 a 31](https://www.superbid.net/evento/agromen-vale-do-verdao-788049) e os [lotes 32 e 33](https://www.superbid.net/evento/agromen-788049?pageNumber=2) identificam doze Axor 3344 S 6x4 em Maurilândia. O lote 21 identifica um 3340 S. Esta evidência também aparece no cadastro regional, sem duplicar o evento ou somar ao volume de compras. Não há confirmação de transferência de propriedade.
+
 ## Quem comprou o Axor 2545 6x2 em 2025 e 2026
 
 O [mapa de compradores](dados/compradores_axor.csv) reúne lotes públicos de pelo menos dez unidades por empresa no Brasil. Esse corte serve para priorizar a pesquisa. Buscamos notícias da fabricante, das empresas e da imprensa setorial até 22/12/2026. A [ficha da Mercedes-Benz](https://www.mercedes-benz-trucks.com.br/caminhoes/axor/2545-s-6x2) identifica o cavalo mecânico como Axor 2545 S 6x2. Os comunicados abreviam a versão para 2545 6x2.

@@ -26,6 +26,8 @@ RELATORIOS = (
     "compras_frotas",
     "monitor_regional",
     "prioridades_regionais",
+    "frota_polos",
+    "canais_polos",
     "ampliacao_marcas",
 )
 
@@ -148,8 +150,17 @@ def relatorio(db, tabela, dia=None):
         "compras_frotas",
         "monitor_regional",
         "prioridades_regionais",
+        "frota_polos",
+        "canais_polos",
     ):
-        from .lotes import CADASTRO, PRIORIDADES, REGIONAL, mapa
+        from .lotes import (
+            CADASTRO,
+            CANAIS_POLOS,
+            FROTA_POLOS,
+            PRIORIDADES,
+            REGIONAL,
+            mapa,
+        )
 
         if tabela == "mapa_compradores":
             return mapa()
@@ -157,6 +168,8 @@ def relatorio(db, tabela, dia=None):
             "compras_frotas": CADASTRO,
             "monitor_regional": REGIONAL,
             "prioridades_regionais": PRIORIDADES,
+            "frota_polos": FROTA_POLOS,
+            "canais_polos": CANAIS_POLOS,
         }
         return arquivos[tabela].read_text(encoding="utf-8")
     if tabela in ("compradores_axor", "compradores_23"):
