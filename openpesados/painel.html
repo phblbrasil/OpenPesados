@@ -219,6 +219,7 @@
       <label>Vínculo empresarial<select id="filtroVinculo"></select></label>
       <label>Empresa citada<select id="filtroEmpresa"></select></label>
       <label>Segmento da empresa<select id="filtroSegmento"></select></label>
+      <label>Setor da transportadora<select id="filtroSetor"></select></label>
       <label>Desmobilização<select id="filtroBaixa"></select></label>
     </div>
     <div class="table"><table aria-label="Ofertas observadas">
@@ -445,6 +446,7 @@
   <h3>De quem era o caminhão?</h3>
   <p>Proprietário citado indica uma declaração da ficha. Uma empresa pode vender um veículo de sua frota sem indicar qual cliente o operou. O canal de venda sozinho não comprova propriedade. As referências cadastrais descrevem a atividade principal da empresa consultada. Não certificam titularidade, carga, trajeto ou uso severo.</p>
   <p>As desmobilizações incluem anúncios de renovação, saída de frota e estoques com declaração institucional de origem. Um anúncio pode pertencer a mais de uma dessas contagens. Consulte as referências e datas em Ofertas. Esses sinais não alteram o cálculo dos preços.</p>
+  <p>O filtro Setor da transportadora mostra os mercados atendidos pela empresa que publica o catálogo. Uma transportadora pode atender vários setores. Para ver apenas as ofertas com indicação de saída de frota, combine o setor com Desmobilização indicada.</p>
   <h3>Quando calculamos a mediana</h3>
   <p>Na aba Mercado, calculamos separadamente a distribuição dos preços pedidos por cada frotista, com pelo menos cinco anúncios comparáveis. A análise nacional considera apenas os preços candidatos do piloto de cavalos mecânicos 6×2 e 6×4. As ofertas exploratórias do Top 20 ficam fora do cálculo. Agrupamos os preços por dia, modelo, tração e ano-modelo. Os demais filtros da aba Ofertas não alteram a análise.</p>
   <p>Usamos apenas ano-modelo explícito e km positivos. Excluímos todas as quilometragens repetidas no grupo e as inferiores a 10 mil km em veículos com dois anos ou mais.</p>
@@ -464,6 +466,8 @@
     <a href="ofertas_regionais.csv" download>Ofertas das buscas regionais</a>
     <a href="triagem_carajas.csv" download>Triagem de Carajás</a>
     <a href="terceirizadas.csv" download>Desmobilizações de terceirizadas</a>
+    <a href="desmobilizacoes.csv" download>Buscas por setor da transportadora</a>
+    <a href="triagem_setorial.csv" download>Triagem das fichas por transportadora</a>
     <a href="buscas_regionais.csv" download>Buscas regionais</a>
     <a href="historico.csv" download>Histórico do piloto</a>
     <a href="ofertas_top20.csv" download>Ofertas da ampliação do Top 20</a>
@@ -489,7 +493,7 @@ const tiposVinculo={
  erro:'Falha de leitura',divergente:'Ficha divergente',indisponivel:'Ficha indisponível',
  sem_adaptador:'Fonte sem leitor'
 };
-const camposVinculo=['filtroVinculo','filtroEmpresa','filtroSegmento','filtroBaixa'];
+const camposVinculo=['filtroVinculo','filtroEmpresa','filtroSegmento','filtroSetor','filtroBaixa'];
 const evidenciaUso={
  declarada:'Uso declarado',indicio:'Hipótese',uso_parcial:'Uso parcial',implemento:'Implemento citado',
  conflito:'Sinais conflitantes',sem_evidencia:'Sem evidência de uso',sem_descricao:'Sem descrição',
@@ -503,6 +507,7 @@ for(const r of dados.historico){
  r.filtroVinculo=tiposVinculo[r.vinculo]||tiposVinculo.pendente;
  r.filtroEmpresa=r.empresa||'Sem nome';
  r.filtroSegmento=r.segmento_economico||'Sem CNAE validado';
+ r.filtroSetor=dados.fontes[r.fonte]?.setores||[];
  r.filtroBaixa=r.desmobilizacao?'Indicada':'Sem indicação';
  r.evidenciaFiltro=evidenciaUso[r.situacao_uso]||evidenciaUso.pendente;
 }
@@ -527,8 +532,8 @@ if(!dias.length){
 function opcoes(campo,linhas) {
  const select=el(campo), anterior=select.value;
  const rotulo=v=>campo==='fonte'?nome(v):v.replace('/',' ');
- const valores=[...new Set(linhas.map(r=>r[campo]).filter(Boolean))].sort((a,b)=>rotulo(a).localeCompare(rotulo(b),'pt-BR'));
- select.replaceChildren(new Option(['segmento','tipo_veiculo','modelo','canal','filtroVinculo','filtroSegmento'].includes(campo)?'Todos':'Todas',''));
+ const valores=[...new Set(linhas.flatMap(r=>r[campo]).filter(Boolean))].sort((a,b)=>rotulo(a).localeCompare(rotulo(b),'pt-BR'));
+ select.replaceChildren(new Option(['segmento','tipo_veiculo','modelo','canal','filtroVinculo','filtroSegmento','filtroSetor'].includes(campo)?'Todos':'Todas',''));
  for(const v of valores) select.add(new Option(rotulo(v),v));
  if(valores.includes(anterior)) select.value=anterior;
 }
@@ -563,6 +568,12 @@ function vinculoOferta(td,r){
  };
  const dia=d=>d.split('-').reverse().join('/');
  nota(r.evidencia_vinculo);
+ if(r.filtroSetor.length){
+   nota('Setores da transportadora · '+r.filtroSetor.join(' · '));
+   nota('A atuação da empresa não comprova a carga deste veículo.');
+   const ref=document.createElement('a');ref.href=dados.fontes[r.fonte].referencia;
+   ref.textContent='Atuação da transportadora';ref.target='_blank';ref.rel='noopener noreferrer';bloco.append(ref);
+ }
  if(r.cnae) nota('CNPJ de referência '+r.cnpj_referencia+' · CNAE '+r.cnae+' · '+r.segmento_economico);
  nota(r.contexto_operacional?'Contexto da frota · '+r.contexto_operacional:'');
  if(r.vinculo==='canal')nota('O vendedor pode anunciar veículos de terceiros.');
@@ -576,6 +587,7 @@ function vinculoOferta(td,r){
 }
 function correspondeFiltro(r,k){
  const valor=el(k).value;
+ if(k==='filtroSetor')return !valor||r.filtroSetor.includes(valor);
  if(k==='aplicacaoFiltro'&&valor.startsWith('frota:'))return r.contexto_operacional===valor.slice(6);
  if(k==='aplicacaoFiltro'&&valor.startsWith('pista:'))return r.pistasUso.includes(valor.slice(6));
  return !valor||r[k]===valor;

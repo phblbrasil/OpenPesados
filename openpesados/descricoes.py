@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup
 
-from . import maquinas, marketplaces
+from . import maquinas, marketplaces, setores
 from .anuncios import FONTES, estoque
 from .fontes import abrir, verificar_acesso
 from .fontes_axor import texto
@@ -16,6 +16,7 @@ from .uso import Resultado, classificacao
 # Cada origem adicional é aceita apenas com o domínio e o formato de ficha
 # correspondentes. Não seguir URLs livres dos textos ou de contatos.
 ROTAS = {
+    **setores.ROTAS,
     "trucadao": ("www.trucadao.com.br", r"/[\w./-]+/(\d+)/?"),
     "maquinas": ("www.maquinasdeconstrucao.com.br", r"/veiculo/[^?#]+/(\d+)/?"),
     "carretas": ("www.caminhoesecarretas.com.br", r"/veiculo/[^?#]+/(\d+)/?"),
@@ -109,6 +110,8 @@ def conferir(ok):
 
 def extrair(r, pagina):
     f, codigo, url = r["fonte"], r["codigo"], r["url"]
+    if f in setores.FONTES:
+        return setores.descricao(r, pagina)
     canonicas = {
         a["href"] for a in pagina.select("link[rel=canonical][href]") if a["href"]
     }

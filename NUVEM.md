@@ -186,3 +186,13 @@ A [migração dos vínculos](supabase/migrations/20261222000300_vinculos.sql) ac
 - Os relatórios privados `amostra_vinculos`, `perfis_empresas` e `aplicacao_modelos` estão disponíveis em `/api/painel?csv=NOME` e aceitam `&dia=AAAA-MM-DD`. O dia em `perfis_empresas` é o da verificação. Nas duas outras consultas é o dia da oferta.
 
 O comando `python -m openpesados.aplicacoes --supabase` antecipa as duas rotinas. Para acrescentar uma empresa, valide a página institucional e o CNPJ publicado quando disponível, cadastre os endereços em [empresas.py](openpesados/empresas.py) e confira a chave da loja em [vinculos.py](openpesados/vinculos.py). Quando mudar a identificação das ofertas, incremente a versão de vínculos e acrescente [testes sintéticos](tests/test_vinculos.py). A primeira leitura de cada versão é preservada.
+
+## Catálogos de transportadoras por setor
+
+A [migração setorial](supabase/migrations/20261222000400_setores.sql) cria `triagem_setorial` no esquema privado e atualiza `amostra_vinculos`. A réplica SQLite passa à versão 12. Use a sequência de migração e conferência acima antes de atualizar a aplicação. Os dados de cada visita continuam em `buscas_regionais` e `ofertas_regionais`, sob a chave `setores/23`.
+
+A [rotina protegida](api/desmobilizacoes.py) é chamada todos os dias às 11h18 de Brasília. Às 11h38, outra chamada retoma apenas catálogos sem sucesso e sem bloqueio de acesso. Uma falha de rede interrompe a visita ao catálogo afetado. Respostas 401, 403 e 429 e restrições do arquivo robots.txt suspendem novas tentativas desse coletor na fonte naquele dia. A coleta consulta uma página de cada vez por domínio e inicia leituras por até 145 segundos. Uma ficha que saiu do ar recebe uma marcação própria. Uma mudança de estrutura ou paginação inesperada exige revisão.
+
+A [gravação](openpesados/desmobilizacoes.py) usa a mesma trava transacional dos portais regionais. A classificação de uso e de vínculo aproveita a resposta já lida, em memória, para as fichas pendentes. A rotina empresarial confere as declarações institucionais. O resultado de uma busca concluída não é reinserido no mesmo dia.
+
+No painel privado, `/api/painel?csv=desmobilizacoes` resume cada tentativa. `/api/painel?csv=triagem_setorial` identifica as fichas e o motivo da decisão. As duas rotas aceitam `&dia=AAAA-MM-DD`. Consulte a [interpretação dos campos](MERCADO.md#catálogos-de-transportadoras-por-setor). Para atualizar a réplica e os relatórios, execute os comandos habituais de sincronização e conferência.

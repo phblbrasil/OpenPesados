@@ -19,6 +19,7 @@ TABELAS = {
     "buscas_regionais": top20.CHAVE + ("cartoes", "novas", "erro"),
     "ofertas_regionais": top20.CHAVE + CAMPOS,
     "triagem_carajas": top20.CHAVE + TRIAGEM,
+    "triagem_setorial": top20.CHAVE + ("codigo", "modelo", "motivo", "url"),
 }
 
 
@@ -46,6 +47,7 @@ def registrar(db, dia, b, cartoes, itens, erro, marcador="?", *, triagem=()):
                 inserir("triagem_carajas", marcador),
                 [(*chave, *(r[k] for k in TRIAGEM)) for r in triagem],
             )
+    return chave if escrita else None
 
 
 def anteriores(db, dia, marcador="?"):

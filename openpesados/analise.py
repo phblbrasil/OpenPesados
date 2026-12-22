@@ -92,10 +92,19 @@ def preparar(dados):
     from .curva import curvas
     from .fontes_axor import FONTES
     from .portais_regionais import FONTES as REGIONAIS
+    from .setores import FONTES as TRANSPORTADORAS
 
     fontes = dados.setdefault("fontes", {})
     for chave, (nome, canal) in REGIONAIS.items():
         fontes[chave] = {"nome": nome, "canal": canal, "exclusiva_regional": True}
+    for chave, ref in TRANSPORTADORAS.items():
+        fontes[chave] = {
+            "nome": ref.nome,
+            "canal": "Catálogo de transportadora",
+            "exclusiva_regional": True,
+            "setores": ref.setores,
+            "referencia": ref.referencia,
+        }
     for chave, (nome, canal, _, _) in FONTES.items():
         fontes.setdefault(chave, {"nome": nome, "canal": canal, "exclusiva_axor": True})
     dados["axor"] = AXOR

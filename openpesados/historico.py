@@ -47,6 +47,7 @@ VISOES = (
     "buscas_regionais",
     "ofertas_regionais",
     "triagem_carajas",
+    "triagem_setorial",
     "amostra_geral",
     "fichas_complementares",
     "complementares",
@@ -105,7 +106,10 @@ def conectar(caminho=BANCO):
     if versao in range(11):
         sql = Path(__file__).with_name("vinculos.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
-    elif versao != 11:
+    if versao in range(12):
+        sql = Path(__file__).with_name("setores.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    elif versao != 12:
         db.close()
         raise ValueError("Versão de banco incompatível")
     return db
@@ -278,6 +282,7 @@ def painel(db, pasta):
 
 def exportar(db, pasta=LOCAL / "relatorios"):
     from .aplicacoes import relatorio as resumo_uso
+    from .desmobilizacoes import relatorio as resumo_setores
     from .terceirizadas import relatorio
 
     pasta.mkdir(parents=True, exist_ok=True)
@@ -306,6 +311,9 @@ def exportar(db, pasta=LOCAL / "relatorios"):
     tmp = pasta / "terceirizadas.tmp"
     tmp.write_text(relatorio(db), encoding="utf-8")
     tmp.replace(pasta / "terceirizadas.csv")
+    tmp = pasta / "desmobilizacoes.tmp"
+    tmp.write_text(resumo_setores(db), encoding="utf-8")
+    tmp.replace(pasta / "desmobilizacoes.csv")
     painel(db, pasta)
 
 

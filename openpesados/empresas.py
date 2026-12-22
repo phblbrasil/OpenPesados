@@ -64,6 +64,24 @@ FONTES = {
         "https://viadupla.com/",
         "os seminovos disponiveis sao veiculos da frota propria",
     ),
+    "lenarge": Empresa(
+        "Lenarge Transportes e Serviços",
+        "https://renova.lenarge.com.br/",
+        "a renova lenarge faz parte",
+        frota="nossos veiculos fazem parte da frota da lenarge transportes e servicos",
+    ),
+    "klog": Empresa(
+        "Kothe",
+        "https://klogcaminhoes.com.br/vender/",
+        "pertencente ao grupo kothe",
+        frota="vender somente veiculos utilizados nas operacoes da kothe",
+    ),
+    "transmaria": Empresa(
+        "Transmaria Transportes",
+        "https://transmaria.com.br/seminovos-list/",
+        "transmaria transportes",
+        frota="a transmaria esta em constante renovacao da frota por isso nesta aba voce encontra nossos seminovos",
+    ),
     "axon": Empresa(
         "Axon Logística",
         "https://www.axon.log.br/pt",

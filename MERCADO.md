@@ -241,3 +241,25 @@ No recorte de 1.106 anúncios distintos por portal e código, a análise identif
 Os sete cadastros validados entre as onze fontes empresariais deram contexto econômico a 228 anúncios. Destes, 207 tinham apenas vínculo comercial. Em três casos houve informação suficiente para acrescentar contexto operacional à oferta. O relatório inclui os 23 modelos, mesmo sem oferta. Essa cobertura parcial não estima a participação de cada atividade no mercado de usados.
 
 No CSV `amostra_vinculos.csv`, consulte `vinculo`, `evidencia_vinculo`, `fonte_empresa`, `fonte_cadastro` e as respectivas datas. A consulta usa o perfil mais recente, e `vinculo_posterior=1` indica informação posterior ao dia da oferta. Para reconstruir o que se conhecia na data, confira também `retrospectiva` e as leituras originais. A contagem de anúncios distintos segue a mesma convenção do relatório por modelo.
+
+## Catálogos de transportadoras por setor
+
+Os [leitores](openpesados/setores.py) confrontam a vitrine com a ficha individual para os 20 modelos do ranking e os três complementares. O recorte é nacional. A pesquisa municipal da Lenarge em Carajás continua separada. No painel privado, em **Ofertas**, combine **Setor da transportadora** com **Desmobilização** e **Evidência de uso**.
+
+| Catálogo | Atuação documentada da empresa | Evidência de origem |
+|---|---|---|
+| [Via Dupla](https://seminovos.viadupla.com/) | [Combustíveis e agro](https://viadupla.com/) | [Origem em frota própria](https://seminovos.viadupla.com/sobre) |
+| [Renova Lenarge](https://renova.lenarge.com.br/catalogo/) | [Mineração e agro](https://www.lenarge.com.br/) | [Frota da Lenarge](https://renova.lenarge.com.br/) |
+| [K Log Caminhões](https://klogcaminhoes.com.br/) | [Transporte frigorificado e agro](https://kothe.com.br/a-kothe/) | [Veículos das operações da Kothe](https://klogcaminhoes.com.br/vender/) |
+| [Transmaria](https://transmaria.com.br/seminovos-list/) | [Transporte frigorificado e agro](https://transmaria.com.br/) | [Renovação da frota](https://transmaria.com.br/seminovos-list/) |
+| [D’Granel Seminovos](https://dgranelseminovos.com.br/estoque/) | [Minérios e grãos](https://dgranel.com.br/cargas-transportadas/) | [Canal de compra e venda](https://dgranelseminovos.com.br/). A procedência depende da ficha. |
+
+Cada empresa pode atuar em mais de um setor. Somar os recortes setoriais contaria anúncios em duplicidade. A informação sobre a atividade da empresa fica separada de CNPJ, CNAE, proprietário citado e aplicação individual. O perfil empresarial precisa confirmar a declaração de frota para que o canal direto identifique uma desmobilização institucional. Essa regra não se estende aos anúncios da mesma empresa em marketplaces.
+
+A vitrine pode conter caminhões fora do recorte, automóveis, implementos ou equipamentos. A triagem individual guarda apenas os candidatos aos 23 modelos. Exige endereço do próprio domínio, ficha canônica e versão compatível. O Axor 3344 S exige o sufixo e a tração 6x4. Na D’Granel, um cartão com a sigla FTS ou FTT só entra como XF se a ficha indicar a família. Quando a Transmaria mantém uma ficha atualizada há mais de 90 dias, o coletor registra a referência como histórica. Esse limite é uma escolha de triagem para o arquivo desse portal. A data de atualização não comprova uma venda.
+
+Uma quilometragem mal formatada ou incoerente fica em branco. Um ano isolado permanece como informado. Somente a localização declarada para a oferta fornece UF. Preço no catálogo é pedido de venda. Estas observações exploratórias ficam fora do cálculo de referência e da curva de depreciação.
+
+**Conferência de 22/12/2026.** Entre 70 itens, 25 apontaram para os modelos da pesquisa. Dois foram classificados como prováveis repetições, um como histórico e um apresentou divergência de marca. Entraram 21 anúncios com preço pedido, dos quais 12 com quilometragem aproveitável. Quatorze tinham indicação de saída de frota. Os demais sete identificavam o canal de venda. Os quatro modelos presentes nessa rodada foram DAF XF 480 e Volvo FH 460, 500 e 540.
+
+O relatório privado `desmobilizacoes.csv` resume tentativas, setores, inclusões e exclusões por catálogo. Em `triagem_setorial.csv`, consulte a decisão por ficha. A deduplicação diária considera o código na fonte e a coincidência de modelo, ano e quilometragem a partir de 10 mil km. O resumo também sinaliza outra oferta da mesma empresa no dia, em canal diferente, com modelo, ano, tração e preço idênticos. Essa coincidência requer revisão e não basta para fundir as duas fichas. A unidade de contagem é o anúncio.

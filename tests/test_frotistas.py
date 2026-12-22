@@ -266,7 +266,7 @@ class Banco(unittest.TestCase):
                     (DIA, "teste", "site", DIA + "T09:00:00-03:00"),
                 )
             with closing(historico.conectar(path)) as db:
-                self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 11)
+                self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 12)
                 self.assertEqual(
                     db.execute("SELECT fonte FROM coletas").fetchone(), ("teste",)
                 )

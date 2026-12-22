@@ -28,6 +28,7 @@ class Apresentacao(unittest.TestCase):
         self.assertIn("data:font/woff2;base64,", pagina.style.string)
         self.assertFalse(pagina.select('script[src], link[rel="stylesheet"]'))
         self.assertIsNotNone(pagina.select_one("dialog#metodologia"))
+        self.assertIsNotNone(pagina.select_one("select#filtroSetor"))
         return {a["href"] for a in pagina.select('a[href*=".csv"],a[href*="?csv="]')}
 
     def test_relatorio_autonomo_com_csvs_locais(self):
@@ -39,6 +40,8 @@ class Apresentacao(unittest.TestCase):
             links = self.conferir_painel(html, "Base local")
             self.assertIn("historico.csv", links)
             self.assertIn("terceirizadas.csv", links)
+            self.assertIn("desmobilizacoes.csv", links)
+            self.assertIn("triagem_setorial.csv", links)
             self.assertIn("amostra_aplicacoes.csv", links)
             self.assertIn("amostra_vinculos.csv", links)
             self.assertIn("perfis_empresas.csv", links)
@@ -55,7 +58,14 @@ class Apresentacao(unittest.TestCase):
         self.assertIn("/api/painel?csv=amostra_vinculos", links)
         self.assertIn("/api/painel?csv=perfis_empresas", links)
         self.assertIn("/api/painel?csv=aplicacao_modelos", links)
-        permitidas = {*historico.VISOES, "terceirizadas", "aplicacao_modelos"}
+        self.assertIn("/api/painel?csv=desmobilizacoes", links)
+        self.assertIn("/api/painel?csv=triagem_setorial", links)
+        permitidas = {
+            *historico.VISOES,
+            "terceirizadas",
+            "aplicacao_modelos",
+            "desmobilizacoes",
+        }
         self.assertLessEqual(links, {f"/api/painel?csv={v}" for v in permitidas})
 
     def test_dados_nao_alteram_o_modelo(self):

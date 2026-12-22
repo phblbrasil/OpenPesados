@@ -4,7 +4,7 @@ import re
 from typing import NamedTuple
 from urllib.parse import urljoin
 
-from . import maquinas
+from . import maquinas, setores
 from .empresas import FONTES
 from .uso import normalizar
 
@@ -32,6 +32,7 @@ LOJAS = {
     10254: ("dgranel", "D'GRANEL Seminovos", "sabara/mg/loja/d'granel-seminovos"),
 }
 CANAIS = {
+    **{fonte: fonte for fonte in setores.FONTES},
     "unidas": "unidas",
     "vamos": "vamos",
     "rodolatina": "rodolatina",
