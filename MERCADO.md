@@ -365,3 +365,20 @@ A tabela privada `triagem_direta` permite auditar as ofertas validadas e os lote
 Na Addiante, a chave usa URL do grupo, ano-modelo e km, sem placa. Unidades indistinguíveis nesses campos ficam juntas. Mudanças no odômetro podem alterar a chave entre dias. A contagem de cartões inclui unidades de outras versões e pode repetir veículos entre portais.
 
 Em 22/12/2026, as dez consultas examinaram 195 unidades nas vitrines de venda e 109 lotes de leilão. Um VW 18.260 coincidiu com oferta da NaPista em ano-modelo, km e preço. Nenhum dos três alvos teve nova inclusão. A Addiante acrescentou um Atego 1719 e três Atego 2429, todos sem UF confirmada. Outras cinco ofertas ficaram para revisão. Os quatro acréscimos elevaram a amostra principal de 1.130 para 1.134 anúncios.
+
+### Axor 2545 S 6x2 no Brasil
+
+A [ficha da Mercedes-Benz](https://www.mercedes-benz-trucks.com.br/caminhoes/axor/2545-s-6x2) identifica o 2545 S 6x2. A fabricante também usa [Axor 2545 6x2 em comunicados](https://www.mercedes-benz-trucks.com.br/imprensa/releases/grupo-kothe-adquire-210-caminhoes-extrapesados-mercedes-benz-axor-2545-6x2-para-renovacao-de-frota-710). Uma compra de frota não comprova que os veículos estejam à venda.
+
+O [leitor de grafias](openpesados/axor2545.py) considera formas como `MB AXOR2545S6X2`, `M.Benz Axor 25.45 S 6 × 2` e `Mercedes-Benz 2545S/36 Axor 6x2T`. O código sem sufixo serve para procurar a ficha. Para incluir a oferta, exigimos que a mesma unidade confirme a família Axor, a versão 2545 S e a tração 6x2. Excluímos Actros, 2544, LS, trações conflitantes e chamadas de outros caminhões na página.
+
+| Canal | Vitrines adicionais | Cartões em 22/12/2026 |
+|---|---|---:|
+| Concessionárias Mercedes-Benz | [STA](https://stacaminhoes.com.br/veiculos-seminovos/), [BluStar](https://blustar.com.br/seminovos) e [Mardisa](https://comercial.mardisa.com.br/seminovos) | 8 |
+| Revendas | [BR Caminhões](https://www.brcaminhoessp.com.br/estoque), [Carga Pesada](https://www.cpcaminhoes.com.br/estoque), [FCV](https://fcvcaminhoes.com.br/seminovos) e [Mugen](https://www.mugencaminhoes.com.br/estoque) | 272 |
+| Canais de frota e loja de seminovos | [Del Rico](https://delricotrans.com.br/usados-a-venda), [Joanini](https://joaniniseminovos.com.br/) e [GTS no MF Rural](https://www.mfrural.com.br/gtsltda9135/1-53/caminhoes) | 16 |
+| Marketplace nacional | Cinco consultas adicionais no [NaPista](https://napista.com.br/busca/pesados/pesados/axor-25-45) | 6 |
+
+A busca não aplica filtro de UF. A contagem inclui outros modelos e repetições entre canais. Na primeira rodada, nenhuma das 302 ocorrências confirmou a versão. Esse resultado se limita às vitrines consultadas. A loja GTS é identificada pelo catálogo do portal. Não atribuímos um proprietário ou uma operação de transporte pela coincidência do nome.
+
+A Del Rico e a Joanini mostram as unidades na própria página. Cada bloco recebe uma chave derivada de seu texto normalizado. Blocos idênticos contam uma vez e mudanças de conteúdo podem alterar a chave entre dias. Nessas fontes, uma ficha elegível sem preço permanece com valor nulo e fica fora das estatísticas de preço.

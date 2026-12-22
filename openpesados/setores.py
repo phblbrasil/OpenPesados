@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import date
 from urllib.parse import unquote, urljoin, urlsplit
 
+from . import axor2545
 from .fontes_axor import texto, valor
 from .geografia import REGIOES
 from .normalizacao import tracao
@@ -84,6 +85,8 @@ INDISPONIVEL = re.compile(
 def modelo(titulo):
     from .portais_regionais import identificar
 
+    if axor2545.com_marca(titulo):
+        return axor2545.MODELO
     s = normalizar(titulo.replace("×", "x")).upper()
     s = re.sub(r"^(?:CAMINHAO |CAVALO (?:MECANICO )?)", "", s)
     s = re.sub(r"^(?:MB|M BENZ|MERCEDES(?: BENZ)?) ", "MERCEDES-BENZ ", s)
@@ -324,6 +327,11 @@ def ficha(fonte, url, codigo, esperado, pagina, dia=None):
         if modelo(nome_modelo) != esperado:
             raise ValueError("Modelo divergente")
     eixos = tracao(" ".join((titulo, v.get("modelo", ""), v.get("tracao", ""))), False)
+    if esperado == axor2545.MODELO:
+        especificacao = " ".join((titulo, v.get("modelo", ""), v.get("tracao", "")))
+        if not axor2545.confirmar(especificacao):
+            raise ValueError("Axor sem confirmação de 6x2")
+        eixos = "6x2"
     if not eixos and (tracao(titulo, False) or esperado == "M.BENZ/AXOR 3344S"):
         raise ValueError("Tração divergente")
     ano_lido, tipo_ano = ano(v["ano"])

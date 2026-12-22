@@ -5,14 +5,14 @@ import re
 from html import unescape
 from urllib.parse import urljoin, urlsplit
 
-from . import setores
+from . import axor2545, setores
 from .fontes_axor import texto, valor
 from .geografia import REGIOES
 from .normalizacao import revisar_atributos, tracao
 from .uso import normalizar
 from .vitrines import CAVALO, INDEFINIDO, RIGIDO
 
-AXOR = "M.BENZ/AXOR 2545S"
+AXOR = axor2545.MODELO
 FONTES = {
     "selectrucks": ("SelecTrucks", "Concessionária"),
     "codema": ("Seminovos Scania · Codema, Cavese e Suvesa", "Concessionária"),
@@ -36,6 +36,8 @@ ROTAS = {
 
 
 def modelo(nome):
+    if axor2545.com_marca(nome):
+        return AXOR
     s = normalizar(nome.replace("×", "x"))
     s = re.sub(r"^scania scania ", "scania ", s)
     s = re.sub(r"^vw volkswagen ", "vw ", s)
@@ -46,12 +48,7 @@ def modelo(nome):
         if revisar_atributos(s.upper(), tracao(s, False), ""):
             return None
     if re.search(r"\b2545", s):
-        if not re.search(r"\baxor 2545 ?s\b", s) or re.search(
-            r"\b(?:actros|ls|l s|25(?:40|44|46|48|50|51|53))\b", s
-        ):
-            return None
-        if re.search(r"\b[468]\s*x\s*[246]\b", s) and tracao(s, False) != "6x2":
-            return None
+        return None
     return setores.modelo(s)
 
 

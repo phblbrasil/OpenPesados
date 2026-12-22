@@ -6,7 +6,7 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
-from . import carajas, terceirizadas
+from . import axor2545, carajas, terceirizadas
 from .fontes_axor import texto, valor
 from .geografia import REGIOES
 from .maquinas import dados
@@ -61,6 +61,8 @@ def regionais(prioridades):
 
 
 def identificar(titulo):
+    if axor2545.com_marca(titulo):
+        return axor2545.MODELO if axor2545.confirmar(titulo) else None
     s = re.sub(r"\b(2545|3344) +S\b", r"\1S", titulo.upper())
     if m := re.match(r"VOLVO (FH|VM)[ -](460|500|540|290|360)\b", s):
         if (m[1] == "VM") != (m[2] in {"290", "360"}):
@@ -82,7 +84,7 @@ def identificar(titulo):
         for familia, numeros in (
             ("ACCELO", ("1117",)),
             ("ATEGO", ("1719", "2429", "3033")),
-            ("AXOR", ("2545S", "3344S")),
+            ("AXOR", ("3344S",)),
         ):
             for n in numeros:
                 if re.search(rf"\b{familia}\b", s) and re.search(rf"\b{n}\b", s):
@@ -122,6 +124,8 @@ def napista(b, pagina, ler, vistos, *, nacional=False, reconhecer=None):
             raise ValueError("Anúncio fora da vitrine estadual")
         nome = v["versionName"]
         modelo = reconhecer(nome)
+        if nacional and AXOR in b["modelos"] and axor2545.candidato(nome):
+            modelo = AXOR
         if (
             modelo not in b["modelos"]
             or (b.get("uf") and uf != b["uf"])
@@ -186,8 +190,15 @@ def napista(b, pagina, ler, vistos, *, nacional=False, reconhecer=None):
             re.sub(r"(\dx\d)[tr]\b", r"\1", nome, flags=re.IGNORECASE), piloto=False
         )
         if nacional and modelo == AXOR:
-            if eixos != "6x2":
+            if a["makeName"].casefold().replace("-", " ") not in {
+                "mercedes benz",
+                "mercedes",
+                "mb",
+            }:
                 continue
+            if not axor2545.confirmar(nome + " " + (a.get("description") or "")):
+                continue
+            eixos = "6x2"
             tipo = CAVALO
         if nacional and modelo == "M.BENZ/AXOR 3344S":
             if eixos != "6x4":

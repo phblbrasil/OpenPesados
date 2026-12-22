@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from bs4 import BeautifulSoup
 
 from . import (
+    axor_brasil,
     canais_norte,
     maquinas,
     marketplaces,
@@ -24,6 +25,7 @@ from .uso import Resultado, classificacao
 # Cada origem adicional é aceita apenas com o domínio e o formato de ficha
 # correspondentes. Não seguir URLs livres dos textos ou de contatos.
 ROTAS = {
+    **axor_brasil.ROTAS,
     **canais_norte.ROTAS,
     "mercadocaminhoes": (
         "www.mercadocaminhoes.com.br",
@@ -133,6 +135,8 @@ def conferir(ok):
 
 def extrair(r, pagina):
     f, codigo, url = r["fonte"], r["codigo"], r["url"]
+    if f in axor_brasil.FONTES:
+        return axor_brasil.descricao(f, pagina, codigo)
     if f in venda_direta.FONTES:
         return venda_direta.descricao(f, pagina, url)
     if f in setores.FONTES:

@@ -40,7 +40,8 @@ class Leitura(unittest.TestCase):
         modelos = aplicacoes.modelos()
         self.assertEqual(len(modelos), 23)
         for m in modelos:
-            self.assertEqual(s.modelo(m + " 6x4"), m)
+            eixo = "6x2" if m == "M.BENZ/AXOR 2545S" else "6x4"
+            self.assertEqual(s.modelo(m + " " + eixo), m)
         self.assertEqual(s.modelo("Volvo FH Globetrotter 460 6x2"), FH)
         self.assertEqual(
             s.modelo("VW Meteor 29-520 6x4"), "VW TRUCK E BUS/METEOR 29.520"
@@ -52,6 +53,7 @@ class Leitura(unittest.TestCase):
             "DAF CF 480",
             "MB Axor 3344 6x4",
             "MB Axor 3344 S 6x2",
+            "MB Axor 2545 S 6x4",
             "Scania R450",
             "DAF XF 530 ou 480",
             "Volvo FH 460 e Volvo FH 540",

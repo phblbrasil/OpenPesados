@@ -5,6 +5,7 @@ from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
+from . import axor2545
 from .fontes_axor import texto
 from .redes import ACCELO, AXOR, VW, conferir
 from .uso import normalizar
@@ -26,7 +27,7 @@ def alvo(nome):
     s = normalizar(nome)
     if re.search(r"\b(?:actros|atego|atron|ls)\b", s):
         return None
-    if re.search(r"\baxor 2545 ?s\b", s) and not re.search(r"\b(?:6x4|4x2|8x2)\b", s):
+    if axor2545.confirmar(nome):
         return AXOR
     if re.search(r"\baccelo 1117\b", s):
         return ACCELO

@@ -6,7 +6,7 @@ from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
-from . import maquinas, ofertas_marcas, setores
+from . import axor2545, maquinas, ofertas_marcas, setores
 from .fontes_axor import texto, valor
 from .geografia import REGIOES
 from .uso import normalizar
@@ -71,6 +71,8 @@ def endereco(fonte, url):
 
 
 def modelo(nome):
+    if axor2545.com_marca(nome):
+        return AXOR
     s = normalizar(nome.replace("×", "x")).removeprefix("caminhao ")
     s = re.sub(r"^mercedes benz mb ", "mercedes benz ", s)
     s = re.sub(r"^volkswagen vw ", "volkswagen ", s)
@@ -97,7 +99,7 @@ def confirmar_familia(alvo, nome, descricao):
         )
         conferir(not re.search(r"\b(?:atron|atego|axor|actros)\b", s))
     if alvo == AXOR:
-        conferir(re.search(r"\baxor 2545 ?s\b", s))
+        conferir(axor2545.confirmar(nome + " " + descricao, exigir_tracao=False))
         conferir(not re.search(r"\b(?:actros|ls|2544|6x4|4x2|8x2)\b", s))
 
 

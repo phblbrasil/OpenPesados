@@ -9,6 +9,7 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
+from . import axor2545
 from .analise import REGIOES
 from .marketplaces import texto
 from .normalizacao import preco_brl, tracao
@@ -46,6 +47,12 @@ def identificar(marca, titulo, segmentos):
             for a, b in re.findall(r"(?<!\d)(\d{2}|9)[. -]?(\d{3})(?!\d)", texto)
         }
     elif fabricante == "M.BENZ":
+        if axor2545.CODIGO.search(axor2545.grafia(titulo)):
+            if axor2545.MODELO in segmentos and axor2545.confirmar(
+                titulo, exigir_tracao=False
+            ):
+                return axor2545.MODELO
+            return None
         codigos = {
             f"{a} {b}{s}"
             for a, b, s in re.findall(
@@ -357,6 +364,11 @@ def conferir(r, segmentos, ler, parser):
     ):
         r["status"] = "ficha_divergente"
         return
+    if modelo == axor2545.MODELO:
+        if not axor2545.confirmar(" ".join((r["titulo"], r["versao"], r["tracao"]))):
+            r["status"] = "ficha_divergente"
+            return
+        r["tracao"] = "6x2"
     r["modelo"] = modelo
     r["segmento"] = segmentos[modelo]
     if r["status"] == "vitrine":

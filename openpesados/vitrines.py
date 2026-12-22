@@ -6,6 +6,7 @@ from urllib.parse import quote, urlencode, urljoin
 
 from bs4 import BeautifulSoup
 
+from . import axor2545
 from .analise import REGIOES
 from .maquinas import BASE, dados
 from .marketplaces import produto_trucadao, texto
@@ -231,6 +232,9 @@ def trucadao(b, pagina, ler, *, numero=1, conferir=None, selecionar=None):
             else INDEFINIDO
         )
         eixos = tracao(campos.get("Configuração", "") + " " + b["titulo"], piloto=False)
+        if b.get("modelo") == axor2545.MODELO and eixos != "6x2":
+            yield None
+            continue
         item = registro(
             url,
             codigo,

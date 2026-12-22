@@ -12,6 +12,7 @@ from urllib.error import HTTPError
 from bs4 import BeautifulSoup
 
 from . import (
+    axor_brasil,
     bancos,
     canais_norte,
     complementares,
@@ -123,6 +124,8 @@ FILTROS.update({c: c.replace("/", " ").replace("-", " ") for c in COMPLEMENTOS})
 FILTROS["pesados/sp/mercedes-benz-axor"] = "pesados mercedes benz axor em SP"
 FILTROS["go/volkswagen"] = "volkswagen em GO"
 FILTROS["pr/volkswagen"] = "volkswagen em PR"
+FILTROS.update(axor_brasil.TERMOS)
+COMPLEMENTOS.update(dict.fromkeys(axor_brasil.TERMOS, (ofertas.AXOR,)))
 CONSULTAS = {f: {"marcas/estoque": url} for f, url in CATALOGOS.items()}
 CONSULTAS["carrosp"].update(
     {
@@ -133,6 +136,7 @@ CONSULTAS["carrosp"].update(
 CONSULTAS["napista"] = {"marcas/" + c: portais_regionais.NAPISTA + c for c in FILTROS}
 CONSULTAS.update(redes.CONSULTAS)
 CONSULTAS.update(venda_direta.CONSULTAS)
+CONSULTAS.update(axor_brasil.CONSULTAS)
 for fonte, filtros in canais_norte.CONSULTAS.items():
     CONSULTAS.setdefault(fonte, {}).update(filtros)
 NAVEGADOR = Lock()
@@ -221,6 +225,11 @@ def pesquisar(
             fonte, html, detalhe, vistos
         )
         vistos.update((fonte, r["codigo"]) for r in visita.itens)
+        return visita
+    if busca.startswith(axor_brasil.PREFIXO):
+        visita.cartoes, visita.itens, visita.paginas = axor_brasil.pesquisar(
+            fonte, html, detalhe
+        )
         return visita
     if fonte in bancos.ROTAS:
         visita.cartoes, visita.lotes = bancos.pesquisar(

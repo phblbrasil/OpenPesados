@@ -88,6 +88,7 @@ def resumir(linhas):
 
 
 def preparar(dados):
+    from .axor_brasil import FONTES as BRASIL
     from .canais_norte import FONTES as NORTE
     from .complementares import AXOR, MODELOS, identificar
     from .curva import curvas
@@ -99,7 +100,9 @@ def preparar(dados):
     from .venda_direta import FONTES as DIRETAS
 
     fontes = dados.setdefault("fontes", {})
-    for chave, (nome, canal) in (REGIONAIS | MARCAS | REDES | NORTE | DIRETAS).items():
+    for chave, (nome, canal) in (
+        REGIONAIS | MARCAS | REDES | NORTE | DIRETAS | BRASIL
+    ).items():
         fontes[chave] = {"nome": nome, "canal": canal, "exclusiva_regional": True}
     for chave, ref in TRANSPORTADORAS.items():
         fontes[chave] = {
