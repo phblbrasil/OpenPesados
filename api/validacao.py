@@ -2,7 +2,7 @@ import gzip
 from base64 import b64encode
 from urllib.parse import parse_qs, urlsplit
 
-from openpesados import iprf_v2, taxas, validacao
+from openpesados import iprf_v2, iprf_v3, taxas, validacao
 from openpesados.postgres import transacao
 from openpesados.servidor import Resposta
 
@@ -15,6 +15,15 @@ class handler(Resposta):
         try:
             with transacao() as db:
                 db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+                if csv in ("v3", "mercado-v3", "fontes-v3"):
+                    return self.enviar(
+                        200,
+                        iprf_v3.relatorio(
+                            iprf_v3.painel(db), csv, params.get("coorte", [None])[0]
+                        ),
+                        "text/csv",
+                        "iprf-" + csv,
+                    )
                 if csv == "serie-taxas":
                     return self.enviar(200, taxas.serie(db), "text/csv", "serie-taxas")
                 if csv in ("taxas", "destaques") or "taxas" in params:

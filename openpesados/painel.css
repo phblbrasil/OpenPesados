@@ -402,3 +402,14 @@ dialog p { margin-top:9px }
  #renovacao .rf-pesquisa{grid-template-columns:1fr}
  #renovacao #rfMenu button:first-child{grid-column:1/-1}
 }
+#renovacao #rfKpisV3{margin:18px 0}
+#renovacao #rfKpisV3 div{box-shadow:none;background:var(--fundo)}
+#renovacao #rfV3 :is(details,h3,#rfMaisV3,.rf-filtros){margin-top:18px}
+#renovacao #rfV3 label{min-width:0;max-width:100%}
+#renovacao #rfV3 .rf-detail a{overflow-wrap:anywhere}
+#renovacao #rfV3 .rf-filtros{grid-template-columns:1fr 2fr}
+#renovacao #rfV3 .rf-row label{width:min(100%,380px)}
+@media(max-width:640px){
+ #renovacao #rfMenu button:first-child{grid-column:auto}
+ #renovacao #rfV3 .rf-filtros{grid-template-columns:1fr}
+}

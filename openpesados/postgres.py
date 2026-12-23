@@ -135,6 +135,13 @@ def migrar_iprf(remoto):
             )
         )
 
+    if not remoto.execute(
+        "SELECT to_regclass('openpesados.treino_iprf_v3')"
+    ).fetchone()[0]:
+        remoto.execute(
+            MIGRACAO.with_name("20261223001700_iprf_v3.sql").read_text(encoding="utf-8")
+        )
+
 
 def migrar_renavam(remoto):
     if not remoto.execute(

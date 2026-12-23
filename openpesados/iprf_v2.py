@@ -55,11 +55,11 @@ def publicar(dados):
             raise ValueError("Já existe outro treino. Atualize a versão.")
 
 
-def avaliar(grupos):
+def avaliar(grupos, metodos=METODOS):
     # A posição zero é a média com peso igual por modelo avaliável.
     total = [0, 0, 0, []]
     linhas = [total]
-    acumuladas = [Counter() for _ in METODOS]
+    acumuladas = [Counter() for _ in metodos]
     for amostra in grupos:
         n = len(amostra)
         p = sum(r[-1] for r in amostra)
@@ -71,7 +71,7 @@ def avaliar(grupos):
         if not ok:
             continue
         total[2] += 1
-        for j in range(len(METODOS)):
+        for j in range(len(metodos)):
             a, inf = v.auc(amostra, j + 1)
             if j == 0:
                 ref, base = a, inf

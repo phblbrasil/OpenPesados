@@ -446,7 +446,7 @@ def municipios(d, pares):
     return out.getvalue()
 
 
-def bloco(db, mes=None):
+def bloco(db, mes=None, *, mercado=None):
     from base64 import b64encode
 
     if mes:
@@ -472,9 +472,10 @@ def bloco(db, mes=None):
     filas = alvos(d)
     mapa = {c: [uf, n] for (uf, _), (c, n) in geografia().items()}
     mapa.update(d["mapa"])
-    from . import iprf_v2, taxas
+    from . import iprf_v2, iprf_v3, taxas
 
     payload = {
+        "v3": mercado if mercado is not None else iprf_v3.painel(db),
         "taxas": taxas.meses(db),
         "perfisTaxas": taxas.perfis()[0],
         "v2": iprf_v2.painel(db, locais=True),
@@ -509,10 +510,20 @@ def exportar():
     with transacao() as db:
         db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         dados = series(db)
-        from . import iprf_v2, taxas
+        from . import iprf_v2, iprf_v3, taxas
 
         comparacao = iprf_v2.painel(db)
-        pacote = {"painel": bloco(db)}
+        mercado = iprf_v3.painel(db)
+        pacote = {"painel": bloco(db, mercado=mercado)}
+        (pasta / "v3.csv").write_text(
+            iprf_v3.relatorio(mercado, "v3"), encoding="utf-8"
+        )
+        for coorte in mercado["fotos"]:
+            sufixo = "" if coorte == iprf_v3.COORTE else "-" + coorte
+            for nome in ("mercado-v3", "fontes-v3"):
+                (pasta / (nome + sufixo + ".csv")).write_text(
+                    iprf_v3.relatorio(mercado, nome, coorte), encoding="utf-8"
+                )
         taxas.exportar(db, pasta, pacote)
         for mes in dados:
             pacote[mes] = bloco(db, mes)
@@ -558,10 +569,12 @@ if __name__ == "__main__":
     from dotenv import load_dotenv
 
     load_dotenv(renavam.RAIZ / ".env.local", interpolate=False)
-    from . import iprf_v2, taxas
+    from . import iprf_v2, iprf_v3, taxas
 
     print(atualizar())
     print(iprf_v2.atualizar())
     print(taxas.atualizar())
+    print(iprf_v3.atualizar())
+    print(iprf_v3.mercado())
     exportar()
     painel_local()

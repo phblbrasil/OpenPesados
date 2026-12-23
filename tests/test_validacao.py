@@ -105,6 +105,7 @@ class Validacao(unittest.TestCase):
         with (
             patch.object(iprf, "atualizar", return_value={"processadas": 0}),
             patch.object(v, "atualizar", return_value={"novas": 0}) as atualizar,
+            patch("openpesados.iprf_v3.atualizar", return_value={"novas": 0}) as v3,
             patch("openpesados.taxas.atualizar", return_value={"novas": 0}) as taxas,
             patch("openpesados.iprf_v2.atualizar", return_value={"novas": 0}) as v2,
         ):
@@ -112,6 +113,7 @@ class Validacao(unittest.TestCase):
             atualizar.assert_called_once_with(3)
             v2.assert_called_once_with(3)
             taxas.assert_called_once_with(3)
+            v3.assert_called_once_with(3)
 
     def test_csv_nao_omite_modelos_sem_nota(self):
         d = {

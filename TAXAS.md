@@ -60,3 +60,5 @@ A rotina protegida de atualização do IPRF verifica até três meses pendentes 
 A API aceita `?csv=taxas`, `?csv=destaques` ou `?csv=serie-taxas` em `/api/validacao`. Para a consulta municipal, informe `mes=2026-10`, `modelo=1` a `23` ou zero para todos e `teste=substituicao` ou `teste=renovacao`. O padrão é todas as safras no último mês. Arquivos municipais grandes seguem em CSV compactado com gzip. Nos CSVs as taxas são frações de 0 a 1.
 
 A pasta local `.local/validacao/` contém o painel HTML, a série, a comparação por porte e arquivos do último mês para os dois critérios. Os prefixos `taxas-`, `acima-` e `destaques-` identificam, respectivamente, a base integral, as taxas superiores à referência e os destaques.
+
+O [IPRF v3](IPRF_V3.md) testa a persistência dos destaques e cruza o grupo de outubro de 2026 com compradores, anúncios e indícios de desmobilização.
