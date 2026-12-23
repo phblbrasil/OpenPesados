@@ -47,6 +47,23 @@ def modelos_frotistas(db):
     return [dict(zip(campos, linha, strict=True)) for linha in cursor]
 
 
+def complementares(db):
+    """Conferências concluídas por modelo, inclusive divergências. Sem preços."""
+    cursor = db.execute("""
+        SELECT dia,fonte,modelo,tracao,resultado,count(*) AS fichas,
+               sum(status='exploratorio') AS exploratorios,
+               sum(status='km_atipico') AS km_atipico,
+               sum(status='possivel_duplicata') AS possivel_duplicata,
+               sum(status='tipo_nao_confirmado') AS tipo_nao_confirmado,
+               count(DISTINCT nullif(uf,'')) AS ufs
+        FROM complementares
+        GROUP BY dia,fonte,modelo,tracao,resultado
+        ORDER BY dia,fonte,modelo,tracao,resultado
+    """)
+    campos = [c[0] for c in cursor.description]
+    return [dict(zip(campos, linha, strict=True)) for linha in cursor]
+
+
 def agregar(db):
     """Cada linha da visão de cobertura já é única por dia, fonte, modelo e tração."""
     db.create_function("canal_fonte", 1, lambda fonte: FONTES[fonte].canal)
@@ -147,7 +164,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--frotistas",
         action="store_true",
-        help="Gerar apenas os dois arquivos dos frotistas",
+        help="Gerar apenas as contagens dos frotistas",
     )
     args = parser.parse_args()
     with closing(sqlite3.connect(f"file:{BANCO}?mode=ro", uri=True)) as db:
@@ -155,6 +172,8 @@ if __name__ == "__main__":
             salvar(Path("dados/cobertura_frotistas.csv"), linhas)
         if linhas := modelos_frotistas(db):
             salvar(Path("dados/modelos_frotistas.csv"), linhas)
+        if linhas := complementares(db):
+            salvar(Path("dados/cobertura_complementares.csv"), linhas)
         if args.frotistas:
             raise SystemExit(0)
         if linhas := agregar(db):

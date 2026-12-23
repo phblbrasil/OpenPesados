@@ -14,6 +14,8 @@ Versão experimental de 20/12/2026. Veja a [análise estatística e as séries m
 
 **Usados.** O boletim reporta famílias em uma categoria mais ampla. Não rateamos transferências de FH entre 460, 500 e 540. Uma transferência não revela o valor pago.
 
+A [visão regional de Mercado](MERCADO.md#frota-por-estado-e-região) amplia o catálogo para os 23 modelos, separando UF de registro e UF de anúncio. A [curva do Axor](AXOR.md) estuda preços pedidos dentro da mesma origem. Os critérios abaixo continuam valendo para a seleção e as estatísticas do piloto.
+
 **Frota.** Somamos a coluna de quantidade para as descrições exatas de [modelos.csv](dados/modelos.csv), preservando a UF “Sem Informação”. Somar as linhas físicas daria um resultado errado porque uma linha pode representar vários veículos. A frota inclui vários anos de fabricação e não mede vendas ou disponibilidade de usados.
 
 ## 2. Recorte reproduzível

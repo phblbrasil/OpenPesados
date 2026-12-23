@@ -1,133 +1,98 @@
 <!doctype html>
 <html lang="pt-BR">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b263f">
 <title>OpenPesados | Ofertas observadas</title>
+<link rel="icon" type="image/svg+xml" href="__ICONE__">
+<style>__ESTILOS__</style>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f5f6f4;color:#172b33;font:15px system-ui,sans-serif;font-variant-numeric:tabular-nums}
-main,header div{max-width:1230px;margin:auto;padding:0 4%}
-header{background:#132e36;color:#fff}
-header div,.title,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-header div{padding-block:18px;font-size:20px;letter-spacing:-.6px}
-header span{font-size:12px;letter-spacing:1px;color:#bad4d1}
-header b{color:#62dfc1}
-h1{font-size:clamp(26px,4vw,36px);margin:0;letter-spacing:-1.1px}
-.title{margin:30px 0 12px}
-p{margin:8px 0 18px;line-height:1.55;color:#50626a;font-size:14px}
-#alerta{font-weight:600;color:#934308}
-section{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:22px 0;gap:12px}
-article,.table{background:#fff;border:1px solid #d9e1df;border-radius:10px}
-article{padding:16px 20px;font-size:14px;color:#526871}
-article strong{display:block;font-size:32px;color:#183940;margin:5px 0 0}
-article:nth-child(2){background:#e1f4eb;border-color:#c1e4d5}
-article:nth-child(2) strong{color:#146650}
-nav{justify-content:flex-start;align-items:end;padding-bottom:16px}
-label{font-size:12px;font-weight:600;color:#4d636b;display:flex;flex-direction:column;gap:6px}
-nav label{flex:1 1 130px;min-width:0}
-nav label.fonte{flex:1.4 1 195px}
-select,button{border:1px solid #becdc9;color:#1b363b;font:14px system-ui;border-radius:7px;background:white;padding:9px 10px;cursor:pointer;height:41px}
-button{background:#173c45;color:#fff;border:none;padding:0 16px}
-.table{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
-th,td{text-align:left;padding:13px 15px;border-bottom:1px solid #edf0ee}
-th{background:#e8edeb;color:#425a62;font-size:12px}
-td:nth-child(4),td:nth-child(5),th:nth-child(4),th:nth-child(5){text-align:right}
-td:nth-child(5){font-weight:600}
-td small{display:block;font-size:12px;color:#62747a;margin-top:4px}
-tr:hover{background:#f5faf9}
-td span{font-size:12px;font-weight:600;border-radius:4px;padding:4px 8px;background:#fff0d7;color:#85400d}
-.candidato{background:#e1f4eb;color:#146650}
-.sem_preco{background:#ecf0f1;color:#525d65}
-a{color:#00685d;font-weight:600;text-underline-offset:3px}
-footer{margin:16px 0 42px}
-@media(max-width:680px){
- header span{font-size:10px}
- .title{margin-top:18px}
- h1{font-size:22px}
- section{grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
- article{padding:10px;font-size:13px;display:flex;flex-direction:column}
- article strong{font-size:26px;order:-1;margin:0 0 3px}
- nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
- nav label.fonte{order:1}button{order:2}
- .table{border:0;background:transparent}
- table,tbody{display:block}
- thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
- tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:8px 12px;
-    margin-bottom:10px;background:white;border:1px solid #d9e1df;border-radius:10px}
- td,td:nth-child(4),td:nth-child(5){padding:8px 0;text-align:left;white-space:normal;overflow-wrap:anywhere}
- td:first-child{font-weight:600}td:nth-child(even){padding-left:5px;text-align:right}
- td:nth-child(3)::before{content:"Ano "}td:nth-child(4)::after{content:" km"}
- td:nth-child(5)::before{content:"Preço pedido";font-size:12px;display:block;color:#526871;font-weight:400}
- td:last-child{border:0;grid-column:1/-1}
+#mercado {--traco:#dbe5eb;--cinza:#52677b;--destaque:#037363}
+#mercado .quadro {min-width:0}
+#mercado h2 {margin:0;font-size:19px;line-height:1.3}
+#mercado p {margin:6px 0 0;font-size:13px;color:var(--cinza)}
+#mercado select {font-size:14px;font-weight:700;max-width:100%;width:100%}
+#mercado summary {font-weight:750;cursor:pointer}
+.escolha {display:flex;align-items:center;justify-content:space-between;gap:24px}
+.escolha label {min-width:135px}
+.visor .escolha label {width:260px;flex-shrink:0}
+.visor .escolha>div {flex:1}
+#mercado button {color:var(--destaque);font-weight:750;background:none;border:1px solid #b4d8d2;padding:9px 14px;margin:0}
+#mercado button:hover {background:#ecf9f6}
+#mercado .numerosMercado {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:1px solid var(--traco);margin-top:22px;padding:20px 0 0}
+.numerosMercado>div {padding-left:22px;border-left:1px solid var(--traco);font-size:13px;font-weight:700;color:var(--cinza)}
+.numerosMercado>div:first-child {padding-left:0;border:none}
+.numerosMercado strong,.sinal strong {font-size:30px;display:block;letter-spacing:-.035em;font-weight:800;color:#112f49;margin:5px 0;line-height:1.2}
+.numerosMercado>div:first-child strong,.sinal strong {color:var(--destaque)}
+#mercado small {display:block;color:var(--cinza);font-size:12px;font-weight:550}
+#mercado #avisoMercado {background:#fff6e8;color:#82420c;border-radius:7px;padding:10px 14px;margin-top:16px}
+.duplaMercado {display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.partesMercado {margin-top:16px;display:grid;gap:13px}
+.parteMercado {display:grid;align-items:center;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 50px 56px;gap:9px;font-weight:700;font-size:13px}
+.parteMercado b,.parteMercado small {text-align:right}
+.parteMercado i {height:8px;background:#edf3f6;border-radius:6px;overflow:hidden}
+.parteMercado i::before {content:"";display:block;width:var(--parte);height:100%;background:var(--destaque);border-radius:6px}
+#ufsMercado .parteMercado {grid-template-columns:85px 1fr 50px 56px}
+#ufsMercado i::before {background:#4278a7}
+#mercado .rodapeMercado {font-size:12px;margin-top:16px}
+#mercado #triagemRede {color:#885018;font-size:12px}
+.tabelaRede {margin:18px 0 0;overflow:auto}
+#mercado .tabelaRede table {font-size:13px;width:100%}
+#mercado .tabelaRede :is(td,th) {text-align:right;white-space:nowrap;padding:12px 10px}
+#mercado .tabelaRede :is(td,th):first-child {text-align:left;white-space:normal;padding-left:12px}
+#mercado .tabelaRede td:nth-child(5){font-weight:800;color:var(--destaque)}
+#mercado .faixaPreco {height:6px;display:block;background:#eaf1f4;border-radius:4px;position:relative;margin:5px 0 0}
+.faixaPreco i,.faixaPreco b {position:absolute;top:0;bottom:0;border-radius:3px;background:#52b4a5}
+.faixaPreco b {width:3px;top:-2px;bottom:-2px;background:#093f46}
+.sinal {text-align:right}
+.sinal strong {font-size:23px}
+@media(max-width:910px){
+ .duplaMercado {display:block}
+ .escolha {gap:12px;flex-wrap:wrap}
+ .visor .escolha label {width:230px}
+ #mercado .numerosMercado {grid-template-columns:1fr 1fr;gap:18px 10px}
+ .numerosMercado>div:nth-child(odd) {border:none;padding:0}
+ .numerosMercado strong {font-size:25px}
+ #mercado .tabelaRede table,#mercado .tabelaRede tbody {display:block}
+ #mercado .tabelaRede thead {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ #mercado .tabelaRede tr {display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:15px 0;border:none;border-top:1px solid var(--traco)}
+ #mercado .tabelaRede td,#mercado .tabelaRede td:first-child {border:none;padding:0;grid-column:auto;text-align:left;overflow-wrap:anywhere;white-space:normal}
+ #mercado .tabelaRede td:nth-child(even) {text-align:right}
+ #mercado .tabelaRede td::before {content:attr(data-campo);display:block;color:var(--cinza);font-size:11px;font-weight:550;margin-bottom:3px}
+ #mercado .tabelaRede td::after {content:none}
+ #mercado .tabelaRede td:first-child {font-size:14px}
 }
-[hidden]{display:none!important}
-.abas{display:flex;gap:22px;border-bottom:1px solid #cfdcd9;margin:20px 0 0;overflow:auto}
-.abas a{font-size:14px;white-space:nowrap;text-decoration:none;padding:10px 1px;color:#50626a;border-bottom:3px solid transparent}
-.abas a[aria-current]{border-color:#087965;color:#075445}
-#ofertas nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
-#ofertas select{min-width:0;width:100%;text-overflow:ellipsis}
-#ofertas button{padding:0 12px}
-h2{font-size:20px;letter-spacing:-.4px;margin:0 0 8px}
-.quadro{margin:18px 0;background:white;border:1px solid #d9e1df;border-radius:10px;padding:22px}
-.grafico{display:flex;align-items:stretch;gap:9px;overflow-x:auto;padding:8px 0}
-.coluna{flex:1;min-width:49px;text-align:center;color:#4d636b;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:end}
-.coluna b{font-size:13px;color:#173c45}
-.coluna i{display:block;width:68%;background:#197863;border-radius:4px 4px 0 0;margin:6px 0}
-#grupos td{white-space:normal;text-align:left;font-weight:400}
-#grupos td:nth-child(4){font-weight:650;color:#10624c}
-#analise th{text-align:left}
-#grupos td:nth-child(5){min-width:148px}
-#grupos td:last-child{text-align:right}
-#grupos td:last-child small{font-weight:400}
-#analise summary{cursor:pointer;color:#00685d;font-weight:600}
-@media(max-width:1130px){#ofertas nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:680px){
- .abas{gap:14px;margin-top:10px}.abas a{font-size:13px}
- #ofertas nav{grid-template-columns:repeat(2,minmax(0,1fr))}
- #ofertas label.fonte{order:0}
- #analise td::before,#analise td::after{content:none}
- #grupos td:nth-child(even){text-align:right}
- #grupos td:nth-child(5){min-width:0;grid-column:1/-1}
- #grupos td:last-child{text-align:left}
- #grupos td::before{content:attr(data-campo);font-size:11px;color:#62747a;display:block;font-weight:400;margin-bottom:3px}
- .quadro{padding:14px}
- .grafico{display:grid;gap:8px}
- .coluna{display:grid;grid-template-columns:34px 1fr 42px;gap:8px;text-align:right}
- .coluna i{height:12px!important;width:var(--largura);grid-row:1;grid-column:2;margin:0;border-radius:0 3px 3px 0}
- .coluna b{grid-row:1;grid-column:3}
- .coluna span{grid-row:1;grid-column:1}
-}
-
-.exploratorio{color:#194e80;background:#edf5fa}
-#top20 .quadro.table{padding:0}
-#top20 .title{margin-top:0}
-#top20 .link{color:#086c60;border:none;background:transparent;height:auto;cursor:pointer}
-#top20 .link:hover{text-decoration:underline}
-#ranking td:nth-child(4){font-weight:700;color:#076347}
-#ranking td:not(:first-child){text-align:right}
-#top20 th:not(:first-child){text-align:right}
-@media(min-width:681px) and (max-width:980px){#top20 table{font-size:12px;white-space:normal} #top20 :is(th,td){padding:10px 6px;white-space:normal}}
-@media(max-width:375px){.abas{gap:9px}.abas a{font-size:12px}}
-@media(max-width:680px){
- #ranking td::before,#ranking td::after{content:none}
- #ranking td:not(:first-child)::before{content:attr(data-campo);display:block;font-size:12px;color:#526871}
- #ranking td:nth-child(odd){text-align:left}
- #ranking td:last-child{grid-column:auto}
- #ranking .link{display:inline;text-align:left;white-space:normal}
+@media(max-width:700px){
+ .escolha {align-items:stretch;flex-direction:column}
+ .sinal {text-align:left}
+ #mercado .escolha label {width:100%}
+ #mercado .parteMercado {grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) 34px 47px;font-size:12px;gap:6px}
+ .numerosMercado>div {padding-left:12px}
+ #mercado .parteMercado small {font-size:11px}
+ #precosRede .escolha label {width:145px}
 }
 </style>
 <style>
+#controlesPiloto {display:flex;align-items:end;flex-wrap:wrap;gap:16px;padding:16px 0 4px}
+#controlesPiloto label:nth-child(2){display:flex;align-items:center;flex-direction:row;min-height:40px}
+#controlesPiloto input{accent-color:#027969;width:16px;height:16px}
+#analise #csvPiloto,#mercado #csvRede {font-size:13px;background:none;border:0;padding:0;color:#036e60;cursor:pointer;min-height:34px;text-decoration:underline;text-underline-offset:3px}
+#analise #diagnostico,#analise #semAptos {font-size:13px}
+#analise td small {display:block;font-size:12px;margin-top:4px}
+</style>
+
+<style>
 @media(max-width:540px){
- .abas {gap:8px;justify-content:space-between}
  .abas a {font-size:12px}
- .abas .anoMercado {display:none}
+ .abas a svg,.abas .anoMercado {display:none}
 }
 @media(max-width:350px){.abas a {font-size:11px}.abas {gap:4px}}
 #filtrosFrota {display:grid;grid-template-columns:1.6fr 1.25fr 1fr .6fr 1.1fr auto;align-items:end;gap:12px;margin-top:18px}
 #filtrosFrota :is(input,select) {width:100%;min-width:0;height:40px}
 #buscaFrota {font:inherit;font-size:14px;font-weight:550;border:1px solid #c9d6df;border-radius:7px;padding:0 11px;color:inherit}
-#frotistas button {background:none;font-weight:650;order:initial;min-height:40px;color:#08685e;padding:0 7px}
+#frotistas button {min-height:40px;color:#08685e;padding:0 7px}
 #frotistas button:disabled {color:#788795}
 #frotistas .title,.paginasFrota {display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:space-between;margin:0}
 #frotistas .table {padding:0;overflow-x:auto}
@@ -140,14 +105,7 @@ h2{font-size:20px;letter-spacing:-.4px;margin:0 0 8px}
 @media(max-width:1100px){
  #filtrosFrota {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@media(min-width:681px) and (max-width:980px){
- #frotistas table {font-size:12px;white-space:normal}
- #frotistas :is(th,td){padding:10px 6px}
-}
-@media(max-width:680px){
- #itensFrota td:nth-child(even){text-align:left;padding-left:0}
- #itensFrota td:nth-child(odd):not(:first-child):not(:last-child){text-align:right}
- #itensFrota tr {gap:0 10px}
+@media(max-width:850px){
  #frotistas td::before {content:attr(data-campo);display:block;font-size:12px;color:#52677b;font-weight:550;margin-bottom:3px}
  #frotistas td:nth-child(4)::after {content:none}
  #frotistas td:nth-child(5) {text-align:left}
@@ -163,40 +121,115 @@ h2{font-size:20px;letter-spacing:-.4px;margin:0 0 8px}
 }
 </style>
 
-<header><div><strong>Open<b>Pesados</b></strong><span>BASE LOCAL / CAMINHÕES</span></div></header>
-<main>
-<div class="abas" aria-label="Seções">
-<a href="#ofertas">Ofertas</a><a href="#frotistas">Frotistas</a><a href="#top20">Top 20</a><a href="#analise">Análise de preços</a><a href="#mercado">Mercado<span class="anoMercado"> 2026</span></a>
-</div>
-<div class="title"><h1 id="titulo">Ofertas observadas</h1><label id="dataPainel">Dia da coleta<select id="dia"></select></label></div>
-<div id="ofertas">
-<p>Preços pedidos em reais. A ampliação tem valores exploratórios. Apenas os preços candidatos do piloto entram na análise. Nenhum valor representa uma venda confirmada.</p>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="lista" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 10v10"/></symbol>
+  <symbol id="grafico" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></symbol>
+  <symbol id="tendencia" viewBox="0 0 24 24"><path d="m2 17 7-7 4 4 8-8m-6 0h6v6"/></symbol>
+  <symbol id="livro" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14"/></symbol>
+  <symbol id="calendario" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4"/></symbol>
+  <symbol id="caminhao" viewBox="0 0 24 24"><path d="M3 17H2V5h12v12H8m6-9h4l4 5v4h-2m-6 0h2m-2-4h8"/><circle cx="5.5" cy="17.5" r="2.3"/><circle cx="18" cy="17.5" r="2.3"/></symbol>
+  <symbol id="etiqueta" viewBox="0 0 24 24"><path d="M3 5a2 2 0 0 1 2-2h7l9 9a1.5 1.5 0 0 1 0 2l-7 7a1.5 1.5 0 0 1-2 0l-9-9Z"/><circle cx="8" cy="8" r="1.4"/></symbol>
+  <symbol id="menos" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></symbol>
+  <symbol id="revisar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M10.5 7v4m0 3h.01"/></symbol>
+  <symbol id="ajustes" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10m-18 10h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></symbol>
+  <symbol id="baixar" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+  <symbol id="seta" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="banco" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></symbol>
+</svg>
+<header>
+  <div class="topo">
+    <div class="limite barra">
+      <a class="linkHome" href="https://openpesados.pedrobrasil.com.br/" aria-label="Página pública do OpenPesados"><img class="marca" src="__MARCA__" width="196" height="30" alt="OpenPesados"></a>
+      <nav class="abas" aria-label="Seções">
+        <a href="#ofertas"><svg aria-hidden="true"><use href="#lista"/></svg>Ofertas</a>
+        <a href="#frotistas"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 17V6h12v11M14 10h4l4 5v2h-2M2 17h2m4 0h8"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/></svg>Frotistas</a>
+        <a href="#top20"><svg aria-hidden="true"><use href="#banco"/></svg>Top 20</a>
+        <a href="#analise"><svg aria-hidden="true"><use href="#grafico"/></svg>Análise de preços</a>
+        <a href="#mercado"><svg aria-hidden="true"><use href="#tendencia"/></svg><span>Mercado<span class="anoMercado"> 2026</span></span></a>
+        <a href="#renovacao"><svg aria-hidden="true"><use href="#grafico"/></svg>Renovação</a>
+      </nav>
+      <button class="metodo" aria-haspopup="dialog" data-abrir="metodologia"><svg aria-hidden="true"><use href="#livro"/></svg>Metodologia</button>
+      <label id="dataPainel" title="Dia da coleta">
+        <svg aria-hidden="true"><use href="#calendario"/></svg>
+        <span class="sr">Dia da coleta</span><select id="dia"></select>
+        <svg aria-hidden="true"><use href="#seta"/></svg>
+      </label>
+    </div>
+  </div>
+  <div class="limite capa">
+    <div>
+      <p id="escopo">Brasil · Mercado de caminhões</p>
+      <h1 id="titulo">Ofertas observadas</h1>
+      <p id="descricao"></p>
+    </div>
+    <img class="desenho" src="__CAMINHAO__" alt="">
+  </div>
+</header>
+<main class="limite">
 <div id="alerta" role="status"></div>
-<section aria-live="polite">
-<article><span>Anúncios <span id="fontes"></span></span><strong id="total"></strong></article>
-<article>Preços candidatos<strong id="validos"></strong></article>
-<article>Exploratórios<strong id="exploratorios"></strong></article>
-<article>Sem preço<strong id="sem"></strong></article>
-<article>Em revisão<strong id="pendentes"></strong></article>
-</section>
-<nav aria-label="Filtros">
-<label>Segmento<select id="segmento"></select></label>
-<label>Tipo de veículo<select id="tipo_veiculo"></select></label>
-<label>Carroceria<select id="carroceria"></select></label>
-<label>Modelo<select id="modelo"></select></label>
-<label>Tração<select id="tracao"></select></label>
-<label>Região<select id="regiao"></select></label>
-<label>UF<select id="uf"></select></label>
-<label>Canal<select id="canal"></select></label>
-<label class="fonte">Fonte<select id="fonte"></select></label>
-<label>Triagem<select id="triagem"><option value="">Todas</option><option value="candidato">Candidato</option><option value="exploratorio">Exploratório</option><option value="sem_preco">Sem preço</option><option value="revisao">Em revisão</option></select></label>
-<button id="limpar">Limpar filtros</button>
-</nav>
-<div class="table"><table>
-<thead><tr><th>Modelo e tração</th><th>Fonte</th><th>Ano</th><th>Km</th><th>Preço pedido</th><th>Triagem</th><th>Origem</th></tr></thead>
-<tbody id="linhas"></tbody>
-</table></div>
-<p id="nota"></p>
+__RENOVACAO__
+<div id="ofertas">
+  <section class="metricas" aria-label="Resumo das ofertas" aria-live="polite">
+    <div class="metrica">
+      <svg aria-hidden="true"><use href="#caminhao"/></svg>
+      Anúncios<strong id="total"></strong><small id="fontes"></small>
+    </div>
+    <div class="metrica candidato">
+      <svg aria-hidden="true"><use href="#etiqueta"/></svg>
+      Preços candidatos<strong id="validos"></strong><small></small>
+    </div>
+    <div class="metrica exploratorio">
+      <svg aria-hidden="true"><use href="#grafico"/></svg>
+      Exploratórios<strong id="exploratorios"></strong><small></small>
+    </div>
+    <div class="metrica sem_preco">
+      <svg aria-hidden="true"><use href="#menos"/></svg>
+      Sem preço<strong id="sem"></strong><small></small>
+    </div>
+    <div class="metrica revisao">
+      <svg aria-hidden="true"><use href="#revisar"/></svg>
+      Em revisão<strong id="pendentes"></strong><small></small>
+    </div>
+  </section>
+  <div class="quadro resultados">
+    <div class="ferramentas">
+      <button id="alternar" aria-expanded="true" aria-controls="filtros">
+        <svg aria-hidden="true"><use href="#ajustes"/></svg>Filtros<span id="ativos" hidden></span>
+        <svg aria-hidden="true"><use href="#seta"/></svg>
+      </button>
+      <button id="limpar">Limpar<span class="complemento"> filtros</span></button>
+      <button class="primario" data-abrir="exportacoes" aria-haspopup="dialog">
+        <svg aria-hidden="true"><use href="#baixar"/></svg>Exportar CSV
+      </button>
+    </div>
+    <div id="filtros" role="group" aria-label="Filtros de ofertas">
+      <label>Segmento<select id="segmento"></select></label>
+      <label>Tipo de veículo<select id="tipo_veiculo"></select></label>
+      <label>Modelo<select id="modelo"></select></label>
+      <label>Carroceria<select id="carroceria"></select></label>
+      <label>Tração<select id="tracao"></select></label>
+      <label>Região<select id="regiao"></select></label>
+      <label>UF<select id="uf"></select></label>
+      <label>Canal<select id="canal"></select></label>
+      <label>Fonte<select id="fonte"></select></label>
+      <label>Aplicação, carga ou implemento<select id="aplicacaoFiltro"></select></label>
+      <label>Evidência de uso<select id="evidenciaFiltro"></select></label>
+      <label>Triagem<select id="triagem"><option value="">Todas</option><option value="candidato">Candidato</option><option value="exploratorio">Exploratório</option><option value="sem_preco">Sem preço</option><option value="revisao">Em revisão</option></select></label>
+      <label>Vínculo empresarial<select id="filtroVinculo"></select></label>
+      <label>Empresa citada<select id="filtroEmpresa"></select></label>
+      <label>Segmento da empresa<select id="filtroSegmento"></select></label>
+      <label>Setor da transportadora<select id="filtroSetor"></select></label>
+      <label>Desmobilização<select id="filtroBaixa"></select></label>
+    </div>
+    <div class="table"><table aria-label="Ofertas observadas">
+      <thead><tr><th>Modelo e tração</th><th>Fonte</th><th>Ano</th><th>Km</th><th>Preço pedido</th><th>Triagem</th><th>Origem</th></tr></thead>
+      <tbody id="linhas"></tbody>
+    </table></div>
+    <p id="nota"></p>
+  </div>
 </div>
 <div id="frotistas" hidden>
   <div class="quadro">
@@ -205,7 +238,8 @@ h2{font-size:20px;letter-spacing:-.4px;margin:0 0 8px}
       <a id="csvFrota" href="estoque_frotistas.csv" download>CSV do histórico</a>
     </div>
     <p id="alertaFrota" role="status" hidden></p>
-    <p>As categorias seguem cada portal. As ofertas com modelo confirmado no Top 20 também aparecem em Ofertas. Os preços dos frotistas ficam fora das medianas do piloto.</p>
+    <a id="csvComplementar" href="complementares.csv" download>Fichas verificadas em CSV</a>
+    <p>As categorias seguem cada portal. Os anúncios confirmados do Top 20 e dos três modelos complementares aparecem em Ofertas. Os preços dos frotistas ficam fora das medianas do piloto.</p>
     <div id="filtrosFrota">
       <label>Marca ou modelo<input id="buscaFrota" type="search" placeholder="Ex. DAF XF 530"></label>
       <label>Fonte<select id="fonteFrota"></select></label>
@@ -213,7 +247,9 @@ h2{font-size:20px;letter-spacing:-.4px;margin:0 0 8px}
       <label>UF<select id="ufFrota"></select></label>
       <label>Amostra<select id="recorteFrota">
         <option value="">Todas as ofertas</option><option value="top20">Top 20</option>
-        <option value="revisao">Top 20 em revisão</option><option value="demais">Fora da amostra</option>
+        <option value="revisao">Top 20 em revisão</option><option value="extras">Complementares</option>
+        <option value="revisarExtras">Complementares em revisão</option><option value="sem_sufixo">Axor sem sufixo S</option>
+        <option value="pendente">Fichas pendentes</option><option value="demais">Fora da amostra</option>
       </select></label>
       <button id="limparFrota">Limpar filtros</button>
     </div>
@@ -245,121 +281,460 @@ h2{font-size:20px;letter-spacing:-.4px;margin:0 0 8px}
   <p>O segmento segue o modelo no <a href="https://www.fenabrave.org.br/portal/files/2026_11_02.pdf#page=39" target="_blank" rel="noopener noreferrer">boletim da Fenabrave, pp. 39 e 40</a>. O tipo vem da ficha. Dados ausentes ou conflitantes ficam a classificar. O piloto de preços considera cavalos mecânicos 6×2 e 6×4. A cobertura inclui os frotistas.</p>
 </div>
 <div id="analise" hidden>
-<p>Amostra do piloto de cavalos 6x2 e 6x4 por modelo, tração e ano-modelo no dia escolhido. Os preços são pedidos pelos vendedores e podem variar com a quilometragem, a condição e a região.</p>
-<div class="quadro">
-<h2>Quando há dados para calcular a mediana?</h2>
-<p id="suficientes"></p>
-<details><summary>Como tratamos a amostra</summary>
-<p>Exigimos pelo menos 5 ofertas de 3 origens, com até 50% de uma só origem. Cada loja identificável conta como uma origem. Quando faltam dados de loja, agrupamos as ofertas da mesma plataforma. Esse critério experimental mede concentração e pode reunir vendedores distintos.</p>
-<p>Consideramos preços candidatos com ano-modelo e km conhecidos. Excluímos km abaixo de 10 mil em veículos com dois anos ou mais e todos os registros com km repetido no mesmo grupo. A faixa entre o 1º e o 3º quartil descreve a metade central dos preços, sem ajuste de quilometragem.</p>
-</details></div>
-<div class="table"><table>
-<thead><tr><th>Modelo e tração</th><th>Ano-modelo</th><th>Ofertas</th><th>Mediana</th><th>Metade central</th><th>Maior origem</th></tr></thead>
-<tbody id="grupos"></tbody>
-</table></div>
+  <div class="quadro">
+    <h2>Quando há dados para calcular a mediana?</h2>
+    <p id="suficientes"></p>
+    <p id="diagnostico"></p>
+    <div id="controlesPiloto">
+      <label>Modelo do piloto<select id="modeloPiloto"></select></label>
+      <label><input id="somenteAptos" type="checkbox">Somente grupos com mediana</label>
+      <button id="csvPiloto">Exportar estatísticas do piloto</button>
+    </div>
+    <p id="semAptos" hidden>Nenhum grupo atende aos critérios nesta seleção.</p>
+    <button class="link" data-abrir="metodologia" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#livro"/></svg>Como tratamos a amostra</button>
+  </div>
+  <div class="quadro table"><table aria-label="Análise por modelo, tração e ano">
+    <thead><tr><th>Modelo e tração</th><th>Ano-modelo</th><th>Ofertas</th><th>Mediana</th><th>Metade central</th><th>Maior origem</th></tr></thead>
+    <tbody id="grupos"></tbody>
+  </table></div>
 </div>
 <div id="mercado" hidden>
-<div class="quadro">
-<div class="title" style="margin-top:0"><h2>Emplacamentos mensais de novos</h2><label>Modelo<select id="mercadoModelo"></select></label></div>
-<p id="acumulado"></p>
-<div class="grafico" id="barras" aria-label="Emplacamentos por mês"></div>
-<p>Fonte <a href="https://www.fenabrave.org.br/portal/files/2026_11_02.pdf#page=40" target="_blank" rel="noopener noreferrer">Fenabrave</a>, segmento Pesado, de janeiro a novembro. Os totais por modelo incluem todas as trações.</p>
+  <div class="quadro visor">
+    <div class="escolha">
+      <label>Modelo em análise<select id="mercadoModelo"></select></label>
+      <div><h2 id="escopoMercado"></h2><p id="notaMercado"></p></div>
+      <button class="link" id="abrirModelo">Ver ofertas</button>
+    </div>
+    <div class="numerosMercado" aria-live="polite">
+      <div>Anúncios do dia<strong id="nAnuncios"></strong><small id="nFontes"></small></div>
+      <div>Com preço exibido<strong id="nValores"></strong><small id="parteValores"></small></div>
+      <div>Em revisão<strong id="nRevisao"></strong><small id="parteRevisao"></small></div>
+      <div>Frota mapeada<strong id="nFrota"></strong><small id="periodoFrota"></small></div>
+    </div>
+    <button class="link" id="irIPRF">Consultar o Índice de Potencial de Renovação de Frota (IPRF) deste modelo</button>
+    <div id="usoMercado">
+      <h3>Aplicação dos veículos</h3>
+      <p id="resumoUso"></p>
+      <p id="sinaisUso"></p>
+      <h3>Origem da frota</h3>
+      <p id="resumoVinculo"></p>
+      <p id="contextoVinculo"></p>
+    </div>
+    <p id="avisoMercado" role="status" hidden></p>
+  </div>
+  <div class="quadro" id="serieNovos" hidden>
+    <div class="escolha">
+      <div><h2>Emplacamentos de novos</h2><p id="acumulado"></p></div>
+      <div class="sinal"><strong id="ultimoMes"></strong><small id="variacaoMes"></small></div>
+    </div>
+    <div class="grafico" id="barras" aria-label="Emplacamentos mensais de janeiro a novembro de 2026"></div>
+    <p class="rodapeMercado"><a href="https://www.fenabrave.org.br/portal/files/2026_11_02.pdf#page=39" target="_blank" rel="noopener noreferrer">Fenabrave</a> · Todas as trações. O traço marca os meses em que o modelo ficou fora da lista publicada no segmento.</p>
+  </div>
+  <section class="quadro" id="curvaAxor" hidden>
+    <div class="escolha">
+      <div><h2>Curva de depreciação · Axor 3344 S 6x4</h2>
+        <p id="coberturaCurva"></p>
+      </div>
+      <label id="rotuloRedeCurva">Origem do ajuste<select id="redeCurva"></select></label>
+    </div>
+    <div id="ajusteAxor">
+      <div class="numerosMercado">
+        <div>Ofertas no ajuste<strong id="nCurva"></strong><small id="fonteCurva"></small></div>
+        <div>Por ano de idade<strong id="idadeCurva"></strong><small>Mesma região e km</small></div>
+        <div>Por 100 mil km<strong id="usoCurva"></strong><small>Mesmo ano e região</small></div>
+        <div>Erro mediano<strong id="erroCurva"></strong><small>Teste interno por grupos</small></div>
+      </div>
+      <p class="alertaCurva">Estudo exploratório de uma única origem por vez. Compara preços pedidos em uma data. A perda de valor de um caminhão ao longo do tempo ainda não foi medida.</p>
+      <div id="controlesCurva">
+        <label>Região<select id="regiaoCurva"></select></label>
+        <label>Quilometragem de referência · <output for="kmCurva" id="kmAtual"></output>
+          <input id="kmCurva" type="range" step="1">
+          <small id="faixaKm"></small>
+        </label>
+      </div>
+      <p id="semComparacao" hidden>Os anos dessa região não têm uma faixa de quilometragem em comum. A curva fica indisponível para evitar extrapolação.</p>
+      <div id="compararCurva">
+        <div>
+          <svg id="graficoCurva" viewBox="0 0 410 190" role="img" aria-label="Preço pedido estimado por ano-modelo, do mais novo ao mais antigo"></svg>
+          <small>Preços ajustados em reais · Ano-modelo</small>
+        </div>
+        <div class="tabelaRede">
+          <table>
+            <thead><tr><th>Ano</th><th>Ofertas</th><th>Mediana bruta</th><th>Ajustado</th></tr></thead>
+            <tbody id="tabelaCurva"></tbody>
+          </table>
+          <small>Mediana bruta exibida a partir de 5 anúncios por ano e região. O ajuste usa a quilometragem escolhida.</small>
+        </div>
+      </div>
+      <details>
+        <summary>Como interpretar o ajuste</summary>
+        <p>O modelo usa o logaritmo do preço, a idade, os quilômetros rodados e uma constante por região. A comparação fica restrita às quilometragens observadas em todos os anos da região. Mudar de região pode mudar essa faixa.</p>
+        <p id="apoioCurva"></p>
+        <p id="testeCurva"></p>
+        <p>Uma política comercial de preços repetidos pode reduzir artificialmente o erro. A concentração por anunciante impede uma referência nacional.</p>
+      </details>
+    </div>
+    <details id="coletasAxor">
+      <summary>Busca em outras fontes</summary>
+      <p id="resultadoAxor"></p>
+      <div id="origensAxor"></div>
+      <p>O mesmo veículo pode aparecer em mais de uma vitrine. Pausas, lotes, implementos, anos incertos e leituras divergentes ficam fora do ajuste. <a href="ofertas_axor.csv" download>Baixar fichas adicionais</a></p>
+    </details>
+  </section>
+  <div class="quadro" id="precosRede">
+    <div class="escolha">
+      <div><h2>Preços pedidos por frotista</h2><p id="resumoRede"></p></div>
+      <label>Tração<select id="eixoRede"></select></label>
+    </div>
+    <div class="tabelaRede">
+      <table aria-label="Distribuição por frotista e ano-modelo">
+        <thead><tr><th>Rede e configuração</th><th>Ano-modelo</th><th>Ofertas</th><th>Mediana de km</th><th>Preço mediano</th><th>Metade central dos preços</th></tr></thead>
+        <tbody id="linhasRede"></tbody>
+      </table>
+    </div>
+    <p id="regraRede" class="rodapeMercado">Preços do estoque de cada rede. A faixa vai do primeiro ao terceiro quartil. A frequência indica quantas ofertas compartilham o valor mais comum, que pode diferir da mediana. Exigimos cinco anúncios elegíveis da mesma rede, ano-modelo, tipo, carroceria e tração. Essas distribuições ficam fora das medianas nacionais do piloto.</p>
+    <p id="triagemRede"></p>
+    <button id="csvRede">Exportar estatísticas por rede</button>
+  </div>
+  <div class="duplaMercado">
+    <div class="quadro">
+      <h2>Origem dos anúncios</h2><p id="legendaOrigens"></p>
+      <div id="origensMercado" class="partesMercado"></div>
+    </div>
+    <div class="quadro">
+      <h2>Anúncios por UF</h2><p id="legendaUfs"></p>
+      <div id="ufsMercado" class="partesMercado"></div>
+    </div>
+  </div>
+  <div class="quadro" id="coberturaSelecionada">
+    <h2>Cobertura dos anúncios por região e UF</h2>
+    <p>O saldo compara os anúncios localizados deste modelo com a distribuição da frota no Renavam. As maiores lacunas aparecem primeiro.</p>
+    __COBERTURA_REGIONAL__
+  </div>
+  <div class="quadro" id="frotaSelecionada">
+    <h2>Frota registrada por tração e localização</h2>
+    __SERIERENAVAM__
+    <div id="eixosMercado" class="partesMercado"></div>
+    __DISTRIBUICAO__
+    <p class="rodapeMercado"><a href="https://dados.transportes.gov.br/dataset/registro-nacional-de-veiculos-automotores-renavam/resource/453f37c0-f01a-4193-b7ac-7b0c38901be7" target="_blank" rel="noopener noreferrer">Senatran · Outubro de 2026</a>. Contagem nacional das descrições exatas do catálogo. Inclui vários anos de fabricação. Outras variantes podem ficar de fora.</p>
+  </div>
+  <details class="quadro" id="historicoPublicacao">
+    <summary>Datas de publicação recuperadas</summary>
+    <p id="retrospectiva"></p>
+    <div class="grafico" id="publicadas" aria-label="Anúncios do modelo por mês de publicação"></div>
+    <p>O preço atual pode ter mudado desde a publicação. Meses sem registros representam lacunas. <a href="publicacoes.csv">CSV de todas as publicações</a></p>
+  </details>
+  <details class="quadro">
+    <summary id="tituloUsados">Transferências de usados</summary>
+    <p id="volumeFamilia"></p>
+    <div class="grafico" id="usados" aria-label="Transferências mensais da família selecionada"></div>
+    <p id="escopoUsados"></p>
+    <p><a href="https://www.fenauto.org.br/news/categoria/press-releases" target="_blank" rel="noopener noreferrer">Boletins da FENAUTO</a> · Janeiro a novembro de 2026</p>
+  </details>
 </div>
-<div class="quadro">
-<h2>Transferências de usados · Volvo FH</h2>
-<p id="volumeFh"></p>
-<div class="grafico" id="usados" aria-label="Transferências da família Volvo FH por mês"></div>
-<p>A <a href="https://www.fenauto.org.br/news/categoria/press-releases" target="_blank" rel="noopener noreferrer">FENAUTO</a> publica a família FH em conjunto. Não há divisão por potência ou tração. O boletim de fevereiro lista o FH sob um cabeçalho de comerciais leves.</p>
-</div>
-<div class="quadro">
-<h2>Anúncios com data de publicação</h2>
-<p id="retrospectiva"></p>
-<div class="grafico" id="publicadas" aria-label="Anúncios recuperados por mês de publicação"></div>
-<p>O preço disponível na consulta pode ter mudado desde a publicação. Os meses sem anúncios recuperados representam lacunas de cobertura. <a href="publicacoes.csv">Conferir publicações em CSV</a></p>
-</div></div>
 <footer>
-<p><a href="amostra.csv">Amostra completa</a> · <a href="buscas_top20.csv">Buscas do Top 20</a> · <a href="historico.csv">Histórico do piloto em CSV</a> · <a href="cobertura.csv">Cobertura por fonte</a> · <a href="variacoes.csv">Alterações de preço</a> · <a href="movimentos.csv">Ausências e retornos</a> · <a href="possiveis_republicacoes.csv">Possíveis duplicatas</a> · <a href="coletas.csv">Coletas</a></p>
-</footer></main>
+  <span><svg aria-hidden="true"><use href="#banco"/></svg>OpenPesados · __BASE__</span>
+  <a href="https://openpesados.pedrobrasil.com.br/#participar">Como contribuir no GitHub</a>
+  <button class="link" data-abrir="exportacoes" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#baixar"/></svg>Relatórios em CSV</button>
+  <button class="link" id="topo">Voltar ao topo ↑</button>
+</footer>
+</main>
+<dialog id="metodologia" aria-labelledby="tituloMetodo">
+  <form method="dialog"><h2 id="tituloMetodo">Metodologia</h2><button aria-label="Fechar"><svg aria-hidden="true"><use href="#x"/></svg></button></form>
+  <h3>O que observamos</h3>
+  <p>Consultamos anúncios de caminhões em concessionárias, revendas e marketplaces. Cada linha registra uma oferta na data da coleta. Um mesmo veículo pode aparecer em várias fontes. O link “Ver oferta” leva ao anúncio de origem, que pode mudar ou sair do ar.</p>
+  <h3>Como ler os preços</h3>
+  <p>Um preço candidato passou pela triagem inicial do piloto. Um preço exploratório vem da ampliação do Top 20 ou dos frotistas. Quando há informações incompletas ou divergentes, indicamos o motivo da revisão. A ausência de preço não equivale a zero. Os valores são pedidos pelos anunciantes e não comprovam uma venda.</p>
+  <h3>Como identificamos a aplicação</h3>
+  <p>Uma aplicação declarada exige que a descrição relate o uso do veículo. Um implemento especializado pode sugerir uma hipótese. Uma carga ou carroceria, sozinha, não revela a distância percorrida nem o setor do proprietário.</p>
+  <p>A classificação considera longa distância, transporte regional, mineração e operação severa, construção pesada e agronegócio. O painel sinaliza leituras posteriores à data da oferta. Essas informações não alteram preços, medianas ou a curva de depreciação.</p>
+  <h3>De quem era o caminhão?</h3>
+  <p>Proprietário citado indica uma declaração da ficha. Uma empresa pode vender um veículo de sua frota sem indicar qual cliente o operou. O canal de venda sozinho não comprova propriedade. As referências cadastrais descrevem a atividade principal da empresa consultada. Não certificam titularidade, carga, trajeto ou uso severo.</p>
+  <p>As desmobilizações incluem anúncios de renovação, saída de frota e estoques com declaração institucional de origem. Um anúncio pode pertencer a mais de uma dessas contagens. Consulte as referências e datas em Ofertas. Esses sinais não alteram o cálculo dos preços.</p>
+  <p>O filtro Setor da transportadora mostra os mercados atendidos pela empresa que publica o catálogo. Uma transportadora pode atender vários setores. Para ver apenas as ofertas com indicação de saída de frota, combine o setor com Desmobilização indicada.</p>
+  <h3>Quando calculamos a mediana</h3>
+  <p>Na aba Mercado, calculamos separadamente a distribuição dos preços pedidos por cada frotista, com pelo menos cinco anúncios comparáveis. A análise nacional considera apenas os preços candidatos do piloto de cavalos mecânicos 6×2 e 6×4. As ofertas exploratórias do Top 20 ficam fora do cálculo. Agrupamos os preços por dia, modelo, tração e ano-modelo. Os demais filtros da aba Ofertas não alteram a análise.</p>
+  <p>Usamos apenas ano-modelo explícito e km positivos. Excluímos todas as quilometragens repetidas no grupo e as inferiores a 10 mil km em veículos com dois anos ou mais.</p>
+  <p>Exigimos ao menos cinco ofertas de três origens, com até metade das ofertas de uma só origem. Quando conseguimos distinguir as lojas de uma plataforma, contamos cada loja separadamente. Nos demais casos a fonte conta como uma origem. Esses critérios são experimentais.</p>
+  <p>A mediana é o centro dos preços ordenados. A faixa entre o primeiro e o terceiro quartil descreve a metade central dos preços pedidos, sem ajuste por quilometragem, estado do veículo ou região.</p>
+</dialog>
+<dialog id="exportacoes" aria-labelledby="tituloCsv">
+  <form method="dialog"><h2 id="tituloCsv">Exportar CSV</h2><button aria-label="Fechar"><svg aria-hidden="true"><use href="#x"/></svg></button></form>
+  <p>Os relatórios incluem toda a base disponível, sem os filtros do painel. Mantenha os arquivos em ambiente privado.</p>
+  <div class="downloads">
+    <a href="amostra_localizada.csv" download>Todos os anúncios</a>
+    <a href="amostra_aplicacoes.csv" download>Aplicação por anúncio e dia</a>
+    <a href="aplicacao_modelos.csv" download>Aplicação e frota por modelo</a>
+    <a href="amostra_vinculos.csv" download>Vínculos e uso por anúncio</a>
+    <a href="perfis_empresas.csv" download>Empresas e fontes por dia</a>
+    <a href="verificacoes_uf.csv" download>Conferência das UFs</a>
+    <a href="ofertas_regionais.csv" download>Ofertas das buscas regionais</a>
+    <a href="triagem_carajas.csv" download>Triagem de Carajás</a>
+    <a href="terceirizadas.csv" download>Desmobilizações de terceirizadas</a>
+    <a href="desmobilizacoes.csv" download>Buscas por setor da transportadora</a>
+    <a href="mapa_compradores.csv" download>Grandes compradores · cobertura dos 23 modelos em 2025 e 2026</a>
+    <a href="compras_frotas.csv" download>Lotes por organização · quantidades, critérios e fontes</a>
+    <a href="monitor_regional.csv" download>Nove modelos sem lote confirmado · empresas e evidências em revisão</a>
+    <a href="prioridades_regionais.csv" download>Frota e municípios prioritários · Norte, Nordeste e Centro-Oeste</a>
+    <a href="frota_polos.csv" download>RENAVAM · evolução da frota nos sete polos de 2024 a 2026</a>
+    <a href="canais_polos.csv" download>VM 360, R 560 e Axor 3344 S · empresas, canais de venda e evidências</a>
+    <a href="compradores_23.csv" download>Monitor de frotas · ofertas, leilões e notícias dos 23 modelos</a>
+    <a href="compradores_axor.csv" download>Compradores do Axor 2545 · mudanças nas ofertas de frota e sinais de desmobilização</a>
+    <a href="ampliacao_marcas.csv" download>Buscas por marca e versão · Mercedes-Benz, Scania, Volkswagen, Volvo e DAF</a>
+    <a href="triagem_setorial.csv" download>Triagem das fichas por transportadora</a>
+    <a href="scania_regionais.csv" download>Scania no Norte e Nordeste · versões fora dos 23 modelos</a>
+    <a href="triagem_direta.csv" download>Venda direta nacional · ofertas, republicações e lotes de bancos</a>
+    <a href="buscas_regionais.csv" download>Buscas regionais</a>
+    <a href="historico.csv" download>Histórico do piloto</a>
+    <a href="ofertas_top20.csv" download>Ofertas da ampliação do Top 20</a>
+    <a href="buscas_top20.csv" download>Buscas da ampliação do Top 20</a>
+    <a href="cobertura.csv" download>Cobertura por fonte</a>
+    <a href="variacoes.csv" download>Alterações de preço</a>
+    <a href="movimentos.csv" download>Ausências e retornos</a>
+    <a href="possiveis_republicacoes.csv" download>Possíveis duplicatas</a>
+    <a href="coletas.csv" download>Coletas</a>
+    <a href="publicacoes.csv" download>Datas de publicação</a>
+  </div>
+</dialog>
 <script>
 const dados = __DADOS__;
 const el = id => document.getElementById(id);
 const nome = f => dados.fontes[f]?.nome || f;
-for (const r of dados.historico) r.canal=dados.fontes[r.fonte]?.canal || 'Outro';
-const statusNome = {possivel_duplicata:'Possível duplicata',ficha_divergente:'Ficha divergente',
- exploratorio:'Exploratório',tipo_divergente:'Tipo divergente',preco_atipico:'Preço atípico',candidato:'Candidato',sem_preco:'Sem preço',entrada_ou_parcelas:'Entrada ou parcelas',
+const tiposVinculo={
+ anterior:'Proprietário anterior citado',original:'Proprietário original citado',
+ frota:'Frota declarada na ficha',institucional:'Frota declarada pelo canal',
+ frota_sem_nome:'Frota sem nome',empresa_sem_nome:'Empresa sem nome',
+ canal:'Só canal de venda',conflito:'Sinais conflitantes',
+ pendente:'Pendente',sem_vinculo:'Sem vínculo identificado',restrita:'Acesso restrito',
+ erro:'Falha de leitura',divergente:'Ficha divergente',indisponivel:'Ficha indisponível',
+ sem_adaptador:'Fonte sem leitor'
+};
+const camposVinculo=['filtroVinculo','filtroEmpresa','filtroSegmento','filtroSetor','filtroBaixa'];
+const evidenciaUso={
+ declarada:'Uso declarado',indicio:'Hipótese',uso_parcial:'Uso parcial',implemento:'Implemento citado',
+ conflito:'Sinais conflitantes',sem_evidencia:'Sem evidência de uso',sem_descricao:'Sem descrição',
+ indisponivel:'Ficha indisponível',divergente:'Ficha divergente',restrita:'Acesso restrito',
+ sem_adaptador:'Fonte sem leitor',erro:'Falha de leitura',pendente:'Leitura pendente'
+};
+for(const r of dados.historico){
+ r.canal=dados.fontes[r.fonte]?.canal || 'Outro';
+ r.aplicacaoFiltro=r.aplicacao||r.hipotese_uso||'Não determinada';
+ r.pistasUso=['implemento','uso_parcial'].includes(r.situacao_uso)?r.evidencia_uso.split(' / '):[];
+ r.filtroVinculo=tiposVinculo[r.vinculo]||tiposVinculo.pendente;
+ r.filtroEmpresa=r.empresa||'Sem nome';
+ r.filtroSegmento=r.segmento_economico||'Sem CNAE validado';
+ r.filtroSetor=dados.fontes[r.fonte]?.setores||[];
+ r.filtroBaixa=r.desmobilizacao?'Indicada':'Sem indicação';
+ r.evidenciaFiltro=evidenciaUso[r.situacao_uso]||evidenciaUso.pendente;
+}
+const statusNome = {sem_uf:'Sem UF',ano_nao_confirmado:'Ano-modelo a confirmar',lote:'Oferta em lote',sem_sufixo:'Sem sufixo S',sem_tracao:'Tração ausente',tipo_nao_confirmado:'Tipo a confirmar',pendente:'Ficha pendente',
+ possivel_duplicata:'Possível duplicata',ficha_divergente:'Ficha divergente',
+ candidato:'Candidato',sem_preco:'Sem preço',entrada_ou_parcelas:'Entrada ou parcelas',
+ exploratorio:'Exploratório',tipo_divergente:'Tipo divergente',preco_atipico:'Preço atípico',
  modelo_divergente:'Modelo divergente',km_divergente:'Km divergente',preco_divergente:'Preço divergente',
  sem_ficha:'Somente vitrine',combustivel_divergente:'Combustível divergente',km_atipico:'Km atípico',
  com_implemento:'Com implemento',condicao_atipica:'Condição especial',
  modelo_ou_ano_divergente:'Modelo ou ano divergente',km_ausente:'Sem km',sem_descricao:'Sem descrição',tracao_divergente:'Tração divergente'};
 const moeda = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:2,maximumFractionDigits:2});
 const numero = new Intl.NumberFormat('pt-BR');
-const campos = ['segmento','tipo_veiculo','carroceria','modelo','tracao','regiao','uf','canal','fonte'];
-const dias = [...new Set([...dados.coletas,...dados.buscas].map(c=>c.dia))].sort().reverse();
+const percentual = new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
+const campos = ['segmento','tipo_veiculo','modelo','carroceria','tracao','regiao','uf','canal','fonte','aplicacaoFiltro','evidenciaFiltro',...camposVinculo];
+const dias = [...new Set([...dados.coletas,...dados.buscas,...(dados.buscas_axor||[])].map(c=>c.dia))].sort().reverse();
 for(const dia of dias) el('dia').add(new Option(dia.split('-').reverse().join('/'),dia));
+if(!dias.length){
+ el('dia').add(new Option('Sem coletas',''));
+ el('dia').disabled=true;
+}
 function opcoes(campo,linhas) {
  const select=el(campo), anterior=select.value;
  const rotulo=v=>campo==='fonte'?nome(v):v.replace('/',' ');
- const valores=[...new Set(linhas.map(r=>r[campo]).filter(Boolean))].sort((a,b)=>rotulo(a).localeCompare(rotulo(b),'pt-BR'));
- select.replaceChildren(new Option(['segmento','tipo_veiculo','modelo','canal'].includes(campo)?'Todos':'Todas',''));
+ const valores=[...new Set(linhas.flatMap(r=>r[campo]).filter(Boolean))].sort((a,b)=>rotulo(a).localeCompare(rotulo(b),'pt-BR'));
+ select.replaceChildren(new Option(['segmento','tipo_veiculo','modelo','canal','filtroVinculo','filtroSegmento','filtroSetor'].includes(campo)?'Todos':'Todas',''));
  for(const v of valores) select.add(new Option(rotulo(v),v));
  if(valores.includes(anterior)) select.value=anterior;
+}
+function opcoesUso(linhas){
+ const select=el('aplicacaoFiltro'), anterior=select.value;
+ select.replaceChildren(new Option('Todas',''));
+ const grupos=[
+   ['Aplicação declarada ou hipótese',linhas.map(r=>r.aplicacaoFiltro),''],
+   ['Carga ou implemento sem aplicação definida',linhas.flatMap(r=>r.pistasUso),'pista:'],
+   ['Contexto da frota sem confirmação de uso',linhas.map(r=>r.contexto_operacional).filter(Boolean),'frota:']
+ ];
+ for(const [label,valores,prefixo] of grupos){
+   if(!valores.length)continue;
+   const grupo=document.createElement('optgroup');grupo.label=label;
+   for(const v of [...new Set(valores)].sort((a,b)=>a.localeCompare(b,'pt-BR'))){
+     grupo.append(new Option(v,prefixo+v));
+   }
+   select.append(grupo);
+ }
+ if([...select.options].some(o=>o.value===anterior))select.value=anterior;
+}
+function vinculoOferta(td,r){
+ if(!r.vinculo||r.vinculo==='sem_vinculo')return;
+ const bloco=document.createElement('details');
+ bloco.className='origemFrota';
+ const titulo=document.createElement('summary');
+ titulo.textContent=[r.filtroVinculo,r.empresa,r.desmobilizacao?'Desmobilização':''].filter(Boolean).join(' · ');
+ bloco.append(titulo);
+ const nota=texto=>{
+   if(!texto)return;
+   const linha=document.createElement('small');linha.textContent=texto;bloco.append(linha);
+ };
+ const dia=d=>d.split('-').reverse().join('/');
+ nota(r.evidencia_vinculo);
+ if(r.filtroSetor.length){
+   nota('Setores da transportadora · '+r.filtroSetor.join(' · '));
+   nota('A atuação da empresa não comprova a carga deste veículo.');
+   const ref=document.createElement('a');ref.href=dados.fontes[r.fonte].referencia;
+   ref.textContent='Atuação da transportadora';ref.target='_blank';ref.rel='noopener noreferrer';bloco.append(ref);
+ }
+ if(r.cnae) nota('CNPJ de referência '+r.cnpj_referencia+' · CNAE '+r.cnae+' · '+r.segmento_economico);
+ nota(r.contexto_operacional?'Contexto da frota · '+r.contexto_operacional:'');
+ if(r.vinculo==='canal')nota('O vendedor pode anunciar veículos de terceiros.');
+ if(r.empresa&&!r.cnae)nota('Sem confirmação cadastral.');
+ if(r.dia_vinculo)nota('Ficha em '+dia(r.dia_vinculo)+(r.dia_cadastro?' · Empresa em '+dia(r.dia_cadastro):'')+(r.vinculo_posterior?' · Consulta posterior':''));
+ if(r.fonte_empresa?.startsWith('https://')){
+   const link=document.createElement('a');link.href=r.fonte_empresa;
+   link.textContent='Fonte empresarial';link.target='_blank';link.rel='noopener noreferrer';bloco.append(link);
+ }
+ td.append(bloco);
+}
+function correspondeFiltro(r,k){
+ const valor=el(k).value;
+ if(k==='filtroSetor')return !valor||r.filtroSetor.includes(valor);
+ if(k==='aplicacaoFiltro'&&valor.startsWith('frota:'))return r.contexto_operacional===valor.slice(6);
+ if(k==='aplicacaoFiltro'&&valor.startsWith('pista:'))return r.pistasUso.includes(valor.slice(6));
+ return !valor||r[k]===valor;
 }
 function categoria(r){return ['candidato','exploratorio','sem_preco'].includes(r.status)?r.status:'revisao'}
 function render(){
  const dia=el('dia').value;
  const hoje=dados.historico.filter(r=>r.dia===dia);
- for(const k of ['segmento','tipo_veiculo','modelo','carroceria','tracao','canal','regiao']) opcoes(k,hoje);
+ for(const k of ['segmento','tipo_veiculo','modelo','carroceria','tracao','canal','regiao','evidenciaFiltro',...camposVinculo]) opcoes(k,hoje);
+ opcoesUso(hoje);
  opcoes('uf',hoje.filter(r=>!el('regiao').value||r.regiao===el('regiao').value));
  el('uf').disabled=el('uf').options.length===1;
  analise(dia);
  ranking(dia);
  renderFrotistas(dia);
+ if(ultimoDiaMercado!==dia){ultimoDiaMercado=dia;mercado()}
  opcoes('fonte',hoje.filter(r=>!el('canal').value||r.canal===el('canal').value));
- const amostra=hoje.filter(r=>campos.every(k=>!el(k).value||r[k]===el(k).value)
+ const amostra=hoje.filter(r=>campos.every(k=>correspondeFiltro(r,k))
     && (!el('triagem').value || categoria(r)===el('triagem').value));
+ const ativos=[...campos,'triagem'].filter(k=>el(k).value);
+ el('ativos').textContent=ativos.length;
+ el('ativos').hidden=!ativos.length;
+ el('limpar').disabled=!ativos.length;
+ for(const select of document.querySelectorAll('#filtros select')){
+   select.classList.toggle('filtrado',!!select.value);
+   select.title=select.selectedOptions[0].text;
+ }
  const erros=new Map();
  for(const c of dados.coletas.filter(c=>c.dia===dia && c.origem==='site')) erros.set(c.fonte,c.erro);
+ const buscas=new Map();
+ for(const b of dados.buscas.filter(b=>b.dia===dia)) buscas.set(b.fonte+'/'+b.busca,b);
  const falhas=[...erros].filter(([,erro])=>erro).map(([f])=>nome(f));
+ for(const b of buscas.values()) if(b.erro) falhas.push(nome(b.fonte)+' · '+b.modelo.replace('/',' '));
  el('alerta').textContent=falhas.length?'Coleta incompleta em '+falhas.join(', '):'';
- el('total').textContent=amostra.length;
+ el('total').textContent=numero.format(amostra.length);
  const fontes=new Set(amostra.map(r=>r.fonte)).size;
- el('fontes').textContent=fontes?'em '+fontes+(fontes===1?' fonte':' fontes'):'';
- for(const [id,tipo] of [['validos','candidato'],['exploratorios','exploratorio'],['sem','sem_preco'],['pendentes','revisao']])
-   el(id).textContent=amostra.filter(r=>categoria(r)===tipo).length;
+ el('fontes').textContent=fontes+(fontes===1?' fonte':' fontes');
+ for(const [id,tipo] of [['validos','candidato'],['exploratorios','exploratorio'],['sem','sem_preco'],['pendentes','revisao']]){
+   const n=amostra.filter(r=>categoria(r)===tipo).length;
+   el(id).textContent=numero.format(n);
+   el(id).nextElementSibling.textContent=amostra.length?percentual.format(n/amostra.length)+' do total':'—';
+ }
  el('linhas').replaceChildren();
  for(const r of amostra){
    const tr=el('linhas').insertRow();
    const cell=v=>{const td=tr.insertCell();td.textContent=v;return td};
-   const modelo=cell(r.modelo.replace('/',' ')+(r.tracao?' · '+r.tracao:''));
+   const modelo=cell(r.modelo.replace('/',' '));
+   if(r.tracao){
+     const tracao=document.createElement('span');
+     tracao.className='tracao';tracao.textContent=r.tracao;modelo.append(tracao);
+   }
    const tipo=document.createElement('small');
    tipo.textContent=[r.segmento,r.tipo_veiculo,r.carroceria].filter(Boolean).join(' · ');
    modelo.append(tipo);
-   const canal=document.createElement('small');canal.textContent=r.canal+(r.uf?' · '+r.uf:'');cell(nome(r.fonte)).append(canal);
-   cell(r.ano_informado+(r.tipo_ano==='modelo'?'':'*'));
+   const uso=document.createElement('small');
+   uso.className='uso '+(r.situacao_uso||'pendente');
+   const leitura=r.dia_leitura?r.dia_leitura.split('-').reverse().join('/'):'';
+   uso.textContent=[r.evidenciaFiltro,r.aplicacao||r.hipotese_uso,r.evidencia_uso,
+       r.retrospectiva?'Leitura posterior em '+leitura:''].filter(Boolean).join(' · ');
+   if(leitura) uso.title='Classificação em '+leitura+' · Regra '+r.versao_uso;
+   modelo.append(uso);
+   vinculoOferta(modelo,r);
+   const canal=document.createElement('small');canal.textContent=r.canal+(r.uf?' · '+r.uf:'');const origem=cell(nome(r.fonte));origem.append(canal);
+   if(r.criterio_uf){
+     const detalhe=document.createElement('small');
+     detalhe.textContent=r.uf_confirmada?(r.criterio_uf==='mesma_ficha'?'UF conferida no portal':'UF no texto da oferta'):
+       r.uf_comercial?'Veículo sem UF · '+(r.criterio_uf==='unidade'?'Unidade':'Revenda')+' em '+r.uf_comercial:'Veículo sem UF confirmada';
+     origem.append(detalhe);
+   }
+   cell(r.ano_informado==null?'—':r.ano_informado+(r.tipo_ano==='modelo'?'':'*'));
    cell(r.km===null?'—':numero.format(r.km));
    const pedido=r.status==='exploratorio'?r.valor_exibido_brl:r.preco_anunciado_brl;
-   const preco=cell(pedido===null?'—':moeda.format(pedido));
+   const preco=cell(pedido==null?'—':moeda.format(pedido));
    if(r.variacao_brl!=null){
      const small=document.createElement('small');
      small.textContent=(r.variacao_brl>0?'+':'')+moeda.format(r.variacao_brl)+' desde '+r.dia_anterior.split('-').reverse().join('/');
      preco.append(small);
    }
-   const tag=document.createElement('span'); tag.className=categoria(r);tag.textContent=statusNome[r.status]||'Revisar';
+   const tag=document.createElement('span'); tag.className='triagem '+categoria(r);tag.textContent=statusNome[r.status]||'Revisar';
    const triagem=cell('');triagem.append(tag);
    if(categoria(r)==='revisao' && r.valor_exibido_brl!=null){
      const texto=document.createElement('small');texto.textContent=moeda.format(r.valor_exibido_brl)+' na página';triagem.append(texto);
    }
    const a=document.createElement('a');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Ver oferta';cell('').append(a);
  }
- el('nota').textContent=amostra.length?'* Ano informado sem distinguir fabricação de modelo. A região usa apenas a UF indicada no anúncio. Um veículo pode aparecer em vários anúncios. Nos marketplaces, a posição na busca ou na vitrine pode mudar a cada coleta.':'Nenhum anúncio para estes filtros.';
+ el('nota').textContent=amostra.length?'* Ano de fabricação ou ano sem confirmação do ano-modelo. A região usa apenas a UF indicada no anúncio. Um veículo pode aparecer em vários anúncios. Nos marketplaces, a posição na busca ou na vitrine pode mudar a cada coleta.':
+   ativos.length?'Nenhum anúncio para estes filtros. Tente limpar os filtros.':'Não há anúncios nesta coleta.';
+}
+function exportarEstatisticas(botao,nomeArquivo,linhas){
+ const btn=el(botao);
+ btn.hidden=!linhas.length;
+ btn.onclick=()=>{
+   const campos=Object.keys(linhas[0]);
+   const campo=v=>{
+     let s=typeof v==='number'?String(Math.round(v*100)/100).replace('.',','):String(v??'');
+     if(/^[=+@-]/.test(s))s="'"+s;
+     return '"'+s.replaceAll('"','""')+'"';
+   };
+   const csv=[campos.join(';'),...linhas.map(r=>campos.map(c=>campo(r[c])).join(';'))].join('\r\n');
+   const url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+   const link=document.createElement('a');link.href=url;
+   link.download=nomeArquivo+'_'+el('dia').value+'.csv';link.click();
+   setTimeout(()=>URL.revokeObjectURL(url),2000);
+ };
 }
 function analise(dia){
- const linhas=dados.analise.filter(r=>r.dia===dia).sort((a,b)=>b.ofertas-a.ofertas);
- const aptos=linhas.filter(r=>r.mediana!=null).length;
- el('suficientes').textContent=aptos+' de '+linhas.length+' grupos têm dados suficientes para uma descrição inicial dos preços pedidos. Grupos pequenos ou concentrados ficam sem mediana.';
+ const todas=dados.analise.filter(r=>r.dia===dia);
+ const candidatos=dados.historico.filter(r=>r.dia===dia&&r.status==='candidato');
+ const modelos=el('modeloPiloto'),anterior=modelos.value;
+ modelos.replaceChildren(new Option('Todos os modelos',''));
+ for(const m of [...new Set(candidatos.map(r=>r.modelo))].sort())modelos.add(new Option(m.replace('/',' '),m));
+ if(candidatos.some(r=>r.modelo===anterior))modelos.value=anterior;
+ const corresponde=r=>!modelos.value||r.modelo===modelos.value;
+ const linhas=todas.filter(corresponde).sort((a,b)=>b.ofertas-a.ofertas);
+ const aptos=linhas.filter(r=>r.mediana!=null);
+ const total=candidatos.filter(corresponde).length;
+ const elegiveis=linhas.reduce((s,r)=>s+r.ofertas,0);
+ const repetidas=linhas.reduce((s,r)=>s+r.excluidas,0);
+ const publicaveis=aptos.reduce((s,r)=>s+r.ofertas,0);
+ const filtrar=el('somenteAptos');
+ const exibidos=filtrar.checked?aptos:linhas;
+ el('suficientes').textContent=total?aptos.length+' de '+linhas.length+' grupos têm mediana. '+publicaveis+' de '+total+' preços candidatos participam desses grupos.':'Sem preços candidatos do piloto neste dia. As distribuições dos frotistas estão na aba Mercado.';
+ el('diagnostico').textContent=total?'Das '+total+' ofertas candidatas, '+(total-elegiveis-repetidas)+' saíram pelo critério de ano ou km, '+repetidas+' por km repetido e '+(elegiveis-publicaveis)+' por volume ou diversidade insuficiente.':'';
+ el('controlesPiloto').hidden=!candidatos.length;
+ el('grupos').closest('.table').hidden=!exibidos.length;
+ el('semAptos').hidden=!total||exibidos.length>0;
+ modelos.onchange=filtrar.onchange=()=>analise(dia);
+ exportarEstatisticas('csvPiloto','estatisticas_piloto',exibidos);
  el('grupos').replaceChildren();
  const labels=Array.from(document.querySelectorAll('#analise th'),e=>e.textContent);
- for(const r of linhas){
+ for(const r of exibidos){
    const linha=el('grupos').insertRow();
    const valores=[r.modelo.replace('/',' ')+' · '+r.tracao,r.ano,r.ofertas,r.mediana==null?'—':moeda.format(r.mediana),
     r.motivo || moeda.format(r.q1)+' a '+moeda.format(r.q3), r.ofertas?r.maior_origem+' de '+r.ofertas:'—'];
@@ -367,6 +742,10 @@ function analise(dia){
    const small=document.createElement('small');
    small.textContent=r.origens+(r.origens===1?' origem':' origens');
    linha.lastElementChild.append(small);
+   if(r.km_mediana!=null){
+     const leitura=document.createElement('small');
+     leitura.textContent=numero.format(r.km_mediana)+' km de mediana';linha.cells[0].append(leitura);
+   }
  }
 }
 const meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
@@ -381,18 +760,294 @@ function barras(id,valores){
    coluna.append(valor,barra,mes);el(id).append(coluna);
  });
 }
+const taxa = new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
+function contarPor(linhas,chave){
+ const frequencias=new Map();
+ for(const r of linhas){
+   const valor=chave(r);
+   frequencias.set(valor,(frequencias.get(valor)||0)+1);
+ }
+ return [...frequencias].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'pt-BR'));
+}
+function composicao(id,pares){
+ const area=el(id);
+ area.replaceChildren();
+ const total=pares.reduce((s,[,n])=>s+n,0);
+ if(!total)return;
+ const maiores=pares.slice(0,5);
+ if(pares.length>5)maiores.push(['Demais',pares.slice(5).reduce((s,[,n])=>s+n,0)]);
+ for(const [nome,n] of maiores){
+   const linha=document.createElement('div');linha.className='parteMercado';
+   for(const [tag,v] of [['span',nome],['i',''],['b',numero.format(n)],['small',taxa.format(n/total)]]){
+     const no=document.createElement(tag);no.textContent=v;linha.append(no);
+   }
+   linha.style.setProperty('--parte',100*n/total+'%');
+   area.append(linha);
+ }
+}
+function estatisticasRede(grupos,ofertas){
+ const linhas=grupos.filter(g=>!el('eixoRede').value||g.tracao===el('eixoRede').value).sort((a,b)=>b.ano-a.ano||b.n-a.n);
+ const aptos=linhas.filter(g=>g.mediana!=null);
+ exportarEstatisticas('csvRede','estatisticas_frotistas',linhas.map(({km,...r})=>({...r,km_mediana:km})));
+ const n=aptos.reduce((s,g)=>s+g.n,0);
+ const abaixo=linhas.reduce((s,g)=>s+g.n,0)-n;
+ const brutas=ofertas.filter(r=>!el('eixoRede').value||r.tracao===el('eixoRede').value);
+ const excluidas=brutas.length-abaixo-n;
+ const redes=new Set(aptos.map(g=>g.fonte));
+ el('resumoRede').textContent=aptos.length?n+' ofertas em '+aptos.length+(aptos.length===1?' grupo':' grupos')+' com mediana. '+(redes.size===1?'Todas da '+nome([...redes][0])+'.':'Cada rede é calculada separadamente.'):'Nenhum grupo com cinco ofertas elegíveis nesta seleção.';
+ if(brutas.length)el('resumoRede').textContent+=' Fora por triagem · '+excluidas+'. Em grupos com menos de cinco · '+abaixo+'.';
+ el('linhasRede').replaceChildren();
+ el('linhasRede').closest('.tabelaRede').hidden=!linhas.length;
+ const labels=Array.from(document.querySelectorAll('#precosRede th'),e=>e.textContent);
+ const minimo=Math.min(...aptos.map(g=>g.q1)),maximo=Math.max(...aptos.map(g=>g.q3));
+ const pos=v=>maximo===minimo?50:(v-minimo)*100/(maximo-minimo);
+ for(const r of linhas){
+   const linha=el('linhasRede').insertRow();
+   const valores=[nome(r.fonte),r.ano,r.n,r.km==null?'—':numero.format(r.km)+' km',r.mediana==null?'—':moeda.format(r.mediana),
+     r.mediana==null?'Menos de 5 ofertas':moeda.format(r.q1)+' a '+moeda.format(r.q3)];
+   valores.forEach((v,i)=>{const td=linha.insertCell();td.textContent=v;td.dataset.campo=labels[i]});
+   const detalhe=document.createElement('small');
+   detalhe.textContent=[r.tipo,r.tracao,r.carroceria].filter(Boolean).join(' · ');
+   linha.cells[0].append(detalhe);
+   if(r.mediana!=null){
+     const distintos=document.createElement('small'),frequencia=document.createElement('small');
+     distintos.textContent=r.precos_distintos+(r.precos_distintos===1?' preço distinto':' preços distintos');
+     linha.cells[2].append(distintos);
+     frequencia.textContent=r.frequencia_maxima>1?r.frequencia_maxima+' de '+r.n+' com o mesmo preço':'Sem valor repetido';
+     if(r.frequencia_maxima*2>r.n)frequencia.style.color='#8c500b';
+     linha.cells[4].append(frequencia);
+     const faixa=document.createElement('span');faixa.className='faixaPreco';
+     const meio=document.createElement('i');meio.style.left=pos(r.q1)+'%';meio.style.width=(pos(r.q3)-pos(r.q1))+'%';
+     const centro=document.createElement('b');centro.style.left='calc('+pos(r.mediana)+'% - 1.5px)';
+     faixa.append(meio,centro);faixa.setAttribute('aria-hidden','true');linha.lastElementChild.append(faixa);
+   }
+ }
+ const revisar=ofertas.filter(r=>r.status!=='exploratorio'&&(!el('eixoRede').value||r.tracao===el('eixoRede').value));
+ el('triagemRede').textContent=revisar.length?'Fora do cálculo por triagem · '+contarPor(revisar,r=>statusNome[r.status]||'Revisar').map(([k,n])=>k+' ('+n+')').join(' · '):'';
+}
+const reaisInteiros=n=>'R$ '+numero.format(Math.round(n));
+function desenharCurva(ajuste,dia){
+ const regiao=el('regiaoCurva').value,km=Number(el('kmCurva').value);
+ el('kmAtual').textContent=numero.format(km)+' km';
+ const ano=Number(dia.slice(0,4));
+ const pontos=ajuste.recortes[regiao].map(p=>({...p,preco:Math.exp(ajuste.interceptos[regiao]+ajuste.idade*(ano-p.ano)+ajuste.km*km/100000)})).reverse();
+ const svg=el('graficoCurva'),tabela=el('tabelaCurva');
+ svg.replaceChildren();tabela.replaceChildren();
+ const forma=(tag,atributos,conteudo)=>{
+   const no=document.createElementNS('http://www.w3.org/2000/svg',tag);
+   for(const [k,v] of Object.entries(atributos))no.setAttribute(k,v);
+   if(conteudo!=null)no.textContent=conteudo;
+   svg.append(no);
+ };
+ const anos=pontos.map(p=>p.ano),precos=pontos.map(p=>p.preco);
+ const maior=Math.max(...precos),menor=Math.min(...precos);
+ const amplitude=Math.max(maior-menor,maior*.10);
+ const x=p=>53+304*(anos[0]-p.ano)/(anos[0]-anos.at(-1));
+ const y=p=>40+98*(maior-p.preco)/amplitude;
+ for(const v of [40,89,138])forma('line',{x1:18,x2:392,y1:v,y2:v,stroke:'#dae7ed','stroke-dasharray':'4 4'});
+ forma('polyline',{points:pontos.map(p=>x(p)+','+y(p)).join(' '),fill:'none',stroke:'#087c6c','stroke-width':3});
+ const rotulos=['Ano','Ofertas','Mediana bruta','Ajustado'];
+ for(const p of pontos){
+   forma('circle',{cx:x(p),cy:y(p),r:5,fill:'#087c6c',stroke:'white','stroke-width':2});
+   const estilo={x:x(p),'text-anchor':'middle','font-size':13,'font-weight':750,fill:'#103751'};
+   forma('text',{...estilo,y:y(p)-14},reaisInteiros(p.preco));
+   forma('text',{...estilo,y:171,fill:'#52677b'},p.ano);
+   const tr=tabela.insertRow();
+   [p.ano,p.n,p.mediana==null?'—':reaisInteiros(p.mediana),reaisInteiros(p.preco)].forEach((v,i)=>{
+     const td=tr.insertCell();td.dataset.campo=rotulos[i];td.textContent=v;
+   });
+ }
+}
+function faixaCurva(ajuste,dia){
+ const recorte=ajuste.recortes[el('regiaoCurva').value];
+ const minimo=Math.max(...recorte.map(p=>p.min)),maximo=Math.min(...recorte.map(p=>p.max));
+ const km=el('kmCurva');
+ km.disabled=minimo>=maximo;
+ el('compararCurva').hidden=minimo>maximo;
+ el('semComparacao').hidden=minimo<=maximo;
+ el('kmAtual').textContent='—';el('faixaKm').textContent='';
+ if(minimo>maximo)return;
+ km.min=minimo;km.max=maximo;km.value=Math.round((minimo+maximo)/2);
+ el('faixaKm').textContent='Faixa comum de '+numero.format(minimo)+' a '+numero.format(maximo)+' km';
+ km.oninput=()=>desenharCurva(ajuste,dia);
+ km.oninput();
+}
+function exibirCurva(modelo,dia){
+ el('curvaAxor').hidden=modelo!==dados.axor;
+ if(modelo!==dados.axor)return;
+ const recorte=dados.curvas[dia]||{total:0,elegiveis:0,ajustes:{}};
+ const origens=Object.keys(recorte.ajustes);
+ const visitas=new Map((dados.buscas_axor||[]).filter(b=>b.dia===dia).map(b=>[b.fonte,b]));
+ const itens=[...visitas.values()].filter(b=>!b.erro);
+ const externas=itens.reduce((s,b)=>s+b.confirmados,0);
+ el('resultadoAxor').textContent=externas+' anúncios adicionais nas '+itens.length+' buscas concluídas. Os números por fonte incluem os casos em revisão.';
+ el('origensAxor').replaceChildren();
+ for(const fonte of dados.fontes_axor){
+   const v=visitas.get(fonte),linha=document.createElement('div'),n=document.createElement('b');
+   n.textContent=!v?'Pendente':v.erro?'Falha':v.confirmados;
+   linha.append(nome(fonte),n);el('origensAxor').append(linha);
+ }
+ el('coberturaCurva').textContent=recorte.total+' anúncios da versão · '+recorte.elegiveis+' após triagem e remoção de possíveis duplicatas.'+
+   (origens.length?'':' Sem amostra suficiente para ajustar a curva nesta data.');
+ el('ajusteAxor').hidden=!origens.length;
+ el('rotuloRedeCurva').hidden=origens.length<2;
+ if(!origens.length)return;
+ const seletor=el('redeCurva'),regiao=el('regiaoCurva');
+ seletor.replaceChildren(...origens.map(f=>new Option(nome(f),f)));
+ seletor.onchange=()=>{
+   const a=recorte.ajustes[seletor.value],v=a.validacao;
+   const efeito=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:2,signDisplay:'exceptZero'});
+   el('nCurva').textContent=a.n;
+   el('fonteCurva').textContent=nome(seletor.value)+' · '+Object.keys(a.recortes).length+' regiões';
+   el('idadeCurva').textContent=efeito.format(a.por_ano);
+   el('usoCurva').textContent=efeito.format(a.por_100mil);
+   el('erroCurva').textContent=v?percentual.format(v.erro):'—';
+   el('apoioCurva').textContent='O ajuste requer 20 ofertas de uma mesma origem, três anos-modelo com pelo menos cinco ofertas cada e duas regiões com pelo menos cinco ofertas cada. Cada par de região e ano precisa ter pelo menos duas. Para esta origem, '+a.n+' das '+recorte.elegiveis+' ofertas elegíveis de todas as fontes atendem ao recorte.';
+   el('testeCurva').textContent=v?'Para validar a curva, separamos '+v.grupos+' grupos de mesmo ano e preço. A cada rodada, estimamos os preços de um grupo usando os demais. O erro percentual absoluto mediano foi de '+percentual.format(v.erro)+'. Usar apenas a mediana dos demais anúncios daria '+percentual.format(v.referencia)+'.':'A validação por grupos exige mais observações.';
+   regiao.replaceChildren(...Object.keys(a.recortes).sort((x,y)=>a.recortes[y].reduce((s,p)=>s+p.n,0)-a.recortes[x].reduce((s,p)=>s+p.n,0)).map(r=>new Option(r,r)));
+   regiao.onchange=()=>faixaCurva(a,dia);
+   regiao.onchange();
+ };
+ seletor.onchange();
+}
+function resumoAplicacao(ofertas){
+ const n=ofertas.length;
+ const nomeadas=ofertas.filter(r=>['anterior','original','frota','institucional'].includes(r.vinculo));
+ const proprietarios=nomeadas.filter(r=>r.proprietario_citado).length;
+ const baixas=ofertas.filter(r=>r.desmobilizacao).length;
+ const canais=ofertas.filter(r=>r.vinculo==='canal').length;
+ const contextos=contarPor(nomeadas.filter(r=>r.contexto_operacional),r=>r.contexto_operacional);
+ el('resumoVinculo').textContent=n?
+   ['Frota identificada em '+nomeadas.length+' de '+n,'Proprietário citado em '+proprietarios,
+    'Desmobilização indicada em '+baixas,'Só canal de venda em '+canais].join(' · '):
+   'Sem anúncios para cruzar neste dia.';
+ el('contextoVinculo').textContent=contextos.map(([texto,q])=>texto+' ('+q+')').join(' · ');
+ el('contextoVinculo').hidden=!contextos.length;
+ const contaUso=s=>ofertas.filter(r=>r.situacao_uso===s).length;
+ const declaradas=contaUso('declarada'), hipoteses=contaUso('indicio');
+ const parciais=contaUso('uso_parcial'), implementos=contaUso('implemento');
+ const pendentes=contaUso('pendente'), conflitos=contaUso('conflito');
+ el('resumoUso').textContent=n?[
+   'Uso declarado em '+declaradas+' de '+n, 'Hipóteses em '+hipoteses,
+   'Uso parcial em '+parciais,'Apenas implemento em '+implementos,
+   conflitos?'Sinais conflitantes em '+conflitos:'',
+   pendentes?'Leitura pendente em '+pendentes:'',
+   'Sem informação em '+(n-declaradas-hipoteses-parciais-implementos-pendentes-conflitos)
+ ].filter(Boolean).join(' · '):'Sem anúncios deste modelo no dia selecionado.';
+ const sinais=contarPor(ofertas.filter(r=>r.evidencia_uso),
+   r=>r.evidenciaFiltro+' · '+(r.aplicacao||r.hipotese_uso||r.evidencia_uso));
+ el('sinaisUso').textContent=sinais.slice(0,4).map(([nome,n])=>nome+' ('+n+')').join('  /  ');
+ if(ofertas.some(r=>r.retrospectiva)){
+   el('resumoUso').textContent+=' · Inclui leituras posteriores à coleta';
+ }
+ el('sinaisUso').hidden=!sinais.length;
+}
+let ultimoDiaMercado;
 function mercado(){
- const linhas=dados.mercado.filter(r=>r.modelo===el('mercadoModelo').value);
- const ultimo=linhas.at(-1);
- if(!ultimo)return;
- el('acumulado').textContent=numero.format(ultimo.emplacamentos_acumulados)+' emplacamentos até novembro de 2026 · '+ultimo.posicao+'º no ranking acumulado de pesados.';
- barras('barras',meses.slice(0,11).map((_,i)=>linhas.find(r=>Number(r.ate.slice(5))===i+1)?.emplacamentos_mes??null));
- const volumes=dados.usados.map(r=>Number(r.transferencias));
- el('volumeFh').textContent=numero.format(volumes.reduce((a,b)=>a+b,0))+' transferências de janeiro a novembro de 2026.';
- barras('usados',volumes);
- const pubs=new Map(dados.publicacoes.map(r=>[r.fonte+'/'+r.codigo,r]));
- el('retrospectiva').textContent=pubs.size+' anúncios localizados em páginas da Rodolatina e do Sicoob com publicação em 2026. A amostra inclui ofertas fora da triagem de preços.';
+ const modelo=el('mercadoModelo').value,dia=el('dia').value;
+ const serie=dados.mercado[modelo];
+ if(!serie)return;
+ exibirCurva(modelo,dia);
+ const oficial=dados.ranking.find(r=>r.modelo===modelo);
+ const ofertas=dados.historico.filter(r=>r.dia===dia&&r.modelo===modelo);
+ const estoque=ofertas.filter(r=>['frotista','complementar'].includes(r.origem));
+ const n=ofertas.length,precos=ofertas.filter(r=>r.valor_exibido_brl!=null).length;
+ const revisar=ofertas.filter(r=>categoria(r)==='revisao').length;
+ const origens=contarPor(ofertas,r=>nome(r.fonte));
+ const ufs=contarPor(ofertas,r=>r.uf||'Sem UF');
+ const frota=Object.entries(serie.frota).sort((a,b)=>b[1]-a[1]);
+ const totalFrota=frota.reduce((s,[,v])=>s+v,0);
+ el('escopoMercado').textContent=oficial?oficial.posicao_geral+'º no Top 20 · '+oficial.segmento:'Amostra complementar · Pesado';
+ el('notaMercado').textContent=oficial?'Posição por emplacamentos de janeiro a novembro de 2026.':'Modelo selecionado pelo estoque de usados. Sem série de novos no Top 20.';
+ el('abrirModelo').hidden=!n;
+ el('abrirModelo').onclick=()=>verModelo(modelo);
+ el('nAnuncios').textContent=numero.format(n);
+ el('nFontes').textContent=origens.length+(origens.length===1?' fonte':' fontes')+' · '+dia.split('-').reverse().join('/');
+ resumoAplicacao(ofertas);
+ el('nValores').textContent=numero.format(precos);
+ el('parteValores').textContent=n?taxa.format(precos/n)+' da amostra':'Sem observação';
+ el('nRevisao').textContent=numero.format(revisar);
+ el('parteRevisao').textContent=n?taxa.format(revisar/n)+' da amostra':'Sem observação';
+ el('nFrota').textContent=totalFrota?numero.format(totalFrota):'—';
+ el('periodoFrota').textContent=totalFrota?'Senatran · Out/2026':'Sem versão mapeada';
+ const avisos=[];
+ if(!n)avisos.push('Nenhuma oferta confirmada nesta data. Isso pode refletir a cobertura da coleta.');
+ const pendentes=(dados.estoque||[]).filter(r=>r.dia===dia&&r.alvo===modelo&&r.status_ficha==='pendente').length;
+ if(pendentes)avisos.push('Fichas a verificar neste modelo · '+pendentes+'.');
+ if(modelo===dados.axor){
+   const feitas=new Set((dados.buscas_axor||[]).filter(b=>b.dia===dia&&!b.erro).map(b=>b.fonte));
+   if(feitas.size<dados.fontes_axor.length)avisos.push('Buscas adicionais do Axor concluídas · '+feitas.size+' de '+dados.fontes_axor.length+'.');
+ }
+ if(oficial){
+   const completas=dados.buscas.filter(b=>b.dia===dia&&b.modelo===modelo&&!b.erro).length;
+   if(completas<oficial.buscas_previstas)avisos.push('Buscas concluídas neste modelo · '+completas+' de '+oficial.buscas_previstas+'.');
+   const piloto=new Set(dados.coletas.filter(c=>c.dia===dia&&c.origem==='site'&&!c.erro&&dados.fontes[c.fonte]?.canal!=='Frotista').map(c=>c.fonte));
+   if(!oficial.buscas_previstas&&piloto.size<Object.values(dados.fontes).filter(f=>f.canal!=='Frotista'&&!f.exclusiva_axor&&!f.exclusiva_regional).length)avisos.push('A coleta do piloto está incompleta para esta data.');
+ }
+ const visitadas=new Set((dados.visitas_frotistas||[]).filter(v=>v.dia===dia&&!v.erro).map(v=>v.fonte));
+ if(visitadas.size&&visitadas.size<2)avisos.push('Um dos dois estoques de frotistas está pendente.');
+ el('avisoMercado').hidden=!avisos.length;
+ el('avisoMercado').textContent=avisos.join(' ');
+ el('serieNovos').hidden=!oficial;
+ if(oficial){
+   el('acumulado').textContent=numero.format(oficial.emplacamentos_acumulados)+' de janeiro a novembro de 2026 · '+oficial.posicao_segmento+'º no segmento '+oficial.segmento;
+   el('ultimoMes').textContent=numero.format(serie.mensais.at(-1))+' em novembro';
+   el('variacaoMes').textContent=serie.variacao==null?'Sem comparação mensal':(serie.variacao>0?'+':'')+taxa.format(serie.variacao)+' sobre outubro';
+   barras('barras',serie.mensais);
+ }
+ el('precosRede').hidden=!estoque.length;
+ const grupos=dados.redes.filter(r=>r.dia===dia&&r.modelo===modelo);
+ const eixos=[...new Set(estoque.map(r=>r.tracao).filter(Boolean))].sort();
+ el('eixoRede').replaceChildren(new Option('Todas',''));
+ for(const valor of eixos)el('eixoRede').add(new Option(valor,valor));
+ el('eixoRede').parentElement.hidden=eixos.length<=1;
+ el('eixoRede').onchange=()=>estatisticasRede(grupos,estoque);
+ estatisticasRede(grupos,estoque);
+ el('legendaOrigens').textContent=n?'Maior fonte · '+taxa.format(origens[0][1]/n)+' das ofertas':'Sem ofertas na seleção.';
+ const recuperadas=ofertas.filter(r=>r.uf_confirmada).length;
+ el('legendaUfs').textContent=n?new Set(ofertas.map(r=>r.uf).filter(Boolean)).size+' UFs identificadas · '+ofertas.filter(r=>!r.uf).length+' sem UF'+(recuperadas?' · '+recuperadas+' com UF recuperada':''):'Sem ofertas na seleção.';
+ composicao('origensMercado',origens);
+ composicao('ufsMercado',ufs);
+ el('frotaSelecionada').hidden=!totalFrota;
+ composicao('eixosMercado',frota);
+ mostrarFrota(modelo);
+ mostrarCobertura(dia,modelo);
+ const pubs=new Map(dados.publicacoes.filter(r=>r.modelo===modelo).map(r=>[r.fonte+'/'+r.codigo,r]));
+ el('retrospectiva').textContent=pubs.size?pubs.size+' anúncios deste modelo com data de publicação verificada em 2026.':'Não recuperamos datas de publicação deste modelo.';
+ el('publicadas').hidden=!pubs.size;
  barras('publicadas',meses.map((_,i)=>[...pubs.values()].filter(r=>Number(r.publicado_em.slice(5,7))===i+1).length||null));
+ transferenciasFamilia(modelo);
+}
+function transferenciasFamilia(modelo){
+ const familia=modelo.replace('M.BENZ/','MERCEDES-BENZ ').replace('/',' ').split(' ').slice(0,2).join(' ');
+ const serie=dados.usados.filter(r=>r.familia===familia);
+ const tem=serie.length>0;
+ el('tituloUsados').textContent='Transferências de usados · '+(tem?familia:dados.mercado[modelo].nome);
+ el('usados').hidden=!tem;
+ el('usados').replaceChildren();
+ el('escopoUsados').hidden=!tem;
+ if(!tem){
+   el('volumeFamilia').textContent='Os boletins consultados não trazem uma série compatível com este modelo. Isso não significa que não houve transferências.';
+   return;
+ }
+ const valores=new Map(serie.map(r=>[r.mes,Number(r.transferencias)]));
+ const volumes=meses.slice(0,11).map((_,i)=>valores.get('2026-'+String(i+1).padStart(2,'0'))??null);
+ const soma=serie.reduce((s,r)=>s+Number(r.transferencias),0);
+ el('volumeFamilia').textContent=numero.format(soma)+' transferências nos '+serie.length+' meses com dados publicados para a família.';
+ el('escopoUsados').textContent='Todas as versões e trações da família. A série não distingue o modelo selecionado.'+
+   (serie.length<11?' O traço indica mês sem quantidade publicada. A soma é parcial.':'')+
+   (valores.has('2026-02')?' Em fevereiro, o boletim lista esses caminhões sob o título de comerciais leves.':'');
+ barras('usados',volumes);
+}
+function iniciarMercado(){
+ const seletor=el('mercadoModelo');
+ for(const [label,modelos] of [['Complementares',Object.keys(dados.extras)],['Top 20',dados.ranking.map(r=>r.modelo)]]){
+   const grupo=document.createElement('optgroup');grupo.label=label;seletor.append(grupo);
+   for(const m of modelos)grupo.append(new Option(dados.mercado[m].nome,m));
+ }
+ const modelo=new URLSearchParams(location.search).get('modelo');
+ if(modelo&&Object.hasOwn(dados.mercado,modelo))seletor.value=modelo;
+ seletor.onchange=mercado;
 }
 if (location.hash) window.addEventListener("load",()=>requestAnimationFrame(()=>window.scrollTo(0,0)));
 for(const faixa of ['Leve','Médio','Semi-Pesado','Pesado']) el('faixa').add(new Option(faixa,faixa));
@@ -403,6 +1058,7 @@ function verModelo(modelo){
  render();
  el('modelo').value=modelo;
  render();
+ mostrarFiltros(true);
  history.pushState(null,'','#ofertas');
  aba();
  el('modelo').focus({preventScroll:true});
@@ -410,7 +1066,7 @@ function verModelo(modelo){
 
 function ranking(dia){
  const itens=dados.ranking.filter(r=>!el('faixa').value||r.segmento===el('faixa').value);
- const anuncios=dados.historico.filter(r=>r.dia===dia);
+ const anuncios=dados.historico.filter(r=>r.dia===dia&&!dados.extras[r.modelo]);
  const consultas=dados.buscas.filter(b=>b.dia===dia && !b.erro);
  const colunas=Array.from(document.querySelectorAll('#top20 th'),x=>x.textContent);
  let comOfertas=0,total=0;
@@ -462,7 +1118,9 @@ function renderFrotistas(dia){
  el('alertaFrota').textContent='Coleta pendente em '+faltam.map(nome).join(' e ')+'.';
  if(dados.diaServidor){
    el('csvFrota').href='/api/painel?csv=estoque_frotistas&dia='+encodeURIComponent(dia);
-   el('csvFrota').textContent='CSV completo do dia';
+   el('csvFrota').textContent='Vitrine do dia em CSV';
+   el('csvComplementar').href='/api/painel?csv=complementares&dia='+encodeURIComponent(dia);
+   el('csvComplementar').textContent='Fichas complementares do dia em CSV';
  }
  const filtros=['fonte','categoria','uf'];
  for(const k of filtros){
@@ -474,7 +1132,7 @@ function renderFrotistas(dia){
  }
  const busca=el('buscaFrota'), recorte=el('recorteFrota');
  const normalizar=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
- const indice=estoque.map(r=>normalizar([r.marca,r.titulo,r.versao,r.modelo].join(' ')));
+ const indice=estoque.map(r=>normalizar([r.marca,r.titulo,r.versao,r.modelo,r.alvo,r.tracao_ficha].join(' ')));
  const colunas=Array.from(document.querySelectorAll('#frotistas th'),x=>x.textContent);
  const tamanho=30;
  let pagina=0, linhas=[];
@@ -500,20 +1158,35 @@ function renderFrotistas(dia){
      celula(r.ano_modelo||'—');
      celula(r.leitura==null?'—':numero.format(r.leitura)+' '+r.unidade);
      celula(r.exibido_centavos==null?'—':moeda.format(r.exibido_centavos/100));
-     const status=celula(statusNome[r.status]||'Vitrine',r.modelo?'Top 20':'');
-     if(!['exploratorio','vitrine'].includes(r.status)) status.className='revisar';
+     const triagem=r.status_ficha||r.status;
+     const grupo=r.modelo?'Top 20':r.resultado==='confirmado'?'Complementar · '+(r.tracao_ficha||'Sem tração'):'';
+     const status=celula(statusNome[triagem]||'Vitrine',grupo);
+     if(!['exploratorio','vitrine'].includes(triagem)) status.className='revisar';
      const a=document.createElement('a');a.textContent='Anúncio';
      a.target='_blank';a.rel='noopener noreferrer';a.href=r.url;
      celula('').append(a);
+   }
+ }
+ function pertence(r){
+   const extra=r.resultado==='confirmado';
+   switch(recorte.value){
+     case 'top20':return !!r.modelo;
+     case 'revisao':return r.modelo&&categoria(r)==='revisao';
+     case 'extras':return extra;
+     case 'revisarExtras':return extra&&categoria({status:r.status_ficha})==='revisao';
+     case 'sem_sufixo':return r.resultado==='sem_sufixo';
+     case 'pendente':return r.status_ficha==='pendente';
+     case 'demais':return !r.modelo&&!extra;
+     default:return true;
    }
  }
  function filtrar(){
    const termos=busca.value.split(/\s+/).map(normalizar).filter(Boolean);
    linhas=estoque.filter((r,i)=>filtros.every(k=>!el(k+'Frota').value||el(k+'Frota').value===r[k])
      && termos.every(t=>indice[i].includes(t))
-     && (!recorte.value||(recorte.value==='demais'?!r.modelo:r.modelo&&(recorte.value==='top20'||categoria(r)==='revisao'))));
+     && pertence(r));
    const n=linhas.length, top=linhas.filter(r=>r.modelo).length;
-   el('contagemFrota').textContent=estoque.length?numero.format(n)+(n===1?' anúncio':' anúncios')+' · '+numero.format(top)+' no Top 20':'Sem estoque coletado neste dia';
+   el('contagemFrota').textContent=estoque.length?numero.format(n)+(n===1?' anúncio':' anúncios')+' · '+numero.format(top)+' no Top 20 · '+numero.format(linhas.filter(r=>r.resultado==='confirmado').length)+' complementares':'Sem estoque coletado neste dia';
    pagina=0;
    exibir();
  }
@@ -534,26 +1207,55 @@ function renderFrotistas(dia){
 }
 
 function aba(){
- const titulos={frotistas:'Estoque de frotistas',top20:'Top 20 de caminhões',ofertas:'Ofertas observadas',analise:'Análise de preços',mercado:'Mercado em 2026'};
+ const titulos={renovacao:'Renovação de frota',frotistas:'Estoque de frotistas',top20:'Top 20 de caminhões',ofertas:'Ofertas observadas',analise:'Análise de preços',mercado:'Mercado em 2026'};
  const atual=Object.hasOwn(titulos,location.hash.slice(1))?location.hash.slice(1):'ofertas';
  for(const k of Object.keys(titulos)) el(k).hidden=k!==atual;
- el('titulo').textContent=titulos[atual];el('dataPainel').hidden=atual==='mercado';
+ el('titulo').textContent=titulos[atual];el('dataPainel').hidden=atual==='renovacao';
+ document.title='OpenPesados | '+titulos[atual];
+ el('alerta').hidden=atual==='renovacao'||atual==='mercado'||atual==='frotistas';
+ el('escopo').textContent=atual==='frotistas'?'Brasil · Seminovos':atual==='analise'?'Cavalos mecânicos usados · 6×2 e 6×4':'Brasil · Mercado de caminhões';
+ el('descricao').textContent={
+   frotistas:'Estoque anunciado por Unidas e Vamos, incluindo máquinas e implementos.',
+   top20:'Emplacamentos de novos e cobertura dos anúncios por segmento e tipo de veículo.',
+   ofertas:'Preços pedidos pelos anunciantes. Os valores não comprovam vendas.',
+   analise:'Preços pedidos no Brasil por modelo, tração e ano-modelo na data da coleta.',
+   renovacao:'IPRF por município, segmentos econômicos e teste histórico com dados do RENAVAM.',
+   mercado:'Estoque de usados, preços por rede, frota registrada e emplacamentos de novos.'
+ }[atual];
  for(const a of document.querySelectorAll('.abas a')){
    if(a.hash==='#'+atual)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  }
+ if(atual==='renovacao')document.dispatchEvent(new Event('abrirIPRF'));
  window.scrollTo(0,0);
 }
 for(const a of document.querySelectorAll('.abas a'))a.onclick=e=>{e.preventDefault();history.pushState(null,'',a.hash);aba()};
 window.addEventListener('popstate',aba);
-for(const m of ['DAF/XF 530','VOLVO/FH 540','VOLVO/FH 460','VOLVO/FH 500']) el('mercadoModelo').add(new Option(m.replace('/',' '),m));
-el('mercadoModelo').onchange=mercado;
-mercado();aba();
+el('irIPRF').onclick=()=>{
+ el('renovacao').dataset.modelo=el('mercadoModelo').value;
+ history.pushState(null,'','#renovacao');aba()
+};
+iniciarMercado();aba();
 document.querySelectorAll('#ofertas select,#dia').forEach(s=>s.onchange=render);
 if(dados.diaServidor){
  el('dia').value=dados.diaServidor;
- el('dia').onchange=()=>location.assign('/?dia='+encodeURIComponent(el('dia').value)+location.hash);
+ el('dia').onchange=()=>{
+   const params=new URLSearchParams({dia:el('dia').value});
+   if(location.hash==='#mercado')params.set('modelo',el('mercadoModelo').value);
+   location.assign(location.pathname+'?'+params+location.hash);
+ };
 }
 el('limpar').onclick=()=>{for(const k of [...campos,'triagem']) el(k).value='';render()};
+function mostrarFiltros(mostrar){
+ el('filtros').hidden=!mostrar;
+ el('alternar').setAttribute('aria-expanded',String(mostrar));
+}
+mostrarFiltros(!matchMedia('(max-width: 700px)').matches);
+el('alternar').onclick=()=>mostrarFiltros(el('filtros').hidden);
+el('topo').onclick=()=>{document.querySelector('.abas a[aria-current]').focus();window.scrollTo(0,0)};
+for(const botao of document.querySelectorAll('[data-abrir]')){
+ botao.onclick=()=>el(botao.dataset.abrir).showModal();
+}
 render();
 </script>
+</body>
 </html>

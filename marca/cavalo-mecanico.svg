@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 280" fill="none" stroke="#87cfe7" stroke-linejoin="round" stroke-linecap="round">
+  <title>Cavalo mecânico de três eixos em vista lateral</title>
+  <defs>
+    <pattern id="grade" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M0 30V0h30" stroke-opacity=".19"/>
+    </pattern>
+    <linearGradient id="sombra">
+      <stop stop-color="#5ba7c6" stop-opacity=".19"/>
+      <stop offset="1" stop-color="#366c90" stop-opacity=".09"/>
+    </linearGradient>
+    <g id="roda">
+      <circle r="34" stroke-width="2"/>
+      <circle r="30.5" stroke-dasharray="2 2"/>
+      <circle r="25"/>
+      <circle r="21.2" fill="url(#sombra)" stroke-width="2"/>
+      <circle r="16" stroke-width="3" stroke-dasharray="3 7.05"/>
+      <circle r="11"/>
+      <circle r="8" stroke-width="2.3" stroke-dasharray="1.6 3.43"/>
+      <circle r="5" fill="#71d4d3" fill-opacity=".2"/>
+    </g>
+    <g id="mira" stroke="#47dbc7" stroke-width="1.5"><path d="M-5 0H5M0-5V5"/></g>
+  </defs>
+  <path fill="url(#grade)" d="M0 0h660v280H0z" stroke="none"/>
+  <!-- Cotas e linhas de referência -->
+  <g stroke-opacity=".5">
+    <path d="M14 232H641M45 14H286M68 2V258M519 127V261M157 140v136M399 146v130M477 146v130" stroke-dasharray="7 5"/>
+    <path d="M40 14v218m-5-213 10-10m-10 228 10-10M68 253h451M63 258l10-10m441 10 10-10M157 267h320M152 272l10-10m232 10 10-10m68 10 10-10"/>
+    <path d="M9 198h232M343 198h292M212 2v239" stroke-dasharray="12 6 2 6"/>
+    <path d="M276 75h111l36-36h111m-68 100 37-37h104M315 163l41-41h44"/>
+    <circle cx="537" cy="39" r="3"/><circle cx="610" cy="102" r="3"/><circle cx="403" cy="122" r="3"/>
+  </g>
+  <use href="#mira" x="68" y="14"/><use href="#mira" x="519" y="232"/>
+  <use href="#mira" x="212" y="14"/><use href="#mira" x="580" y="75"/>
+  <!-- Cabine e defletor -->
+  <g stroke-width="2">
+    <path fill="url(#sombra)" d="M71 151V106l9-52 13-24q4-6 14-8l48-8h88v15h-11l-9 39v79h-20l-48-8-30 39H78q-7 0-7-7Z"/>
+    <path d="m78 67 8-13q3-6 12-6h96l7-23h31M94 30l58-10h62M76 71l-5 36 1 8 9-44ZM83 76l-4 30v30M71 140h43l10-8h55l29 14"/>
+    <path d="M86 134V95l6-32q1-8 9-8h65q8 0 8 7v65h-52l-10 7Z"/>
+    <path fill="#0c304c" d="M93 105v-9l5-30q.5-4 6-4h53q6 0 6 6v11l-30 23q-4 3-9 3Z"/>
+    <path d="M95 110h33l38-27M111 166H81l-5-10h35l8-10h8M191 146h28M69 176h47l-3 36H78l-10-8Z"/>
+    <path d="M112 204h5v-8a40 40 0 0 1 80-1l2 10h11v-13a53 53 0 0 0-96-28M190 151l19 24v10"/>
+    <path d="M80 75v-9h14M85 94h-6l-2-5V73q0-4 5-4h5v21Z" fill="#133953"/>
+    <path d="M213 32v97l8 12M233 144V91l5-5h10v58m-11-60V68l8-8v25"/>
+  </g>
+  <path d="M93 47l25-15h69l-7 11H96m1-5h10m-5 4h8m63-7h9m-13 4h10m-64 3h51l6-8h-46ZM87 51h99v69l20 13V53h-15l8-20h10l-2 13h-9m-10 46h16m-16 19h16m-16 5h16M112 62l-7 42M96 114h41l26-17M76 145h37l-4 6H75M77 159h31v4H79M84 168h24v5H84M84 182h22v6H84M84 195h22v7H84M110 179v26H77M152 110h15v6h-15Zm1 3h10M86 126h27m25-4h26M140 133l-6 6h42l18 8M221 78l9-47h-6M233 107h15m-15 6h15m-15 20h15"/>
+  <path d="m121 69-10 22m19-22-8 18M71 180h8v11h-8m8 6h-8v5h8M83 53h11m81 101-6-3h-13" stroke="#48ddc7" stroke-width="2"/>
+  <!-- Chassi, tanque e quinta roda -->
+  <g stroke-width="2">
+    <path d="M213 150h278l25 12v12h-10M214 167h148m-4 15h-12M217 172h-9M217 155v46h-8m16-44h41v43h-40ZM275 157h70q6 0 6 6v31q0 7-7 7h-69q-5 0-5-6v-32q0-6 5-6Z" fill="url(#sombra)"/>
+    <path d="M298 149v-21h14v21m0-11h14v11m-2-10 20-19h16v6h-14l-14 14v9"/>
+    <path d="M372 149v-7h59l14-7h23v5l-25 9m-54-8v-7h39v7m-48-7-7-5 10-3h65l16-5 2 4-19 9Z"/>
+    <path d="M357 206v-18l13-23q5-7 14-7h34q7 0 14 10l6 9 7-10q7-9 15-9h35q9 0 14 9l10 20v19m-157 0v-17l13-23h47l16 24 15-24h48l13 23v16"/>
+  </g>
+  <path d="M222 144h135v6H222Zm30 0v-22h16v21m-11-22V84q0-7 6-7h9V40l-4-8h8l4 7v39l-7 9v55M262 121V86l4-4h6m-44 87h34m-34 25h34m-29-36v41m22-41v41m-18-25h13v12h-13Zm-15 30h132m-75-3v-44h4v44m48 0v-44h4v44m-44-37h33m-33 30h33m28-39h142m-130 2-11 23M434 161l4 8 4-8m-5 25v16m-79 0h6m148 0h7m-6-27h7v12h-3"/>
+  <path d="M241 165h9m71-11h-12m154-30-15 5m64 41h6" stroke="#48ddc7" stroke-width="3"/>
+  <use href="#roda" x="157" y="198"/>
+  <use href="#roda" x="399" y="198"/>
+  <use href="#roda" x="477" y="198"/>
+</svg>

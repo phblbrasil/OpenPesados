@@ -31,9 +31,9 @@ A [abertura por fonte](dados/modelos_frotistas.csv) conta apenas ofertas com cor
 - Dois anúncios da Unidas coincidiram em modelo, ano-modelo, tração, UF, km e preço. Mantivemos as duas linhas como possível duplicidade na mesma fonte. A coincidência não identifica o veículo.
 - Um VW da Unidas tinha preço visível confirmado na ficha e valor diferente no campo usado pelo filtro do portal. Houve cinco divergências desse tipo no estoque completo, incluindo esse VW.
 
-## Famílias para uma próxima rodada
+## Famílias selecionadas para validação
 
-Uma busca por texto nos demais caminhões e cavalos encontrou **200 anúncios** em três famílias. A tabela separa sufixos e trações. Os nomes vieram dos cartões. Antes de usá-los para preços, ainda precisamos conferir as fichas, o tipo de veículo e possíveis repetições.
+Uma busca por texto nos demais caminhões e cavalos encontrou **200 anúncios** em três famílias. A tabela separa sufixos e trações. Os nomes vieram dos cartões. A [validação das 200 fichas](MERCADO.md) confirmou 189 anúncios para a amostra complementar.
 
 | Família na vitrine | Unidas | Vamos | Tração informada |
 |---|---:|---:|---|
@@ -42,7 +42,7 @@ Uma busca por texto nos demais caminhões e cavalos encontrou **200 anúncios** 
 | Volkswagen 25.420 | 0 | 55 | 11 com 6x2 e 44 sem tração identificada |
 | Volkswagen Meteor 29.520 | 0 | 48 | 48 com 6x4 |
 
-O **Axor 3344 S 6x4** tem prioridade para validação pela presença nas duas fontes e pela tração explícita. Sete dos 86 anúncios exibem 0 ou 1 km. Para reproduzir a triagem, execute a consulta abaixo na réplica SQLite.
+O **Axor 3344 S 6x4** foi verificado primeiro pela presença nas duas fontes e pela tração explícita. Sete dos 86 anúncios exibem 0 ou 1 km. Para reproduzir a triagem, execute a consulta abaixo na réplica SQLite.
 
 ```sql
 WITH catalogo AS (
@@ -72,6 +72,6 @@ GROUP BY grupo, fonte, tracao ORDER BY grupo, fonte, tracao;
 
 Em uma instalação local independente, execute `python -m openpesados.inventario`. A [instalação em nuvem](NUVEM.md) executa a coleta diariamente às 7h25 de Brasília e verifica pendências às 7h40. Para retomar no mesmo dia, use `python -m openpesados.inventario --supabase`. Em uma réplica, use `python -m openpesados.postgres sincronizar` para receber os dados da nuvem.
 
-A aba **Frotistas** mostra o estoque do dia com filtros por texto, fonte, categoria, UF e participação na amostra. Na nuvem, o CSV da aba contém todas as categorias do dia selecionado, sem aplicar os filtros da tela. No painel local, o CSV contém o histórico. O filtro de canal **Frotista** na aba **Ofertas** mostra apenas o subconjunto da amostra.
+A aba **Frotistas** mostra o estoque do dia com filtros por texto, fonte, categoria, UF e participação na amostra. Na nuvem, o CSV da aba contém todas as categorias do dia selecionado, sem aplicar os filtros da tela. No painel local, o CSV contém o histórico. O filtro de canal **Frotista** na aba **Ofertas** inclui o Top 20 e as confirmações complementares. O CSV de fichas mantém as divergências para auditoria.
 
-O banco privado guarda tentativas em `visitas_frotistas` e observações em `estoque_frotistas`. O identificador diário por fonte usa o caminho da ficha na Unidas e o identificador público da oferta na Vamos. O inventário mantém preços em centavos e dispensa textos livres de vendedores, contatos e fotos. O repositório recebe somente código, exemplos sintéticos e contagens agregadas. Para gerar os dois CSVs públicos desta coleta, use `python -m openpesados.cobertura --frotistas`.
+O banco privado guarda tentativas em `visitas_frotistas` e observações em `estoque_frotistas`. O identificador diário por fonte usa o caminho da ficha na Unidas e o identificador público da oferta na Vamos. O inventário mantém preços em centavos e dispensa textos livres de vendedores, contatos e fotos. O repositório recebe somente código, exemplos sintéticos e contagens agregadas. Para gerar os CSVs públicos desta coleta, use `python -m openpesados.cobertura --frotistas`.

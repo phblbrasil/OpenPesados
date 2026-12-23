@@ -2,6 +2,8 @@
 
 A pergunta inicial é quanto os vendedores pedem por caminhões de mesmo modelo, tração e ano-modelo em uma data. Uma referência de venda exigirá dados de transações e validação fora da amostra. O [código estatístico](openpesados/analise.py) e os [testes sintéticos](tests/test_fase2.py) permitem revisar as escolhas.
 
+A [curva exploratória do Axor](AXOR.md) é um estudo separado por origem. A análise do piloto mantém os critérios de diversidade de vendedores.
+
 ## 1. Cobertura de 20/12/2026
 
 A expansão regional acrescentou 74 anúncios e 37 preços candidatos aos 178 anúncios já observados no dia. A coleta consolidada cobre 22 fontes e 60 páginas de listagem. Os dados individuais ficam no ambiente privado. As [contagens por canal e configuração](dados/cobertura_ofertas.csv) e a [cobertura por UF](dados/cobertura_uf.csv) são públicas.
@@ -47,7 +49,7 @@ O painel privado apresenta a distribuição nacional na aba **Análise de preço
 | Série | Cobertura | Interpretação |
 |---|---|---|
 | [Emplacamentos](dados/emplacamentos.csv) | Janeiro a novembro de 2026, além da edição de dezembro de 2025 | Top 10 acumulado de pesados em cada boletim da Fenabrave. A coluna mensal vem do boletim do próprio mês. Uma versão fora do top 10 fica sem observação. |
-| [Transferências da família Volvo FH](dados/transferencias_fh.csv) | Janeiro a novembro de 2026 | 31.217 transferências somando os onze boletins da FENAUTO. Cada linha contém a fonte original. A série não distingue potência nem tração. |
+| [Transferências por família](dados/transferencias_familias.csv) | Janeiro a novembro de 2026 | Cada linha contém a fonte original. A cobertura varia por família. O FH tem onze meses, o Axor tem cinco e o Atego tem três. |
 | [Publicações recuperadas](dados/publicacoes_2026.csv) | Maio, junho, agosto, outubro e dezembro de 2026 | Nove publicações com data verificável. Meses ausentes são lacunas. |
 | Histórico privado de preços pedidos | 19 e 20 de dezembro de 2026 | 285 observações diárias. A mudança na quantidade de fontes impede interpretar a diferença entre dias como tendência de mercado. |
 
@@ -61,7 +63,11 @@ A [rotina retrospectiva](openpesados/publicacoes.py) usa o campo de publicação
 
 A tabela privada `publicacoes` registra `publicado_em`, `consultado_em` e `valor_na_consulta_centavos`. O valor consultado não comprova o preço original nem o fechamento. As capturas identificadas no Internet Archive para três sites não puderam ser lidas. Não imputamos preços anteriores nem tratamos data de atualização, ano-modelo, cadastro do anunciante ou ausência do anúncio como prova de transação.
 
-## 5. Próxima etapa matemática
+## 5. Distribuições por rede
+
+O painel [Mercado](MERCADO.md) mostra as distribuições privadas de preços pedidos no estoque de cada frotista. Há um único vendedor observável por grupo. A mediana da rede, os quartis, a quilometragem mediana e a frequência de preços repetidos descrevem a composição do estoque. Mantemos a análise nacional do piloto separada. As duas abas permitem exportar as estatísticas da seleção atual.
+
+## 6. Próxima etapa matemática
 
 A primeira comparação deve usar a mediana do grupo como referência. Quando houver mais datas, anos e vendedores, testar uma regressão para o logaritmo do preço pedido com idade, quilometragem, modelo, tração, região e mês. Medir separadamente o efeito do envelhecimento e o da composição dos estoques. Evitar contar cada dia que uma oferta se repete como uma nova unidade independente.
 

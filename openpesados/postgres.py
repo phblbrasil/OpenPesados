@@ -11,7 +11,17 @@ from pathlib import Path
 
 import psycopg
 
-from . import frotistas, historico, inventario, top20
+from . import (
+    aplicacoes,
+    axor,
+    complementares,
+    frotistas,
+    historico,
+    inventario,
+    localizacao,
+    regional,
+    top20,
+)
 from .anuncios import FONTES
 from .estoques import coletar_fonte
 from .publicacoes import CAMPOS as PUBLICACOES
@@ -19,6 +29,19 @@ from .publicacoes import CAMPOS as PUBLICACOES
 RAIZ = Path(__file__).resolve().parents[1]
 MIGRACAO = RAIZ / "supabase/migrations/20261220000100_historico.sql"
 MIGRACAO_FROTISTAS = MIGRACAO.with_name("20261221000100_frotistas.sql")
+MIGRACAO_COMPLEMENTARES = MIGRACAO.with_name("20261221000200_complementares.sql")
+MIGRACAO_LOCALIZACAO = MIGRACAO.with_name("20261221000500_localizacao.sql")
+MIGRACAO_REGIONAL = MIGRACAO.with_name("20261221000400_regional.sql")
+MIGRACAO_CARAJAS = MIGRACAO.with_name("20261222000100_carajas.sql")
+MIGRACAO_APLICACOES = MIGRACAO.with_name("20261222000200_aplicacoes.sql")
+MIGRACAO_VINCULOS = MIGRACAO.with_name("20261222000300_vinculos.sql")
+MIGRACAO_SETORES = MIGRACAO.with_name("20261222000400_setores.sql")
+MIGRACAO_SCANIA = MIGRACAO.with_name("20261222000500_scania_regionais.sql")
+MIGRACAO_DIRETA = MIGRACAO.with_name("20261222000600_triagem_direta.sql")
+MIGRACAO_MONITOR = MIGRACAO.with_name("20261222000700_monitor_frotas.sql")
+MIGRACAO_RENAVAM = MIGRACAO.with_name("20261222000800_renavam.sql")
+MIGRACAO_GEOGRAFIA = MIGRACAO.with_name("20261222000900_renavam_ibge.sql")
+MIGRACAO_AXOR = MIGRACAO.with_name("20261221000300_axor.sql")
 MIGRACAO_TOP20 = MIGRACAO.with_name("20261220000300_top20.sql")
 MIGRACAO_PUBLICACOES = MIGRACAO.with_name("20261220000200_publicacoes.sql")
 COLETAS = "id, dia, fonte, origem, registrado_em, paginas, erro"
@@ -70,6 +93,75 @@ def conferir(local, remoto):
         print(f"{nome} — {len(b)}")
 
 
+def migrar_iprf(remoto):
+    if not remoto.execute("SELECT to_regclass('openpesados.iprf_mensal')").fetchone()[
+        0
+    ]:
+        remoto.execute(
+            MIGRACAO.with_name("20261222001200_iprf.sql").read_text(encoding="utf-8")
+        )
+
+    if not remoto.execute("SELECT to_regclass('openpesados.iprf_setores')").fetchone()[
+        0
+    ]:
+        remoto.execute(
+            MIGRACAO.with_name("20261222001300_iprf_setores.sql").read_text(
+                encoding="utf-8"
+            )
+        )
+
+    if not remoto.execute(
+        "SELECT to_regclass('openpesados.validacao_iprf')"
+    ).fetchone()[0]:
+        remoto.execute(
+            MIGRACAO.with_name("20261222001400_validacao_iprf.sql").read_text(
+                encoding="utf-8"
+            )
+        )
+
+    if not remoto.execute(
+        "SELECT to_regclass('openpesados.treino_iprf_v2')"
+    ).fetchone()[0]:
+        remoto.execute(
+            MIGRACAO.with_name("20261223001500_iprf_v2.sql").read_text(encoding="utf-8")
+        )
+
+    if not remoto.execute(
+        "SELECT to_regclass('openpesados.taxas_renovacao')"
+    ).fetchone()[0]:
+        remoto.execute(
+            MIGRACAO.with_name("20261223001600_taxas_renovacao.sql").read_text(
+                encoding="utf-8"
+            )
+        )
+
+    if not remoto.execute(
+        "SELECT to_regclass('openpesados.treino_iprf_v3')"
+    ).fetchone()[0]:
+        remoto.execute(
+            MIGRACAO.with_name("20261223001700_iprf_v3.sql").read_text(encoding="utf-8")
+        )
+
+
+def migrar_renavam(remoto):
+    if not remoto.execute(
+        "SELECT to_regclass('openpesados.renavam_edicoes')"
+    ).fetchone()[0]:
+        remoto.execute(MIGRACAO_RENAVAM.read_text(encoding="utf-8"))
+    if not remoto.execute(
+        "SELECT to_regclass('openpesados.renavam_geografia')"
+    ).fetchone()[0]:
+        from .serie_renavam import geografia
+
+        remoto.execute(MIGRACAO_GEOGRAFIA.read_text(encoding="utf-8"))
+        with (
+            remoto.cursor() as cur,
+            cur.copy("COPY renavam_geografia FROM STDIN") as copia,
+        ):
+            for chave, valor in geografia().items():
+                copia.write_row((*chave, *valor))
+
+
 def migrar(local):
     """Primeira carga atômica. Só cria o schema se ainda não existir."""
     with transacao(admin=True) as remoto:
@@ -114,6 +206,120 @@ def migrar(local):
                         inventario.inserir(tabela, "%s"),
                         local.execute(f"SELECT * FROM {tabela}"),
                     )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.fichas_complementares')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_COMPLEMENTARES.read_text(encoding="utf-8"))
+            with remoto.cursor() as cursor:
+                cursor.executemany(
+                    complementares.inserir("%s"),
+                    local.execute("SELECT * FROM fichas_complementares"),
+                )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.buscas_axor')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_AXOR.read_text(encoding="utf-8"))
+            with remoto.cursor() as cursor:
+                for tabela in axor.TABELAS:
+                    cursor.executemany(
+                        axor.inserir(tabela, "%s"),
+                        local.execute(f"SELECT * FROM {tabela}"),
+                    )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.buscas_regionais')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_REGIONAL.read_text(encoding="utf-8"))
+            with remoto.cursor() as cursor:
+                for tabela in ("buscas_regionais", "ofertas_regionais"):
+                    cursor.executemany(
+                        regional.inserir(tabela, "%s"),
+                        local.execute(f"SELECT * FROM {tabela}"),
+                    )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.verificacoes_uf')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_LOCALIZACAO.read_text(encoding="utf-8"))
+            with remoto.cursor() as cursor:
+                cursor.executemany(
+                    localizacao.inserir("verificacoes_uf", "%s"),
+                    local.execute("SELECT * FROM verificacoes_uf"),
+                )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.triagem_carajas')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_CARAJAS.read_text(encoding="utf-8"))
+            with remoto.cursor() as cursor:
+                cursor.executemany(
+                    regional.inserir("triagem_carajas", "%s"),
+                    local.execute("SELECT * FROM triagem_carajas"),
+                )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.aplicacoes')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_APLICACOES.read_text(encoding="utf-8"))
+            aplicacoes.gravar(remoto, local.execute("SELECT * FROM aplicacoes"), "%s")
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.vinculos_frota')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_VINCULOS.read_text(encoding="utf-8"))
+            for tabela in ("perfis_empresas", "vinculos_frota"):
+                aplicacoes.gravar(
+                    remoto, local.execute(f"SELECT * FROM {tabela}"), "%s", tabela
+                )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.triagem_setorial')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_SETORES.read_text(encoding="utf-8"))
+            with remoto.cursor() as cursor:
+                cursor.executemany(
+                    regional.inserir("triagem_setorial", "%s"),
+                    local.execute("SELECT * FROM triagem_setorial"),
+                )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.scania_regionais')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_SCANIA.read_text(encoding="utf-8"))
+            with remoto.cursor() as cursor:
+                cursor.executemany(
+                    regional.inserir("scania_regionais", "%s"),
+                    local.execute("SELECT * FROM scania_regionais"),
+                )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.triagem_direta')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_DIRETA.read_text(encoding="utf-8"))
+            with remoto.cursor() as cursor:
+                cursor.executemany(
+                    regional.inserir("triagem_direta", "%s"),
+                    local.execute("SELECT * FROM triagem_direta"),
+                )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.monitor_frotas')"
+        ).fetchone()[0]:
+            remoto.execute(MIGRACAO_MONITOR.read_text(encoding="utf-8"))
+            with remoto.cursor() as cursor:
+                cursor.executemany(
+                    regional.inserir("monitor_frotas", "%s"),
+                    local.execute("SELECT * FROM monitor_frotas"),
+                )
+        migrar_renavam(remoto)
+        migrar_iprf(remoto)
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.roteiros_municipais')"
+        ).fetchone()[0]:
+            remoto.execute(
+                MIGRACAO.with_name("20261222001100_coleta_municipal.sql").read_text(
+                    encoding="utf-8"
+                )
+            )
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.lacunas_mercado')"
+        ).fetchone()[0]:
+            remoto.execute(
+                MIGRACAO.with_name("20261222001000_lacunas.sql").read_text(
+                    encoding="utf-8"
+                )
+            )
         conferir(local, remoto)
 
 
@@ -158,16 +364,23 @@ def sincronizar(local):
             f"INSERT INTO publicacoes ({PUBLICACOES}) VALUES (?,?,?,?,?,?,?,?,?)",
             sorted(arquivo - locais),
         )
-        for tabela in top20.TABELAS:
-            consulta = f"SELECT * FROM {tabela}"
-            arquivo = set(registros(remoto.execute(consulta)))
-            locais = set(local.execute(consulta))
-            if not locais <= arquivo:
-                raise ValueError(
-                    f"Cópia local divergente em {tabela}. Cópia preservada."
-                )
-            local.executemany(top20.inserir(tabela, "?"), arquivo - locais)
+        for modulo in (top20, axor, regional, localizacao, aplicacoes):
+            for tabela in modulo.TABELAS:
+                consulta = f"SELECT * FROM {tabela}"
+                arquivo = set(registros(remoto.execute(consulta)))
+                locais = set(local.execute(consulta))
+                if not locais <= arquivo:
+                    raise ValueError(
+                        f"Cópia local divergente em {tabela}. Cópia preservada."
+                    )
+                local.executemany(modulo.inserir(tabela, "?"), arquivo - locais)
         sincronizar_frotistas(local, remoto)
+        consulta = "SELECT * FROM fichas_complementares"
+        fichas = set(registros(remoto.execute(consulta)))
+        existentes = set(local.execute(consulta))
+        if not existentes <= fichas:
+            raise ValueError("Fichas complementares divergentes. Cópia preservada.")
+        local.executemany(complementares.inserir("?"), sorted(fichas - existentes))
         novas = coletas[len(iniciais) :]
         if novas:
             local.executemany(
@@ -248,6 +461,40 @@ def coletar_top20(dia, janela=165, consultar_busca=top20.consultar):
     return top20.coletar(dia, anteriores, gravar, consultar_busca, janela)
 
 
+def coletar_axor(dia, janela=165, consultar_busca=axor.consultar):
+    with transacao() as db:
+        anteriores = axor.anteriores(db, dia, "%s")
+
+    def gravar(*args):
+        with transacao() as db:
+            axor.registrar(db, dia, *args, marcador="%s")
+
+    return axor.coletar(dia, anteriores, gravar, consultar_busca, janela)
+
+
+def coletar_regional(dia, janela=165, consultar_busca=regional.consultar):
+    with transacao() as db:
+        anteriores = regional.anteriores(db, dia, "%s")
+        ofertas = list(regional.linhas_dia(db, dia, "%s"))
+
+    def gravar(*args):
+        with transacao() as db:
+            regional.registrar(db, dia, *args, marcador="%s")
+
+    return regional.coletar(dia, anteriores, ofertas, gravar, consultar_busca, janela)
+
+
+def localizar(dia, janela=155):
+    with transacao() as db:
+        pendentes, referencias = localizacao.pendentes(db, dia, "%s")
+
+    def gravar(lote):
+        with transacao() as db:
+            localizacao.gravar(db, lote, "%s")
+
+    return localizacao.verificar(pendentes, referencias, gravar, janela=janela)
+
+
 def coletar_frotistas(dia, consultar=frotistas.coletar):
     with transacao() as db:
         feitas = inventario.concluidas(db, dia, "%s")
@@ -257,6 +504,17 @@ def coletar_frotistas(dia, consultar=frotistas.coletar):
             inventario.registrar(db, dia, *args, marcador="%s")
 
     return inventario.coletar(feitas, gravar, consultar)
+
+
+def coletar_complementares(dia, janela=195, ler=None):
+    with transacao() as db:
+        itens = complementares.pendentes(db, dia, "%s")
+
+    def gravar(lote):
+        with transacao() as db, db.cursor() as cursor:
+            cursor.executemany(complementares.inserir("%s"), lote)
+
+    return complementares.coletar(itens, gravar, ler, janela)
 
 
 def main():

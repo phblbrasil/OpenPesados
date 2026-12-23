@@ -1,0 +1,549 @@
+<div id="renovacao" hidden>
+  <section class="quadro">
+    <h2>Índice de Potencial de Renovação de Frota (IPRF)</h2>
+    <p>O IPRF indica onde pesquisar a renovação de caminhões de cada modelo. O índice usa a idade, o tamanho e o histórico da frota registrada. Mudanças no registro podem refletir transferências ou baixas e não confirmam vendas.</p>
+    <div class="rf-sub" id="rfMenu">
+      <button data-view="v3" aria-pressed="true">IPRF v3</button>
+      <button data-view="taxas" aria-pressed="false">Taxa de renovação</button>
+      <button data-view="v2" aria-pressed="false">IPRF v2</button>
+      <button data-view="teste" aria-pressed="false">Validação v1</button>
+      <button data-view="cidade" aria-pressed="false">Municípios</button>
+      <button data-view="setor" aria-pressed="false">Setores e coleta</button>
+      <small>Validação retrospectiva</small>
+    </div>
+    <p role="status" id="rfStatus">Carregando a série do RENAVAM…</p>
+    <div class="rf-controls" id="rfControls" hidden>
+      <label>Modelo<select id="rfModelo"></select></label>
+      <label hidden>Grupo de municípios<select id="rfCoorte"></select></label>
+      <label hidden>Recorte comercial<select id="rfRecorte">
+        <option value="destaques">Modelo em destaque</option>
+        <option value="repetidos">Destaque em dois ou três anos</option>
+        <option value="lacuna">Recorrentes sem anúncio</option>
+        <option value="todos">Todos os pares nas cidades</option>
+        <option value="compradores">Com compra quantificada</option>
+        <option value="oferta">Com anúncio localizado</option>
+        <option value="desmobilizacao">Com indício de desmobilização</option>
+      </select></label>
+      <label hidden>Acumulado desde janeiro<select id="rfPeriodo"></select></label>
+      <label hidden>Critério observado<select id="rfMovimento"><option value="substituicao">Todas as safras</option><option value="renovacao">Antigos e recentes</option></select></label>
+      <label>Acumulado desde janeiro<select id="rfMes"></select></label>
+      <label>Critério observado<select id="rfTipo"><option value="renovacao">Antigos e recentes</option><option value="substituicao">Todas as safras</option></select></label>
+    </div>
+  </section>
+  <div id="rfResultados" hidden>
+    <div id="rfV3" hidden>
+      <section class="quadro">
+        <div class="rf-row"><h2>Onde a renovação se repete?</h2><small id="rfDataV3"></small></div>
+        <p id="rfEscopoV3"></p>
+        <div class="rf-kpis" id="rfKpisV3"></div>
+        <div class="rf-row">
+          <label>Município, UF ou empresa<input id="rfBuscaV3" type="search" placeholder="Buscar no recorte"></label>
+          <button id="rfCsvV3">Baixar seleção em CSV</button>
+        </div>
+        <p id="rfQtdV3"></p>
+        <div class="rf-list" id="rfListaV3"></div>
+        <button id="rfMaisV3" hidden>Mostrar mais</button>
+        <details><summary>Como interpretar o cruzamento</summary>
+          <p>A nota de 0 a 100 combina a regressão da v2 com o destaque mais recente e a repetição em três períodos anuais equivalentes. A coluna de anos mostra destaques sobre anos comparáveis. O traço indica falta de base.</p>
+          <p>Compras, anúncios e indícios de desmobilização precisam coincidir em município e modelo. A coincidência não atribui a propriedade do veículo à empresa. Lotes divulgados não são distribuídos entre cidades. Um anúncio pode registrar origem de frota sem identificar o proprietário.</p>
+          <p>O filtro de destaques exige o mesmo modelo que selecionou o município. Os filtros por compra, anúncio ou desmobilização consultam todos os modelos selecionados nas cidades do grupo. Zero anúncios significa ausência na amostra localizada.</p>
+        </details>
+        <div class="rf-links"><a id="rfArquivoV3" download>Todos os pares</a><a id="rfFontesV3" download>Fontes e anúncios</a><a target="_blank" rel="noopener" href="https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/IPRF_V3.md">Metodologia v3</a></div>
+      </section>
+      <section class="quadro">
+        <h2>A persistência melhora a seleção de municípios?</h2>
+        <p>Teste nacional com os pesos congelados em dezembro de 2024 e a frota atualizada a cada dezembro. O teste inclui todos os municípios elegíveis do modelo selecionado, sem restringir a amostra aos destaques posteriores.</p>
+        <div class="rf-filtros">
+          <label>Acumulado até<select id="rfMesV3"></select></label>
+          <label>Resultado observado<select id="rfAlvoV3"><option value="acima">Taxa acima da referência</option><option value="movimento">Algum sinal de renovação</option></select></label>
+        </div>
+        <p id="rfAmostraV3"></p>
+        <div id="rfTesteV3" class="rf-list"></div>
+        <p id="rfLeituraV3" class="rf-note"></p>
+        <p>A AUC mede a qualidade da ordenação. Top 10% mostra a proporção de casos positivos no primeiro décimo da fila. O intervalo de 95% compara cada AUC com a da v2 no mesmo corte.</p>
+        <div class="rf-links"><a id="rfValidacaoV3" download>Resultados dos 23 modelos em CSV</a></div>
+        <h3>Novos anúncios nos 30 dias seguintes</h3>
+        <p id="rfFuturoV3"></p>
+      </section>
+    </div>
+    <div id="rfTaxas" hidden>
+      <section class="quadro">
+        <div class="rf-row"><h2>Quais municípios renovam acima do esperado?</h2><label>Perfil econômico municipal · IBGE 2017<select id="rfEconomia"></select></label></div>
+        <p id="rfExplicaTaxa"></p>
+        <p>A referência usa os outros municípios do mesmo perfil e modelo, ponderados pela frota inicial. O perfil descreve a economia local. O setor do proprietário é desconhecido.</p>
+        <div class="rf-kpis" id="rfIndicadores"></div>
+        <details id="rfResumoTaxas">
+          <summary>Comparar os perfis econômicos do modelo selecionado</summary>
+          <p>Selecione um perfil para filtrar as cidades. As duas últimas colunas contam municípios distintos com pelo menos um modelo acima da referência ou em destaque.</p>
+          <div class="rf-list" id="rfPorPerfil"></div>
+        </details>
+        <div class="rf-filtros rf-pesquisa">
+          <label>Exibir<select id="rfCorte"><option value="5">Destaques</option><option value="6">Acima da referência</option><option value="7">Destaques em dois anos</option><option value="8">Todos os registros</option></select></label>
+          <label>Município ou UF<input type="search" id="rfCidadeTaxa" placeholder="Nome, UF ou código IBGE"></label>
+          <label>Ordenar por<select id="rfOrdem"><option value="margem">Diferença ajustada</option><option value="excesso">Volume acima do esperado</option><option value="taxa">Taxa observada</option></select></label>
+        </div>
+        <div class="rf-row"><p id="rfContagem"></p><button id="rfBaixarTaxa">Baixar seleção em CSV</button></div>
+        <div class="rf-list" id="rfListaTaxa"></div>
+        <button id="rfProximos" hidden>Mostrar mais municípios</button>
+        <details><summary>Como ler as taxas e os destaques</summary>
+          <p>A taxa divide o volume do sinal pela frota de dezembro anterior. O volume esperado é a frota inicial local multiplicada pela taxa de referência. Exigimos ao menos dez outras cidades e cem veículos entre elas.</p>
+          <p>Um destaque exige taxa acima da referência, ao menos dez veículos iniciais, dois movimentos locais e algum movimento entre os pares. A diferença ajustada divide o volume excedente pela frota inicial acrescida de vinte. Isso reduz o peso de bases pequenas na ordenação. A taxa mostrada é a observada.</p>
+          <p>Os destaques são pistas de pesquisa. A referência é do mesmo período e não representa uma previsão. A mudança de estoque pode resultar de baixas, transferências ou correções cadastrais.</p>
+        </details>
+      </section>
+      <section class="quadro">
+        <h2>Os destaques do ano anterior continuaram acima da referência?</h2>
+        <p id="rfPareados" class="rf-note"></p>
+        <p id="rfRepeticao"></p>
+        <p>Comparamos o mesmo período de dois anos consecutivos. Entram pares de município e modelo com referência e ao menos dez veículos iniciais nos dois anos. Na comparação por porte, exigimos três outros municípios por grupo do mesmo perfil e modelo. Usamos a frota inicial do período anterior e as faixas de 10 a 24, 25 a 49, 50 a 99 e 100 ou mais veículos. O resultado é descritivo.</p>
+        <div class="rf-links"><a href="https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/TAXAS.md" target="_blank" rel="noopener">Método e código</a><button id="rfHistoricoTaxas">Baixar histórico por perfil e modelo</button></div>
+      </section>
+    </div>
+    <div id="rfV2">
+      <section class="quadro">
+        <div class="rf-row">
+          <div><h2>Qual método prioriza melhor os municípios?</h2><p id="rfAmostra"></p></div>
+          <label>Perfil econômico municipal · IBGE 2017<select id="rfPerfil"></select></label>
+        </div>
+        <p id="rfConclusao" class="rf-note"></p>
+        <div class="rf-list" id="rfModelosV2"></div>
+        <p>A AUC mede a qualidade da ordenação. Um resultado de 0,5 equivale ao acaso. O top 10% mostra a parcela de municípios com sinal de renovação entre os primeiros da fila. O intervalo de 95% compara a AUC de cada método com a da frota.</p>
+        <div class="rf-links"><button id="rfBaixarV2">Baixar comparações em CSV</button><a target="_blank" rel="noopener" href="https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/IPRF_V2.md">Método e código da v2</a></div>
+      </section>
+      <section class="quadro">
+        <h2>Pesos da regressão logística</h2>
+        <p id="rfTreino"></p>
+        <p>O perfil representa a atividade de maior valor adicionado no município segundo o IBGE em 2017. O RENAVAM agregado não informa o setor do proprietário. A regressão sem perfil ajuda a avaliar a contribuição desse dado.</p>
+        <div id="rfPesos"></div>
+        <div class="rf-links"><button id="rfBaixarPesos">Baixar pesos e escalas em CSV</button><a target="_blank" rel="noopener" href="https://ftp.ibge.gov.br/Pib_Municipios/2017/base/">Fonte do perfil econômico</a></div>
+      </section>
+    </div>
+    <div id="rfTeste">
+      <section class="rf-kpis" id="rfKpis"></section>
+      <div class="rf-split">
+        <section class="quadro">
+          <h2>Qual ranking separou melhor os casos?</h2>
+          <p id="rfContexto"></p>
+          <div class="rf-bars" id="rfBarras"></div>
+          <small>AUC de 0 a 1 · 0,5 equivale a ordenar ao acaso.</small>
+          <p id="rfLeitura" class="rf-note"></p>
+        </section>
+        <section class="quadro">
+          <h2>Entre os 10% prioritários</h2>
+          <p>Parcela dos pares de município e modelo que apresentaram o sinal no período.</p>
+          <div class="rf-bars" id="rfTopo"></div>
+          <p id="rfIntervalo" class="rf-note"></p>
+        </section>
+      </div>
+      <section class="quadro">
+        <div class="rf-row"><h2>Comparação entre períodos</h2><small>Nota fixa de dezembro de 2024</small></div>
+        <div class="rf-list" id="rfAnos"></div>
+        <p>Os períodos de um mesmo ano se sobrepõem. Clique em uma linha para mudar o período.</p>
+      </section>
+      <section class="quadro">
+        <div class="rf-row"><h2>Desempenho dos 23 modelos</h2><button id="rfBaixar">Baixar resultados em CSV</button></div>
+        <p>Selecione um modelo para detalhar a comparação. A média dá o mesmo peso a cada modelo com pelo menos dez casos com sinal e dez sem sinal.</p>
+        <div class="rf-list" id="rfTabela"></div>
+        <p>As contagens totais incluem todos os pares elegíveis. Modelos com poucos casos ficam fora da média. O traço indica resultado indisponível.</p>
+      </section>
+    </div>
+    <section id="rfCidade" class="quadro" hidden>
+      <div class="rf-row"><h2>Resultado por município e modelo</h2><button id="rfBaixarLocais">Baixar seleção em CSV</button></div>
+      <p id="rfDatas"></p>
+      <div class="rf-filtros" style="margin-top:16px">
+        <label>UF<select id="rfUf"><option value="">Brasil</option></select></label>
+        <label>Município<input type="search" id="rfBusca" placeholder="Buscar município"></label>
+        <label>Mostrar<select id="rfMostrar"><option value="todos">Toda a base</option><option value="sim">Com sinal</option><option value="nao">Sem sinal</option><option value="fora">Sem comparação</option><option value="fila">Prioridades da coleta</option></select></label>
+      </div>
+      <p id="rfQtd"></p>
+      <div class="rf-list" id="rfPares"></div>
+      <button id="rfMais">Mostrar mais 25</button>
+    </section>
+    <div id="rfSetor" hidden>
+      <section class="quadro">
+        <h2>Frota, oferta e segmentos</h2>
+        <p id="rfReferencia"></p>
+        <div class="rf-list" id="rfRegioes"></div>
+        <label style="display:block;margin-top:18px">Segmento econômico<select id="rfFiltroSetor"><option value="">Todos os segmentos documentados</option></select></label>
+        <p id="rfCobertura" class="rf-note"></p><div id="rfVinculos"></div>
+      </section>
+      <section class="quadro">
+        <div class="rf-row"><h2>Próximas buscas municipais</h2><button id="rfAbrirFila">Ver fila nos municípios</button></div>
+        <p id="rfInfoFila"></p><div class="rf-list" id="rfFila"></div>
+      </section>
+    </div>
+    <section class="quadro">
+      <details><summary>Metodologia e limites da validação</summary>
+        <p>O Índice de Potencial de Renovação de Frota combina idade, volume antigo e histórico. A nota do teste usa somente janeiro de 2020 a dezembro de 2024. O ranking de referência usa o tamanho da frota no mesmo corte. A idade de cada veículo é limitada a dez anos na comparação de idade média.</p>
+        <p>Comparamos dezembro anterior com o mês escolhido. O teste principal procura redução dos veículos que chegam a cinco anos ou mais no ano analisado junto com expansão dos de até dois anos. A comparação usa os mesmos anos de fabricação em ambas as datas. O teste complementar exige redução das safras anteriores e presença de veículos fabricados no ano.</p>
+        <p>Os sinais podem resultar de transferências ou baixas. Não identificam compras, vendas ou trocas individuais. A validação é retrospectiva. A AUC mede se um município com sinal tende a receber nota maior que outro sem sinal no mesmo modelo. Empates recebem meio crédito. O intervalo da diferença considera o agrupamento por município.</p>
+      </details>
+      <div class="rf-links" id="rfLinks"></div>
+    </section>
+  </div>
+</div>
+<script>
+(()=>{
+ const local=__IPRF_LOCAL__;
+ const e=k=>document.getElementById('rf'+k),fmt=(n,d=0)=>n==null?'—':n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}),auc=n=>fmt(n,3),pct=n=>n==null?'—':fmt(n*100,1)+'%',dt=m=>m.slice(5)+'/'+m.slice(0,4);
+ const label=m=>m.replace('VW TRUCK E BUS/','VW ').replace('M.BENZ/','Mercedes-Benz ').replace('/',' '),clean=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+ const estados={avaliavel:'Base suficiente',sem_nota:'Sem nota em 2024',sem_exposicao:'Sem base elegível',classe_unica:'Uma só classe',poucos_casos:'Poucos casos'};
+ let d,modelos,idx=0,teste,mes,view='v3',carregando=false,req=0,cache={},selecionados=[],limite;
+ const node=(p,t,s,cls)=>{const x=document.createElement(t);if(s!=null)x.textContent=s;if(cls)x.className=cls;p.append(x);return x};
+ const link=(p,t,url)=>{const a=node(p,'a',t);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
+ function linha(box,campos,acao,ativo=false){
+   const first=!box.firstChild,row=node(box,'div',null,'rf-line'+(ativo?' active':''));
+   campos.forEach((v,j)=>{const x=node(row,!j&&acao?'button':'span',v);if(!first&&j)x.dataset.label=box.firstChild.children[j].textContent;if(!j&&acao)x.onclick=acao});
+ }
+ function csv(nome,rows){
+   const raw=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+raw],{type:'text/csv'}));a.download=nome+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+ }
+ async function obter(k){
+   if(cache[k])return cache[k];
+   let b=local?.[k];
+   if(!b){
+    const r=await fetch('/api/validacao'+(k==='painel'?'':k.startsWith('taxas-')?'?taxas=1&mes='+k.slice(6):'?mes='+k));if(!r.ok)throw Error();
+    b=await r.text();
+   }
+   const bytes=Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+   if(k.startsWith('taxas-'))for(const ref of Object.keys(cache))if(ref.startsWith('taxas-'))delete cache[ref];
+   return cache[k]=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+ }
+ function barras(box,vals,p){
+   box.replaceChildren();
+   for(const [nome,n] of vals){
+    const row=node(box,'div',null,'rf-bar');node(row,'span',nome);node(row,'i').style.setProperty('--w',(n??0)*100+'%');node(row,'b',p?pct(n):auc(n))
+   }
+ }
+ const resumo=m=>idx?d.validacao[m][teste].modelos[idx-1]:d.validacao[m][teste].geral;
+ function validar(){
+   const s=resumo(mes),t=d.validacao[mes][teste],ok=idx?s.estado==='avaliavel':s.modelos>0;
+   const box=e('Kpis');box.replaceChildren();
+   for(const [titulo,v,info] of [['AUC do IPRF',auc(s.auc),'Corte em 12/2024'],['AUC da frota',auc(s.frota),'Referência em 12/2024'],[idx?'Municípios':'Pares elegíveis',fmt(s.n),idx?estados[s.estado]:fmt(s.municipios)+' municípios'],['Com sinal',fmt(s.eventos),idx?'No modelo selecionado':s.modelos+' modelos na média']]){
+    const x=node(box,'div');node(x,'small',titulo);node(x,'strong',v);node(x,'small',info)
+   }
+   e('Contexto').textContent=(idx?label(modelos[idx-1]):'Média dos modelos com base suficiente')+' · Acumulado até '+dt(mes);
+   barras(e('Barras'),[['IPRF',s.auc],['Frota',s.frota],['Idade média',s.idade]],false);
+   barras(e('Topo'),[['IPRF',s.topo],['Frota',s.topo_frota]],true);
+   e('Leitura').textContent=ok?(s.superior<0?'A frota ordenou melhor os casos que o IPRF.':s.inferior>0?'O IPRF ordenou melhor os casos que a frota.':'A diferença é inconclusiva neste recorte.')+' O sinal é uma mudança na composição da frota registrada.':(estados[s.estado]||'Base insuficiente')+'. Não há suporte para comparar os rankings neste recorte.';
+   e('Intervalo').textContent=ok?'Diferença de AUC (IPRF menos frota) de '+auc(s.delta)+'. Intervalo de 95% de '+auc(s.inferior)+' a '+auc(s.superior)+'.':'Os resultados disponíveis são descritivos. Não calculamos intervalo para este recorte.';
+   const anos=e('Anos');anos.replaceChildren();linha(anos,['Até','Elegíveis','Com sinal','AUC IPRF','AUC frota','Diferença']);
+   for(const m of Object.keys(d.validacao).filter(m=>m.endsWith('-12')||m.slice(5)===mes.slice(5)||m===d.mes)){
+     const v=resumo(m);linha(anos,[dt(m),fmt(v.n),fmt(v.eventos),auc(v.auc),auc(v.frota),auc(v.delta)],()=>{e('Mes').value=m;renderizar()},mes===m)
+   }
+   const tab=e('Tabela');tab.replaceChildren();linha(tab,['Modelo','Elegíveis','Com sinal','AUC IPRF','AUC frota','Situação']);
+   t.modelos.forEach((v,i)=>linha(tab,[label(modelos[i]),fmt(v.n),fmt(v.eventos),auc(v.auc),auc(v.frota),estados[v.estado]],()=>{e('Modelo').value=i+1;renderizar();window.scrollTo(0,0)},i+1===idx));
+ }
+ const status=(v)=>v==null?'Sem comparação':v?'Com sinal':'Sem sinal';
+ const modeloLocal=r=>d.mapa[r[0]][1]+' / '+d.mapa[r[0]][0];
+ const nTeste=()=>teste==='renovacao'?12:13;
+ const localV2=r=>d.v2?.municipios?.[r[0]+'|'+r[1]];
+ const pontosV2=r=>localV2(r)?.[teste==='renovacao'?1:2];
+ function exibir(){
+   const box=e('Pares'),j=nTeste();
+   for(const [r,h] of selecionados.slice(limite,limite+25)){
+     linha(box,[modeloLocal(r)+' · '+label(modelos[r[1]-1]),fmt(h?.[2],2),status(h?.[j]),fmt(r[7],2),fmt(r[2]),fmt(r[3])],ev=>{
+       const btn=ev.currentTarget,row=btn.parentElement;
+       if(row.nextElementSibling?.classList.contains('rf-detail')){row.nextElementSibling.remove();btn.setAttribute('aria-expanded','false');return}
+       const div=document.createElement('div');div.className='rf-detail';row.after(div);btn.setAttribute('aria-expanded','true');
+       node(div,'b',modeloLocal(r)+' · '+label(modelos[r[1]-1])+' · IBGE '+r[0]);
+       if(localV2(r))node(div,'p','Perfil municipal em 2017 · '+localV2(r)[0]);
+       if(h&&h[j]!=null){
+         if(localV2(r))node(div,'p','IPRF v2 · '+fmt(pontosV2(r),3)+' pontos de 100 pela regressão logística de 12/2024. Esta nota ordena a pesquisa e não estima a probabilidade de venda.');
+         node(div,'p','De '+dt(d.validacao[mes].inicio)+' a '+dt(mes)+', a frota passou de '+fmt(h[5])+' para '+fmt(h[6])+' veículos.');
+         node(div,'p',j===12?'Safras antigas de '+fmt(h[7])+' para '+fmt(h[8])+' · Recentes de '+fmt(h[9])+' para '+fmt(h[10])+'.':'Safras anteriores de '+fmt(h[5])+' para '+fmt(h[6]-h[11])+' · '+fmt(h[11])+' fabricados no ano.');
+       }else node(div,'p',({sem_municipio:'Sem código municipal comparável.',sem_safra_antiga:'Sem safra antiga na base deste ano.',sem_frota_inicial:'Sem frota inicial.',ano_incompleto:'Há anos de fabricação inválidos ou ausentes.'})[h?.[14]]||'Sem nota em dezembro de 2024.');
+       if(r[2])node(div,'p','Frota em '+dt(d.mes)+' · '+fmt(r[6])+' veículos com pelo menos cinco anos · '+(r[4]?fmt(r[5]/r[4],2)+' anos em média.':'Sem idade válida.'));
+       for(const [c,m,org,tipo,url] of d.vinculos)if(c===r[0]&&m===modelos[r[1]-1])link(node(div,'p'),org+' · '+tipo.replaceAll('_',' '),url)
+     });
+   }
+   limite+=25;e('Mais').hidden=limite>=selecionados.length;
+ }
+ async function cidades(id){
+   const box=e('Pares');box.replaceChildren();e('Mais').hidden=true;e('BaixarLocais').disabled=true;
+   e('Qtd').textContent='Carregando municípios…';
+   e('Datas').textContent='Sinal acumulado até '+dt(mes)+' com nota de dezembro de 2024. Abra uma cidade para ver a v2. A tabela mostra a v1. O IPRF atual e a frota são de '+dt(d.mes)+'. Anúncios de '+d.dia.split('-').reverse().join('/')+'.';
+   const hist=await obter(mes);if(id!==req)return;
+   const key=r=>r[0]+'|'+r[1],map=new Map(hist.map(h=>[key(h),h])),fila=new Set(d.fila.map(x=>x.codigo_ibge+'|'+(modelos.indexOf(x.modelo)+1)));
+   const atuais=new Map(d.locais.filter(r=>r[1]).map(r=>[key(r),r]));
+   for(const h of hist)if(!atuais.has(key(h)))atuais.set(key(h),[h[0],h[1],0,null]);
+   const uf=e('Uf').value,q=clean(e('Busca').value),f=e('Mostrar').value,j=nTeste();
+   selecionados=[];
+   for(const [k,r] of atuais){
+    if(idx&&r[1]!==idx||uf&&d.mapa[r[0]][0]!==uf||q&&!clean(modeloLocal(r)).includes(q))continue;
+    const h=map.get(k),v=h?.[j];
+    if(f==='sim'&&!(v>0)||f==='nao'&&v!==0||f==='fora'&&v!=null||f==='fila'&&!fila.has(k))continue;
+    selecionados.push([r,h])
+   }
+   selecionados.sort(([a],[b])=>(b[7]??-1)-(a[7]??-1)||b[2]-a[2]);
+   e('Qtd').textContent=fmt(selecionados.length)+' pares de município e modelo · Selecione a cidade para conferir as safras';
+   linha(box,['Município e modelo','IPRF 2024','Resultado','IPRF atual','Frota atual','Anúncios']);
+   limite=0;exibir();e('BaixarLocais').disabled=!selecionados.length;
+ }
+ function setores(){
+    const s=d.resumo[idx],setor=e('FiltroSetor').value;
+    e('Referencia').textContent='Frota de '+dt(d.mes)+' · '+fmt(s.frota)+' veículos com município · '+fmt(s.localizados)+' anúncios localizados em '+d.dia.split('-').reverse().join('/')+'.';
+    const regioes=e('Regioes');regioes.replaceChildren();linha(regioes,['Região','Frota','Idade média','5+ anos','10+ anos','% de 5+']);
+    for(const [nome,[n,k,sum,five,ten]] of Object.entries(s.regioes).sort((a,b)=>b[1][3]-a[1][3]))linha(regioes,[nome,fmt(n),k?fmt(sum/k,1):'—',fmt(five),fmt(ten),pct(k?five/k:null)]);
+    const vals=new Map(d.locais.map(r=>[r[0]+'|'+modelos[r[1]-1],r[7]])),dist=new Map(),box=e('Vinculos');box.replaceChildren();
+    for(const [c,m,t,org,tipo,url] of d.setores){
+      if(idx&&s.modelo!==m||setor&&setor!==t)continue;
+      const k=c+'|'+m,v=vals.get(k);
+      if(v!=null)dist.set(k,v);
+      const div=node(box,'div',null,'rf-item');link(div,org,url);node(div,'small',t+' · '+modeloLocal([c])+' · '+label(m)+' · IPRF '+fmt(v,2)+' · '+tipo.replaceAll('_',' '))
+    }
+    const arr=[...dist.values()].sort((a,b)=>a-b),n=arr.length,med=n?Math.round((Math.round(100*arr[Math.floor(n/2)])+Math.round(100*arr[Math.floor((n-1)/2)]))/2)/100:null;
+    e('Cobertura').textContent=(n?fmt(n)+' pares com nota · Mediana do IPRF '+fmt(med,2)+'. ':'Sem pares com nota. ')+'O segmento indica um vínculo documentado. O RENAVAM não identifica o proprietário. Não projetamos os vínculos atuais para 2024.';
+    const fila=d.fila.filter(x=>!idx||x.modelo===s.modelo),tabela=e('Fila');tabela.replaceChildren();
+    e('InfoFila').textContent='Simulação com '+fila.length+' pares de município e modelo. O filtro de segmento vale apenas para os vínculos acima.';
+    linha(tabela,['Município','Modelo','IPRF','Anúncios','Saldo 12 m','Critério']);
+    for(const x of fila.slice(0,10))linha(tabela,[x.municipio+' / '+x.uf,label(x.modelo),fmt(x.iprf,2),fmt(x.anuncios),fmt(x.saldo),({iprf:'IPRF',idade:'Idade',saldo:'Crescimento'})[x.origem]])
+ }
+ function comparar(){
+   const v=d.v2,s=e('Perfil').value,grupo=v?.meses[mes]?.[teste]?.[s]?.[idx];
+   const box=e('ModelosV2'),pesos=e('Pesos');
+   box.replaceChildren();pesos.replaceChildren();
+   e('BaixarV2').disabled=!grupo;e('BaixarPesos').disabled=!v;
+   e('Amostra').textContent=e('Treino').textContent='';
+   if(!grupo){e('Conclusao').textContent='Validação pendente para este mês.';return}
+   const [n,p,k,medidas]=grupo,treino=v[teste];
+   e('Amostra').textContent=dt(mes)+' · '+fmt(n)+' pares elegíveis · '+fmt(p)+' com sinal'+(idx?'':' · '+k+' modelos na média');
+   e('Treino').textContent='Treino de 2020 a 2024 com '+fmt(treino.n)+' observações anuais, das quais '+fmt(treino.positivos)+' apresentaram o sinal. As previsões de dezembro de 2024 permanecem fixas. A fila de coleta usa a v1.';
+   if(!k){
+     e('Conclusao').textContent=(idx&&resumo(mes).estado==='sem_nota'?'Modelo sem nota em dezembro de 2024. ':'')+'A comparação exige ao menos dez municípios com sinal e dez sem sinal por modelo neste recorte.'
+   }else{
+     const melhor=medidas.reduce((a,r,j)=>r[0]>medidas[a][0]?j:a,0);
+     const leitura=medidas[3][3]>0?'superou a frota':medidas[3][4]<0?'ficou abaixo da frota':'teve diferença inconclusiva frente à frota';
+     e('Conclusao').textContent='Maior AUC observada em '+dt(mes)+' — '+v.metodos[melhor]+' ('+auc(medidas[melhor][0])+'). A regressão da v2 '+leitura+' pelo intervalo de 95%.';
+     const rf=medidas[4];
+     if(rf[3]<=0&&rf[4]>=0)e('Conclusao').textContent+=' A diferença entre floresta aleatória e frota é inconclusiva.';
+     linha(box,['Método','AUC','Top 10%','Δ AUC','IC inferior','IC superior']);
+     medidas.forEach(([a,t,b,l,h],j)=>linha(box,[v.metodos[j],auc(a),pct(t),j?auc(b):'Base',j?auc(l):'—',j?auc(h):'—'],null,j===3))
+   }
+   if(!idx||s===v.todos){
+     node(pesos,'p','Escolha um modelo e um perfil econômico para consultar os coeficientes e o tamanho da amostra de treino.','rf-note');return
+   }
+   const [, ,total,pos,efeitos,intercepto,...betas]=treino.pesos.find(r=>r[0]===idx&&r[1]===s);
+   node(pesos,'p',fmt(total)+' observações no cruzamento · '+fmt(pos)+' com sinal · Efeitos usados — '+efeitos+'. Intercepto de '+auc(intercepto)+'.','rf-note');
+   node(pesos,'p',efeitos.includes('interação')?'Há ajuste específico para este cruzamento.':'Base insuficiente para ajustar uma interação própria. O cálculo usa os efeitos disponíveis.');
+   const tabela=node(pesos,'div',null,'rf-coef');
+   ['Frota (log)','Antigos (log)','Idade média','Parcela recente','Fluxo histórico','Com histórico'].forEach((titulo,i)=>{
+     const item=node(tabela,'div');node(item,'small',titulo);node(item,'strong',(betas[i]>0?'+':'')+auc(betas[i]))
+   });
+   node(pesos,'p','Coeficientes em escala padronizada. Valores positivos elevam a pontuação, mantidas as demais variáveis constantes. Os coeficientes não são percentuais.')
+ }
+ e('BaixarV2').onclick=()=>{
+   const v=d.v2,rows=[['corte','mes','criterio','perfil','modelo','pares','sinais','modelos_avaliaveis','metodo','auc','top10','delta','ic_inf','ic_sup']];
+   for(const [m,ano] of Object.entries(v.meses))for(const [s,lista] of Object.entries(ano[teste])){
+     lista.forEach(([n,p,k,medidas],i)=>v.metodos.forEach((nome,j)=>rows.push([v.corte,m,teste,s,i?modelos[i-1]:'Média por modelo',n,p,k,nome,...(medidas[j]??Array(5).fill(''))])))
+   }
+   csv('iprf-v2-'+teste,rows)
+ };
+ e('BaixarPesos').onclick=()=>{
+   const v=d.v2,t=v[teste];
+   csv('pesos-v2-'+teste,[['teste','modelo','perfil','n','positivos','efeitos','intercepto',...v.campos,...v.campos.map(c=>'media_'+c),...v.campos.map(c=>'escala_'+c)],...t.pesos.map(([i,...r])=>[teste,modelos[i-1],...r,...t.media,...t.escala])])
+ };
+ let dadosTaxa,listaTaxa=[],limiteTaxa=0,criterioTaxa;
+ const nomeTaxa=r=>(d.mapa[r[0]]?.[1]||r[0])+' / '+(d.mapa[r[0]]?.[0]||'');
+ const percentualTaxa=n=>n==null?'—':fmt(n*100,2)+'%';
+ const indicadorTaxa=r=>{
+   const [c,i,s,n,y,k,f,a,b,h]=r,ref=b>=2?a/f:null,taxa=y==null?null:y/n,excesso=ref==null?null:y-ref*n;
+   return {c,i,s,n,y,k,f,a,b,h,ref,taxa,excesso,margem:excesso==null?null:excesso/(n+dadosTaxa.peso),acima:b>=2&&y*f>n*a}
+ };
+ async function taxas(id){
+   const periodo=e('Periodo').value;
+   if(!periodo){e('Status').hidden=false;e('Status').textContent='Aguardando a série de taxas.';return}
+   if(e('Taxas').hidden){e('Status').hidden=false;e('Status').textContent='Carregando taxas municipais…'}
+   const dados=await obter('taxas-'+periodo);if(id!==req)return;
+   dadosTaxa=dados;criterioTaxa=e('Movimento').value;
+   const setor=+e('Economia').value;
+   const baseTaxa=dados[criterioTaxa].filter(r=>!idx||r[1]===idx);
+   const perfis=e('PorPerfil');perfis.replaceChildren();
+   linha(perfis,['Perfil','Frota inicial','Movimentos','Taxa','Cidades acima','Com destaque']);
+   [...dados.perfis,'Sem perfil IBGE'].forEach((nome,i)=>{
+      const codigo=i===dados.perfis.length?-1:i,valor=codigo===-1?-2:i;
+      const g=baseTaxa.filter(r=>r[2]===codigo&&r[4]!=null);
+      if(!g.length&&codigo===-1)return;
+      const n=g.reduce((a,r)=>a+r[3],0),y=g.reduce((a,r)=>a+r[4],0);
+      const contar=cond=>fmt(new Set(g.filter(cond).map(r=>r[0])).size);
+      linha(perfis,[nome,fmt(n),fmt(y),n?percentualTaxa(y/n):'—',contar(r=>indicadorTaxa(r).acima),contar(r=>r[8]===5)],()=>{e('Economia').value=valor;renderizar()},setor===valor)
+   });
+   const pares=baseTaxa.filter(r=>setor===-1||r[2]===(setor===-2?-1:setor));
+   const validos=pares.filter(r=>r[4]!=null),refs=validos.filter(r=>r[8]>=2);
+   const destaques=refs.filter(r=>r[8]===5),acima=refs.filter(r=>indicadorTaxa(r).acima);
+   const volume=validos.reduce((n,r)=>n+r[3],0),sinais=validos.reduce((n,r)=>n+r[4],0);
+   const sec=e('Indicadores');sec.replaceChildren();
+   for(const [nome,valor,nota] of [
+     ['Taxa observada',volume?percentualTaxa(sinais/volume):'—',fmt(sinais)+' movimentos em '+fmt(volume)+' veículos'],
+     ['Com referência',fmt(refs.length),fmt(validos.length)+' pares elegíveis'],
+     ['Pares acima da referência',fmt(acima.length),fmt(new Set(acima.map(r=>r[0])).size)+' municípios distintos'],
+     ['Pares em destaque',fmt(destaques.length),fmt(new Set(destaques.map(r=>r[0])).size)+' municípios distintos']]){
+      const x=node(sec,'div');node(x,'small',nome);node(x,'strong',valor);node(x,'small',nota)
+   }
+   e('ExplicaTaxa').textContent='De '+dt(dados.inicio)+' a '+dt(periodo)+', '+(criterioTaxa==='substituicao'?'contamos a redução das safras anteriores até o limite de veículos fabricados no ano presentes ao final.':'contamos a queda do grupo que chega a cinco anos ou mais até o limite do aumento do grupo de até dois anos. Exigimos frota antiga na partida.');
+   const par=dados.comparacao[criterioTaxa][idx+'/'+setor];
+   e('Pareados').textContent=par?'Em grupos de porte semelhante, '+fmt(par[1])+' de '+fmt(par[0])+' destaques anteriores ('+pct(par[3])+') ficaram acima da referência. Entre os '+fmt(par[2])+' outros pares, a proporção ponderada foi de '+pct(par[4])+'.':'Sem grupos suficientes para comparar por porte neste período.';
+   const comuns=refs.filter(r=>r[8]>=3&&r[9]>=3);
+   const parte=flag=>{
+     const g=comuns.filter(r=>(r[9]===5)===flag),quant=g.filter(r=>indicadorTaxa(r).acima).length;
+     return g.length?fmt(quant)+' de '+fmt(g.length)+' ('+pct(quant/g.length)+')':'sem base comparável'
+   };
+   e('Repeticao').textContent=comuns.length?'Sem ajuste por porte, acima da referência em '+dt(periodo)+' entre os destaques anteriores — '+parte(true)+'. Entre os demais — '+parte(false)+'.':'Ainda não há pares comparáveis no mesmo mês do ano anterior.';
+   const q=clean(e('CidadeTaxa').value),f=+e('Corte').value,key=e('Ordem').value;
+   listaTaxa=pares.filter(r=>(!q||clean(nomeTaxa(r)).includes(q)||r[0].startsWith(q))&&(f===8||f===7&&r[8]===5&&r[9]===5||f===6&&indicadorTaxa(r).acima||f===5&&r[8]===5));
+   listaTaxa.sort((a,b)=>(indicadorTaxa(b)[key]??-Infinity)-(indicadorTaxa(a)[key]??-Infinity)||b[3]-a[3]||a[0].localeCompare(b[0]));
+   e('Contagem').textContent=listaTaxa.length?fmt(listaTaxa.length)+' pares na seleção · Abra uma cidade para conferir o cálculo.':!validos.length?'Sem frota elegível para o critério selecionado.':'Nenhuma linha neste filtro. Selecione todos os registros para ampliar a consulta.';
+   e('BaixarTaxa').disabled=!listaTaxa.length;
+   const box=e('ListaTaxa');box.replaceChildren();
+   if(listaTaxa.length)linha(box,['Município e modelo','Frota inicial','Movimentos','Esperado','Taxa local','Referência']);
+   limiteTaxa=0;mostrarTaxas();e('Status').hidden=true;e('Taxas').hidden=false;
+ }
+ function mostrarTaxas(){
+   for(const r of listaTaxa.slice(limiteTaxa,limiteTaxa+20)){
+     const {i,s,n,y,k,f,a,b,h,ref,taxa,excesso,margem,acima}=indicadorTaxa(r);
+     linha(e('ListaTaxa'),[nomeTaxa(r)+' · '+label(modelos[i-1]),fmt(n),fmt(y),ref==null?'—':fmt(n*ref,2),percentualTaxa(taxa),percentualTaxa(ref)],ev=>{
+       const btn=ev.currentTarget,row=btn.parentElement;
+       if(row.nextElementSibling?.classList.contains('rf-detail')){row.nextElementSibling.remove();btn.setAttribute('aria-expanded','false');return}
+       const div=document.createElement('div');div.className='rf-detail';row.after(div);btn.setAttribute('aria-expanded','true');
+       node(div,'b',(dadosTaxa.perfis[s]||'Sem perfil')+' · '+dadosTaxa.estados[b]+(h===5?' · Destaque no ano anterior':''));
+       if(b>=2)node(div,'p',fmt(a)+' movimentos em '+fmt(f)+' veículos de '+fmt(k)+' outras cidades. Diferença de '+fmt(excesso,2)+' veículos e '+fmt((taxa-ref)*100,2)+' p.p. Diferença ajustada de '+fmt(margem*100,2)+' p.p.'+(b===2&&acima?' Acima da referência com frota pequena.':''));
+       else node(div,'p',b===1?'Grupo de referência insuficiente.':'Faltam anos válidos, cobertura municipal ou exposição ao critério.');
+     })
+   }
+   limiteTaxa+=20;e('Proximos').hidden=limiteTaxa>=listaTaxa.length
+ }
+ e('Proximos').onclick=mostrarTaxas;
+ e('BaixarTaxa').onclick=()=>csv('taxas-'+criterioTaxa+'-'+dadosTaxa.mes,[['mes','codigo_ibge','municipio','uf','modelo','perfil','frota','sinal','taxa','referencia','esperado','excesso_ajustado','outras_cidades','frota_pares','sinais_pares','acima','situacao','situacao_anterior'],...listaTaxa.map(r=>{
+   const {c,i,s,n,y,k,f,a,b,h,ref,taxa,margem,acima}=indicadorTaxa(r);
+   return [dadosTaxa.mes,c,d.mapa[c]?.[1],d.mapa[c]?.[0],modelos[i-1],dadosTaxa.perfis[s],n,y,taxa,ref,ref==null?null:n*ref,margem,k,f,a,b>=2?Number(acima):null,dadosTaxa.estados[b],dadosTaxa.estados[h]]
+ })]);
+ e('HistoricoTaxas').onclick=()=>{const a=document.createElement('a');a.href=local?'serie-taxas.csv':'/api/validacao?csv=serie-taxas';a.download='serie-taxas.csv';a.click()};
+ let listaV3=[],posV3=0;
+ const compradoresV3=r=>[...new Set(r[7].filter(a=>a[2]).map(a=>a[0]))];
+ const indiciosV3=r=>r[8].filter(a=>a[3]).length;
+ const somaV3=(g,f)=>g.reduce((n,r)=>n+f(r),0);
+ const cidadeV3=r=>(d.mapa[r[0]]?.[1]||r[0])+' / '+(d.mapa[r[0]]?.[0]||'');
+ const arquivoV3=(nome,coorte)=>local?nome+(coorte&&coorte!=='2026-10'?'-'+coorte:'')+'.csv':'/api/validacao?csv='+nome+(coorte?'&coorte='+coorte:'');
+ function testarV3(){
+   const v=d.v3,m=e('MesV3').value,t=e('AlvoV3').value,box=e('TesteV3');box.replaceChildren();
+   if(!v.meses[m]){e('AmostraV3').textContent='Validação pendente.';return}
+   const [n,y,k,resultados]=v.meses[m][t][idx];
+   e('AmostraV3').textContent=fmt(n)+' pares elegíveis · '+fmt(y)+' positivos · '+(idx?label(modelos[idx-1]):k+' modelos na média')+' · Corte em 12/'+(+m.slice(0,4)-1);
+   if(!k){e('LeituraV3').textContent='São necessários dez casos positivos e dez negativos por modelo.';return}
+   linha(box,['Método','AUC','Top 10%','Δ vs. v2','IC inferior','IC superior']);
+   resultados.forEach(([a,b,c,l,h],j)=>linha(box,[v.metodos[j],fmt(a,4),percentualTaxa(b),j?fmt(c,4):'Base',j?fmt(l,4):'—',j?fmt(h,4):'—'],null,j===1));
+   const x=resultados[1];
+   e('LeituraV3').textContent=(x[3]>0?'A v3 superou a v2 em AUC.':x[4]<0?'A v3 ficou abaixo da v2 em AUC.':'A diferença de AUC entre v3 e v2 é inconclusiva.')+' A maior AUC observada foi '+fmt(Math.max(...resultados.map(r=>r[0])),4)+'.';
+ }
+ function mostrarV3(){
+   const box=e('ListaV3'),foto=d.v3.fotos[e('Coorte').value];
+   for(const r of listaV3.slice(posV3,posV3+20)){
+      const [c,i,flag,n,v2,v3,h,refs,ads]=r,compras=compradoresV3(r);
+      const anos=h.filter(x=>x!=null).length;
+      linha(box,[cidadeV3(r)+' · '+label(modelos[i-1]),fmt(v3,2),anos?h.filter(Boolean).length+' / '+anos:'—',fmt(compras.length),fmt(ads.length),fmt(indiciosV3(r))],ev=>{
+        const btn=ev.currentTarget,row=btn.parentElement;
+        if(row.nextElementSibling?.classList.contains('rf-detail')){row.nextElementSibling.remove();btn.setAttribute('aria-expanded','false');return}
+        const div=document.createElement('div');div.className='rf-detail';row.after(div);btn.setAttribute('aria-expanded','true');
+        node(div,'b',(flag?'Modelo em destaque':'Outro modelo na cidade')+' · '+fmt(n)+' veículos · v2 '+fmt(v2,2)+' · v3 '+fmt(v3,2));
+        node(div,'p',h.map((x,j)=>foto.mes.slice(5)+'/'+(+foto.mes.slice(0,4)-j)+' — '+(x==null?'sem comparação':x?'destaque':'sem destaque')).join(' · '));
+        const fonte=(texto,url)=>{if(/^https?:/.test(url))link(node(div,'p'),texto,url)};
+        for(const [org,tipo,lote,ano,url,local,canais] of refs){
+          fonte(org+' · '+(lote?'lote divulgado de '+lote+' em '+ano:tipo),url);
+          if(local)fonte('Vínculo municipal de '+org,local);
+          canais.forEach(u=>fonte('Canal da organização a revisar · localização não confirmada',u))
+        }
+        for(const [f,codigo,url,tipo,org] of ads)fonte(f+' · '+codigo+(tipo?' · Indício de frota ('+tipo+')':'')+(org?' · '+org:''),url);
+        if(!ads.length&&!refs.length)node(div,'p','Sem evidência comercial localizada para este modelo na amostra.')
+      })
+   }
+   posV3+=20;e('MaisV3').hidden=posV3>=listaV3.length
+ }
+ function mercadoV3(){
+   const v=d.v3,coorte=e('Coorte').value,foto=v.fotos[coorte],corte=e('Recorte').value;
+   if(!foto){e('V3').hidden=true;e('Status').hidden=false;e('Status').textContent='Cruzamento comercial pendente.';return}
+   const recortes={destaques:r=>r[2],todos:()=>true,repetidos:r=>r[2]&&r[6].filter(Boolean).length>=2,lacuna:r=>r[2]&&r[6].filter(Boolean).length>=2&&!r[8].length,compradores:r=>compradoresV3(r).length,oferta:r=>r[8].length,desmobilizacao:r=>indiciosV3(r)||r[7].some(a=>!a[2])};
+   const base=foto.linhas.filter(r=>(!idx||r[1]===idx)&&recortes[corte](r));
+   e('DataV3').textContent='Frota '+dt(foto.mes)+' · Anúncios '+foto.dia.split('-').reverse().join('/');
+   e('EscopoV3').textContent='Grupo de '+fmt(new Set(foto.linhas.map(r=>r[0])).size)+' municípios selecionados em '+dt(coorte)+'. A nota usa apenas o histórico do RENAVAM e o perfil municipal. A pesquisa comercial é mostrada à parte.';
+   const k=e('KpisV3');k.replaceChildren();
+   for(const [titulo,n,nota] of [['Pares no recorte',base.length,new Set(base.map(r=>r[0])).size+' municípios'],['Recorrentes',base.filter(r=>r[6].filter(Boolean).length>=2).length,'Destaque em 2 ou 3 anos'],['Compradores',new Set(base.flatMap(compradoresV3)).size,'Com volume publicado'],['Anúncios',somaV3(base,r=>r[8].length),somaV3(base,indiciosV3)+' com indício de frota']]){
+      const item=node(k,'div');node(item,'small',titulo);node(item,'strong',fmt(n));node(item,'small',nota)
+   }
+   const q=clean(e('BuscaV3').value);
+   listaV3=base.filter(r=>!q||clean([cidadeV3(r),r[0],...r[7].map(a=>a[0]),...r[8].map(a=>a[4])].join(' ')).includes(q)).sort((a,b)=>(b[5]??-1)-(a[5]??-1)||a[0].localeCompare(b[0]));
+   const box=e('ListaV3');box.replaceChildren();posV3=0;
+   e('QtdV3').textContent=listaV3.length?fmt(listaV3.length)+' pares na lista · Abra o município para conferir anos, compradores e fontes.':'Nenhum par neste recorte. Consulte todos os pares nas cidades.';
+   e('CsvV3').disabled=!listaV3.length;
+   if(listaV3.length)linha(box,['Município e modelo','IPRF v3','Anos','Compradores','Anúncios','Com indício']);
+   mostrarV3();
+   e('ArquivoV3').href=arquivoV3('mercado-v3',coorte);e('FontesV3').href=arquivoV3('fontes-v3',coorte);e('ValidacaoV3').href=arquivoV3('v3');
+   const f=v.seguimento;
+   e('FuturoV3').textContent=f.janelas?'Grupo original de outubro de 2026 · '+f.inicio+' a '+f.fim+' · '+fmt(f.oferta[0][1])+' pares com novo anúncio e '+fmt(f.desmobilizacao[0][1])+' com indício de frota.':'Acompanhamento do grupo de outubro de 2026 em andamento. Há '+fmt(f.dias)+' datas de coleta. A comparação exige uma data inicial e 30 dias consecutivos posteriores.';
+   if(f.janelas){
+     const r=f.oferta[idx];
+     e('FuturoV3').textContent+=r[2]?' AUC para novos anúncios no recorte de modelo — '+v.metodos.map((m,j)=>m+' '+fmt(r[3][j][0],4)).join(' · ')+'.':' Ainda não há amostra suficiente para comparar os rankings de novos anúncios neste modelo.';
+   }
+   testarV3()
+ }
+ e('MaisV3').onclick=mostrarV3;e('BuscaV3').oninput=mercadoV3;e('MesV3').onchange=e('AlvoV3').onchange=testarV3;
+ e('CsvV3').onclick=()=>{
+   const f=d.v3.fotos[e('Coorte').value];
+   csv('iprf-v3-'+f.coorte,[['coorte','mes','dia','ibge','municipio','uf','modelo','destaque','frota','v2','v3','destaques','anos_comparaveis','compradores','anuncios','indicios'],...listaV3.map(r=>[f.coorte,f.mes,f.dia,r[0],d.mapa[r[0]]?.[1],d.mapa[r[0]]?.[0],modelos[r[1]-1],...r.slice(2,6),r[6].filter(Boolean).length,r[6].filter(x=>x!=null).length,compradoresV3(r).join(' | '),r[8].length,indiciosV3(r)])])
+ };
+ function falha(){e('Status').hidden=false;e('Status').textContent='Não foi possível carregar esta consulta. Reabra a aba Renovação para tentar novamente.'}
+ function renderizar(){
+    if(!d)return;
+    const id=++req;
+    mes=e('Mes').value;idx=+e('Modelo').value;teste=e('Tipo').value;
+    e('Status').hidden=true;e('Controls').hidden=e('Resultados').hidden=false;
+    e('Taxas').hidden=view!=='taxas'||dadosTaxa?.mes!==e('Periodo').value;e('Periodo').parentElement.hidden=e('Movimento').parentElement.hidden=view!=='taxas';
+    e('V3').hidden=e('Coorte').parentElement.hidden=e('Recorte').parentElement.hidden=view!=='v3';
+    e('V2').hidden=view!=='v2';
+    e('Teste').hidden=view!=='teste';e('Cidade').hidden=view!=='cidade';e('Setor').hidden=view!=='setor';
+    e('Mes').parentElement.hidden=e('Tipo').parentElement.hidden=view==='setor'||view==='taxas'||view==='v3';
+    for(const b of e('Menu').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
+    if(view==='v3')mercadoV3();else if(view==='taxas')taxas(id).catch(falha);else if(view==='v2')comparar();else if(view==='teste')validar();else if(view==='cidade')cidades(id).catch(falha);else setores()
+ }
+ async function abrir(){
+    if(carregando)return;
+    carregando=true;
+    try{
+     if(!d){
+       d=await obter('painel');const meses=Object.keys(d.validacao).sort().reverse();modelos=d.validacao[meses[0]].catalogo;
+       Object.keys(d.v3.fotos).sort().forEach(m=>e('Coorte').add(new Option(dt(m)+(m==='2026-10'?' · Grupo original':''),m)));
+       Object.keys(d.v3.meses).sort().reverse().forEach(m=>e('MesV3').add(new Option(dt(m),m)));
+       (d.taxas||[]).forEach(m=>e('Periodo').add(new Option(dt(m),m)));
+       e('Economia').add(new Option('Todos os perfis','-1'));
+       d.perfisTaxas.forEach((s,i)=>e('Economia').add(new Option(s,i)));e('Economia').add(new Option('Sem perfil IBGE','-2'));
+       if(d.v2){
+         const perfis=[...new Set(d.v2.renovacao.pesos.map(r=>r[1]))];
+
+         [d.v2.todos,...perfis].forEach(s=>e('Perfil').add(new Option(s,s)))
+       }
+       e('Modelo').add(new Option('Todos os 23 modelos','0'));modelos.forEach((m,i)=>e('Modelo').add(new Option(label(m),i+1)));
+       meses.forEach(m=>e('Mes').add(new Option(dt(m),m)));
+       [...new Set(Object.values(d.mapa).map(x=>x[0]))].sort().forEach(u=>e('Uf').add(new Option(u,u)));
+       [...new Set(d.setores.map(x=>x[2]))].sort().forEach(s=>e('FiltroSetor').add(new Option(s,s)));
+       const base=location.protocol==='file:'?'https://openpesados.vercel.app':'';
+       for(const [t,url] of [['Série do RENAVAM','/api/renavam'],['Ranking e compradores','/api/lacunas'],['Desmobilizações','/api/lacunas?csv=empresas'],['Fila de coleta','/api/lacunas?csv=simulacao'],['Validação em CSV','/api/validacao?csv=modelos']])link(e('Links'),t,base+url);
+       link(e('Links'),'Método e código','https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/VALIDACAO.md');
+     }
+     const sec=document.getElementById('renovacao');
+     if(sec.dataset.modelo){e('Modelo').value=modelos.indexOf(sec.dataset.modelo)+1;delete sec.dataset.modelo;view='v3'}
+     renderizar()
+    }catch{falha()}finally{carregando=false}
+ }
+ for(const k of ['Modelo','Recorte','Coorte','Periodo','Movimento','Economia','Ordem','Corte','Mes','Tipo','Perfil','Uf','Mostrar','FiltroSetor'])e(k).onchange=renderizar;
+ e('CidadeTaxa').oninput=renderizar;e('Busca').oninput=renderizar;e('Mais').onclick=exibir;
+ for(const b of e('Menu').querySelectorAll('button'))b.onclick=()=>{view=b.dataset.view;renderizar()};
+ e('AbrirFila').onclick=()=>{view='cidade';e('Uf').value=e('Busca').value='';e('Mostrar').value='fila';renderizar();window.scrollTo(0,0)};
+ e('Baixar').onclick=()=>{
+   const rows=[['corte','fim','teste','modelo','situacao','elegiveis','eventos','auc_iprf','auc_frota','auc_idade','delta','ic95_inf','ic95_sup','top10_iprf','top10_frota']];
+   for(const [m,serie] of Object.entries(d.validacao))serie[teste].modelos.forEach((v,i)=>rows.push([serie.corte,m,teste,modelos[i],v.estado,v.n,v.eventos,v.auc,v.frota,v.idade,v.delta,v.inferior,v.superior,v.topo,v.topo_frota]));
+   csv('iprf-'+teste,rows)
+ };
+ e('BaixarLocais').onclick=()=>csv('municipios-'+mes,[['fim','codigo_ibge','municipio','uf','modelo','iprf_2024','frota_2024','frota_inicio','frota_fim','antigos_inicio','antigos_fim','recentes_inicio','recentes_fim','fabricados_no_ano','sinal_principal','sinal_amplo','exclusao_principal','mes_atual','iprf_atual','frota_atual','dia_amostra','anuncios','perfil_ibge_2017','criterio_v2','iprf_v2_2024'],...selecionados.map(([r,h])=>[mes,r[0],d.mapa[r[0]][1],d.mapa[r[0]][0],modelos[r[1]-1],h?.[2],h?.[3],...(h?h.slice(5):Array(10).fill('')),d.mes,r[7],r[2],d.dia,r[3],localV2(r)?.[0],teste,h?.[nTeste()]==null?null:pontosV2(r)])]);
+ document.addEventListener('abrirIPRF',abrir)
+})();
+</script>

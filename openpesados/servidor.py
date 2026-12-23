@@ -7,13 +7,29 @@ import json
 import os
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler
-from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from .analise import preparar
 from .anuncios import catalogo
-from .historico import CAMPOS_ESTOQUE, FUSO, VISOES
+from .apresentacao import montar_painel
+from .historico import ESTOQUE, FUSO, VISOES
 from .postgres import coletar, registros, transacao
+from .terceirizadas import relatorio as relatorio_terceirizadas
+
+RELATORIOS = (
+    *VISOES,
+    "terceirizadas",
+    "aplicacao_modelos",
+    "desmobilizacoes",
+    "compradores_axor",
+    "compradores_23",
+    "mapa_compradores",
+    "compras_frotas",
+    "monitor_regional",
+    "prioridades_regionais",
+    "frota_polos",
+    "canais_polos",
+    "ampliacao_marcas",
+)
 
 
 def autorizado(header):
@@ -44,7 +60,12 @@ def painel(db, dia=None):
             "SELECT dia, fonte, erro FROM visitas_frotistas ORDER BY registrado_em"
         )
     )
-    dias = {c["dia"] for c in coletas + buscas + visitas}
+    axor = dicionarios(
+        db.execute(
+            "SELECT dia, fonte, cartoes, confirmados, erro FROM buscas_axor ORDER BY registrado_em"
+        )
+    )
+    dias = {c["dia"] for c in coletas + buscas + visitas + axor}
     if dia is None:
         dia = max(dias, default=None)
     elif dia not in dias:
@@ -53,7 +74,7 @@ def painel(db, dia=None):
         db.execute(
             """
         SELECT h.*, v.variacao_brl, v.dia_anterior
-        FROM amostra h LEFT JOIN variacoes v USING (fonte,codigo,dia)
+        FROM amostra_vinculos h LEFT JOIN variacoes v USING (fonte,codigo,dia)
         WHERE h.dia=%s ORDER BY modelo,tracao,ano_informado DESC,km
     """,
             (dia,),
@@ -67,10 +88,12 @@ def painel(db, dia=None):
     dados = {
         "publicacoes": publicacoes,
         "fontes": catalogo(),
+        "buscas_axor": axor,
         "visitas_frotistas": visitas,
         "estoque": dicionarios(
             db.execute(
-                f"SELECT {CAMPOS_ESTOQUE} FROM estoque_frotistas WHERE dia=%s ORDER BY fonte,categoria,titulo,codigo",
+                ESTOQUE
+                + " WHERE e.dia=%s ORDER BY e.fonte,e.categoria,e.titulo,e.codigo",
                 (dia,),
             )
         ),
@@ -79,28 +102,95 @@ def painel(db, dia=None):
         "historico": linhas,
         "diaServidor": dia,
     }
-    modelo = Path(__file__).with_name("painel.html").read_text(encoding="utf-8")
-    for tabela in VISOES:
-        modelo = modelo.replace(
-            f'href="{tabela}.csv"', f'href="/api/painel?csv={tabela}"'
-        )
-    return modelo.replace("BASE LOCAL /", "SUPABASE /").replace(
-        "__DADOS__",
-        json.dumps(preparar(dados), ensure_ascii=False).replace("<", r"\u003c"),
-    )
+    return montar_painel(dados, visoes_remotas=RELATORIOS)
 
 
 def relatorio(db, tabela, dia=None):
-    if tabela not in VISOES:
+    if tabela not in RELATORIOS:
         raise ValueError("Relatório desconhecido")
     if dia is not None:
         from datetime import date
 
         if (
-            tabela not in {"amostra", "estoque_frotistas"}
+            tabela
+            not in {
+                "amostra",
+                "estoque_frotistas",
+                "amostra_expandida",
+                "amostra_regional",
+                "amostra_localizada",
+                "amostra_aplicacoes",
+                "amostra_vinculos",
+                "perfis_empresas",
+                "vinculos_frota",
+                "aplicacao_modelos",
+                "verificacoes_uf",
+                "buscas_regionais",
+                "ofertas_regionais",
+                "triagem_carajas",
+                "triagem_setorial",
+                "scania_regionais",
+                "triagem_direta",
+                "monitor_frotas",
+                "compradores_axor",
+                "compradores_23",
+                "desmobilizacoes",
+                "ampliacao_marcas",
+                "terceirizadas",
+                "amostra_geral",
+                "ofertas_axor",
+                "buscas_axor",
+                "complementares",
+            }
             or date.fromisoformat(dia).isoformat() != dia
         ):
             raise ValueError("Filtro inválido")
+    if tabela in (
+        "mapa_compradores",
+        "compras_frotas",
+        "monitor_regional",
+        "prioridades_regionais",
+        "frota_polos",
+        "canais_polos",
+    ):
+        from .lotes import (
+            CADASTRO,
+            CANAIS_POLOS,
+            FROTA_POLOS,
+            PRIORIDADES,
+            REGIONAL,
+            mapa,
+        )
+
+        if tabela == "mapa_compradores":
+            return mapa()
+        arquivos = {
+            "compras_frotas": CADASTRO,
+            "monitor_regional": REGIONAL,
+            "prioridades_regionais": PRIORIDADES,
+            "frota_polos": FROTA_POLOS,
+            "canais_polos": CANAIS_POLOS,
+        }
+        return arquivos[tabela].read_text(encoding="utf-8")
+    if tabela in ("compradores_axor", "compradores_23"):
+        from .compradores import relatorio as resumo_compradores
+
+        return resumo_compradores(db, dia, "%s", todos=tabela == "compradores_23")
+    if tabela == "ampliacao_marcas":
+        from .marcas import relatorio as resumo_marcas
+
+        return resumo_marcas(db, dia, "%s")
+    if tabela == "desmobilizacoes":
+        from .desmobilizacoes import relatorio as resumo_setores
+
+        return resumo_setores(db, dia, "%s")
+    if tabela == "aplicacao_modelos":
+        from .aplicacoes import relatorio as resumo_uso
+
+        return resumo_uso(db, dia, "%s")
+    if tabela == "terceirizadas":
+        return relatorio_terceirizadas(db, dia, "%s")
+    if dia is not None:
         consulta = db.execute(
             f"SELECT * FROM {tabela} WHERE dia=%s ORDER BY 1, 2, 3", (dia,)
         )
@@ -108,8 +198,14 @@ def relatorio(db, tabela, dia=None):
         consulta = db.execute(f"SELECT * FROM {tabela} ORDER BY 1, 2, 3")
     destino = io.StringIO()
     writer = csv.writer(destino, lineterminator="\n")
-    writer.writerow([c.name for c in consulta.description])
-    writer.writerows(registros(consulta))
+    campos = [c.name for c in consulta.description]
+    if tabela in ("amostra_localizada", "amostra_aplicacoes", "amostra_vinculos"):
+        from .analise import escrever_amostra
+
+        escrever_amostra(writer, campos, registros(consulta))
+    else:
+        writer.writerow(campos)
+        writer.writerows(registros(consulta))
     return destino.getvalue()
 
 

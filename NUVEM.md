@@ -1,6 +1,10 @@
 # OpenPesados na Vercel e no Supabase
 
-A instalação em nuvem usa o PostgreSQL do Supabase como fonte do histórico. A Vercel serve o painel privado e executa os coletores. A [versão SQLite](HISTORICO.md) pode funcionar de forma independente ou como cópia local. Use um único coletor principal.
+A instalação em nuvem usa o PostgreSQL do Supabase como fonte do histórico. A Vercel serve a home e o painel públicos e executa os coletores autenticados. A [versão SQLite](HISTORICO.md) pode funcionar de forma independente ou como cópia local. Use um único coletor principal.
+
+[Série municipal do RENAVAM e atualização diária](RENAVAM.md)
+
+[Automação do cruzamento municipal](LACUNAS.md)
 
 ## Configurar um ambiente próprio
 
@@ -30,25 +34,48 @@ A [migração do Top 20](supabase/migrations/20261220000300_top20.sql) cria as t
 
 A [migração dos frotistas](supabase/migrations/20261221000100_frotistas.sql) acrescenta as visitas por fonte, o inventário privado e a UF declarada na visão `amostra`. Use o mesmo procedimento de sincronização, backup, migração e conferência. Apenas os itens com correspondência de modelo e ficha integram a amostra.
 
+A [migração das fichas complementares](supabase/migrations/20261221000200_complementares.sql) usa o mesmo procedimento. Ela adiciona tentativas por anúncio, uma visão das fichas concluídas e a visão `amostra_expandida`. As consultas originais do Top 20 permanecem disponíveis.
+
 ## Publicação e operação
 
 Faça o deploy de produção com `vercel deploy --prod` a partir da raiz vinculada. Confirme a proteção do domínio e a lista de Cron Jobs. Não inclua arquivos locais, bancos, chaves ou relatórios no deploy. Os arquivos de configuração no Git não habilitam a proteção de acesso da Vercel por conta própria.
 
 | Rota | Uso |
 |---|---|
-| `/` | Exibe a data mais recente. A seleção de outro dia consulta o servidor |
+| `/` | Apresenta a pesquisa com gráficos e arquivos agregados gerados no build |
+| `/painel` | Exibe a data mais recente. A seleção de outro dia consulta o servidor |
 | `/api/painel?csv=historico` | Exporta o histórico completo em CSV. O seletor aceita apenas a lista de relatórios definida no código |
+| `/api/fichas` | Verifica fichas pendentes dos modelos complementares com autorização do Cron |
+| `/api/painel?csv=complementares&dia=2026-12-21` | Conferências concluídas, inclusive divergências |
+| `/api/painel?csv=amostra_expandida&dia=2026-12-21` | Top 20 e três modelos complementares confirmados |
 | `/api/top20` | Executa as buscas pendentes da ampliação com a mesma autorização do Cron |
 | `/api/frotistas` | Coleta os estoques pendentes da Unidas e da Vamos com autorização do Cron |
 | `/api/painel?csv=estoque_frotistas&dia=2026-12-21` | Exporta o inventário completo do dia escolhido |
 | `/api/painel?csv=amostra` | Reúne piloto, ampliação e frotistas confirmados. Aceita o filtro opcional `dia` |
+| `/api/axor` | Retoma as buscas do Axor 3344 S 6x4 com a mesma autorização das demais rotinas |
+| `/api/painel?csv=ofertas_axor&dia=2026-12-21` | Fichas adicionais, com o resultado da triagem da fonte |
+| `/api/painel?csv=amostra_geral&dia=2026-12-21` | Anúncios antes da busca regional |
+| `/api/regional` | Retoma filtros pendentes por modelo e UF com autorização do Cron |
+| `/api/painel?csv=amostra_regional&dia=2026-12-21` | Todos os anúncios do dia, incluindo a ampliação regional |
+| `/api/painel?csv=buscas_regionais&dia=2026-12-21` | Histórico de tentativas, cartões lidos, inclusões e erros |
+| `/api/painel?csv=ofertas_regionais&dia=2026-12-21` | Somente as fichas adicionais da coleta regional |
+| `/api/painel?csv=triagem_carajas&dia=2026-12-22` | Publicações dos três modelos em Carajás e pistas nacionais por conferir |
+| `/api/painel?csv=terceirizadas&dia=2026-12-22` | Tentativas, volume examinado e resultados dos canais de desmobilização |
+| `/api/coletas/marcas` | Busca complementar de Mercedes-Benz, Scania, Volkswagen, Volvo e DAF com autorização do Cron |
+| `/api/painel?csv=ampliacao_marcas&dia=2026-12-22` | Tentativas, cartões e inclusões por filtro, com coluna para o Axor 2545 S |
 | `/api/coleta` | Verifica a autorização do Cron e busca as fontes ainda pendentes no dia |
+
+A [migração adicional](supabase/migrations/20261221000300_axor.sql) cria as tabelas privadas `buscas_axor` e `ofertas_axor` e a visão `amostra_geral`. O coletor roda às 9h40 de Brasília e retoma fontes pendentes às 9h50. Uma busca concluída com zero resultados é diferente de uma falha de acesso. Para uma base local independente, use `python -m openpesados.axor`. O SQLite passa à versão 6.
+
+O build executa `python3 -m openpesados.home --public` para gerar a home estática em `public/` antes de preparar o Chromium. Os links antigos como `/#mercado` continuam apontando para a aba correspondente em `/painel`. Para gerar a versão independente em `.local/home`, execute `python -m openpesados.home`. Essa versão aponta para o painel de produção. Na implantação pública, os relatórios expostos pela API de leitura também são públicos. Não inclua informações sigilosas nesses relatórios.
 
 O [agendamento](vercel.json) está em UTC. O [Top 20](TOP20.md) roda das 8h às 8h50 de Brasília em seis janelas a cada dez minutos. Cada domínio processa seus filtros em série. A rotina deixa de iniciar buscas após 165 segundos e interrompe buscas longas antes de iniciar outra requisição após 200 segundos. Uma busca interrompida continua pendente. Consulte `buscas_top20.csv` para conferir sucessos e falhas. Para uma retomada manual no mesmo dia, use `python -m openpesados.top20 --supabase`.
 
 A coleta do piloto inicia às 9h de Brasília, com duas verificações às 9h15 e 9h30. Fontes já concluídas no dia são ignoradas. Até três domínios diferentes podem ser consultados em paralelo. Cada fonte usa uma sessão com requisições em série, respeitando `robots.txt` e intervalo de pelo menos um segundo. A rotina grava cada resultado completo assim que ele chega. Se uma execução atingir o limite de 300 segundos, a próxima tentativa retoma as fontes pendentes. Monitore falhas em `coletas.csv` e nos logs da Vercel. Uma falha de rede ou de layout não indica retirada ou venda.
 
 Os [frotistas](FROTISTAS.md) iniciam às 7h25 de Brasília, com nova tentativa às 7h40 apenas para fontes pendentes. Uma visita bem-sucedida registra o estoque inteiro daquele portal em uma transação. Consulte `visitas_frotistas.csv` no relatório local ou na rota privada de CSV. Para retomar, use `python -m openpesados.inventario --supabase`. A cobertura do dia fica parcial enquanto as demais rotinas ainda estão em andamento.
+
+Após os estoques, a [validação das fichas](MERCADO.md) roda das 8h06 às 8h56 de Brasília, de dez em dez minutos. Cada janela deixa de iniciar requisições após 195 segundos. Uma transação grava até dez verificações de cada vez e um índice único evita repetir conclusões. Fichas pendentes sem tentativa têm prioridade sobre erros anteriores. Uma resposta de acesso negado ou de limite de requisições interrompe aquele domínio na janela. Para retomar no dia, use `python -m openpesados.complementares --supabase`. Falhas ficam em `fichas_complementares`. Na réplica local independente, execute primeiro o inventário do dia.
 
 ## Manter uma cópia local
 
@@ -60,3 +87,193 @@ python -m openpesados.postgres conferir
 ```
 
 A sincronização acrescenta registros do Supabase ao SQLite, sem realizar nova raspagem, e atualiza os relatórios locais. O comando interrompe a cópia se os metadados das coletas locais divergirem da sequência remota. O modo `replica` substitui a rotina local anterior e executa às 9h40 de Brasília. Se o computador estiver desligado, o histórico continua sendo formado na nuvem. Preservar a cópia local é útil para recuperação, mas uma cópia incremental sozinha não substitui backups periódicos independentes.
+
+
+## Coleta regional e atualização da home
+
+A [migração regional](supabase/migrations/20261221000400_regional.sql) acrescenta as tabelas privadas `buscas_regionais` e `ofertas_regionais` e a visão `amostra_regional`. O procedimento de migração e conferência é o mesmo da carga inicial. O painel privado consulta a base do dia. A Vercel executa a rotina das 10h às 10h50 de Brasília, com seis janelas de dez em dez minutos, depois das coletas regulares. Um filtro bem-sucedido não é repetido no mesmo dia. As tentativas com erro permanecem disponíveis para auditoria.
+
+Para retomar manualmente, use `python -m openpesados.regional --supabase`. A execução sem essa opção grava apenas no SQLite e deve usar uma base independente da réplica. Para atualizar a edição pública após a coleta, confira as tentativas, sincronize a réplica e gere a [comparação](MERCADO.md#cobertura-geográfica-dos-23-modelos) para uma única data.
+
+```sh
+python -m openpesados.postgres sincronizar
+python -m openpesados.postgres conferir
+python -m openpesados.amostragem --dia 2026-12-21
+python -m openpesados.home
+```
+
+Sem `--dia`, a exportação usa o último dia com anúncios. Confira a data e os dois CSVs agregados antes de publicar a home. O Cron atualiza o banco privado. A home mantém a data da última exportação publicada.
+
+## UF da oferta e catálogos do Norte e Nordeste
+
+A [migração de localização](supabase/migrations/20261221000500_localizacao.sql) mantém as evidências por dia, fonte e código em `verificacoes_uf`. A visão privada `amostra_localizada` preserva `uf_fonte` ao lado de `uf_confirmada`, `uf_comercial` e `criterio_uf`. O CSV da visão acrescenta `uf` e `regiao` calculadas conforme o painel. O relatório “Conferência das UFs” contém o endereço da evidência. Nunca publique esses CSVs individuais na home ou no Git.
+
+Às 9h55 e 10h55 de Brasília, a rotina protegida `/api/localizar` examina anúncios do dia sem UF nem verificação concluída. Ela reabre os vínculos conhecidos com o portal e verifica as fichas da revenda. Um erro de rede deixa o caso pendente. Nenhuma UF é copiada de um dia para outro. Para procurar também novos vínculos por modelo, estado e cidade, rode a primeira linha abaixo depois da coleta das revendas e antes da verificação automática. O comando só examina pendências.
+
+A [função de coleta](api/coletas/portais.py) executa todos os dias na Vercel. Há oito chamadas às 11h, 11h07, 11h14, 11h21, 11h28, 11h35, 11h42 e 11h49 de Brasília, após a coleta regional e a segunda verificação de UF. O caminho `/api/coletas/portais` exige a mesma autorização do Cron. Cada chamada só trabalha nos filtros que ainda estão pendentes. Se tudo estiver pronto, ela consulta o banco e termina sem abrir um navegador.
+
+O [plano](openpesados/norte_nordeste.py) verifica Avanthy, Tracbel e Só Caminhões Virtual, os catálogos de Tião Máquinas, PopAgro e NaPista em BA, PA e MA e as buscas de QueroTruck por UF e versão. O QueroTruck começa por BA, PA e MA. Uma segunda página por UF só é aberta quando a primeira traz 24 cartões. A primeira página completa continua valendo para essa decisão mesmo quando uma nova janela retoma a busca.
+
+Na mesma rotina, as [11 consultas do Pará](openpesados/para.py) procuram Axor 3344 S 6x4, DAF XF 530 e Meteor 29.520 todos os dias, mesmo se a referência de frota já tiver sido atingida. Cada filtro usa uma chave iniciada por `para/` em `buscas_regionais`.
+
+| Fonte | Consultas | Cobertura |
+|---|---:|---|
+| Super Pesados Brasil | 4 | Cavalos mecânicos e três marcas, até três páginas por filtro |
+| Mercado Caminhões | 1 | Primeira página com o estado Pará selecionado |
+| SelecTrucks | 3 | Mercedes-Benz, DAF e Volkswagen com conferência da quantidade por marca |
+| Revemar Seminovos | 3 | Ananindeua, Marabá e Belém, com conferência dos totais por modelo e até seis expansões da listagem quando houver candidato |
+
+O campo `cartoes` mede o volume examinado por filtro, incluindo outras versões, outras UFs nos catálogos nacionais e a contagem por modelo nas unidades da Revemar. Somá-lo pode contar o mesmo veículo mais de uma vez. Para medir entradas, use `novas` nas consultas concluídas. Para medir cobertura, use a [amostra por UF](dados/amostra_uf.csv). A loja selecionada ou a cidade do vendedor, por si só, não validam a localização do veículo.
+
+### Coleta de Carajás
+
+Antes de publicar a função, aplique a [migração de Carajás](supabase/migrations/20261222000100_carajas.sql) com o procedimento de carga e conferência. A tabela privada `triagem_carajas` vincula cada publicação à tentativa que concluiu a consulta. O SQLite usa a versão 9 do esquema. O relatório individual fica restrito ao painel autenticado.
+
+As [24 consultas municipais e nacionais](openpesados/carajas.py) e as [seis verificações de terceirizadas](openpesados/terceirizadas.py) rodam na mesma função diária das 11h, com chaves iniciadas por `carajas/`. Procuram Axor 3344 S com tração 6x4 explícita, DAF XF 530 e Meteor 29.520 independentemente da cota por UF.
+
+| Canal | Consultas | Fontes |
+|---|---:|---|
+| Lojas e portais | 16 | Prime Car, Nova Veículos, Só Seminovos, Nunes Car, cinco lojas no Carro Quente, duas no Booscar, duas unidades da Umuarama e os três municípios no MF Rural |
+| Transportadoras | 4 | Renova Lenarge, Tora Seminovos, Sidertrans e Schindler |
+| Leilões e mineração | 4 | Mapa do Leilão por município e Rede de Ativos Vale nacional |
+| Terceirizadas | 6 | U&M, VIX no MF Rural e RXMAQ, Mills, Locar e o catálogo da SOLD no Todos Leilões |
+
+O relatório privado `terceirizadas.csv` cruza `buscas_regionais` e `triagem_carajas` pela tentativa completa, com o prefixo `carajas/terceirizadas/`. Cada linha registra o canal e o endereço consultado. Falhas e a verificação da página ilustrativa da Locar deixam as contagens em branco. Uma mudança no formato ou o surgimento de preços e versões na vitrine ilustrativa exige nova conferência. O relatório é gerado no SQLite e no painel autenticado sem migração adicional.
+
+O catálogo da SOLD inclui muitos vendedores. A consulta confere paginação e identificadores únicos, até 80 páginas, e abre as fichas dos modelos procurados. Uma página ausente, repetida ou com contagem inconsistente deixa a tentativa incompleta. A rotina adia a leitura integral para a próxima chamada quando outras consultas já consumiram a janela e restam menos de 120 segundos. Somente comitentes identificados na lista do coletor geram registros de triagem. O código do lote recebe o prefixo da empresa. O leiloeiro e o comitente são campos distintos. Acesso restrito a uma loja direta não autoriza atribuir a ela os lotes de terceiros.
+
+Somente uma ficha de venda com município e PA explícitos e dados consistentes pode gerar uma oferta. O relatório indica `incluido` ou `repetido` após conferir as duplicatas do dia. Fichas incompletas ficam em `ficha_incompleta`. Publicações resumidas sem localização comprovada ficam em `verificar_local` com município vazio. Os lotes locais ficam em `lote`. A triagem não guarda preços, contatos, imagens ou descrições. Os registros nacionais sem localização não têm UF atribuída.
+
+Para retomar só esta etapa depois da coleta diária, execute `uv run --with-requirements requirements.txt --with playwright==1.63.0 python -m openpesados.norte_nordeste --supabase --carajas`. As consultas concluídas no dia são ignoradas. Omitir `--carajas` executa o plano completo de portais.
+
+### Auditoria e retomada
+
+Para auditar a rodada no banco privado, consulte o dia de interesse. Use `carajas/%` no lugar de `para/%` para examinar as novas fontes. Uma tentativa com erro pode ter sido resolvida em uma janela posterior.
+
+```sql
+SELECT fonte, busca, count(*) AS tentativas,
+       max(cartoes) FILTER (WHERE erro IS NULL) AS examinados,
+       max(novas) FILTER (WHERE erro IS NULL) AS inclusoes
+FROM openpesados.buscas_regionais
+WHERE dia = DATE '2026-12-21' AND busca LIKE 'para/%'
+GROUP BY fonte, busca
+ORDER BY fonte, busca;
+```
+
+Cada filtro concluído grava seus resultados em uma transação própria. A verificação de duplicatas ocorre após a leitura das fichas e dentro da transação. A restrição de unicidade de `buscas_regionais` protege contra novas gravações do mesmo sucesso. Uma falha de rede registra uma tentativa com erro. A próxima janela retoma o filtro. Uma restrição de acesso ou resposta HTTP 403 ou 429 suspende aquela fonte até o dia seguinte nessa rotina. A chamada informa `restrito` para a busca e o banco registra `AcessoRestrito`, preservando os sucessos das demais fontes. O resultado de uma busca interrompida por tempo permanece pendente. Consulte os relatórios privados de buscas e ofertas regionais para conferir a data, o filtro e o resultado por fonte.
+
+O [build do Chromium](openpesados/chromium.py) baixa versões fixas de Chromium e Playwright, confere os arquivos e inclui as dependências compactadas na função. O diretório `openpesados/navegador/` é gerado e fica fora do Git. A função usa armazenamento temporário para os executáveis e um perfil novo por execução. Não requer o computador do mantenedor ligado.
+
+Para uma retomada manual, a segunda linha abaixo usa Chrome ou Chromium instalado localmente depois da coleta regional. Os dois comandos usam o banco remoto quando recebem `--supabase`. Sem a opção, use apenas uma base local independente.
+
+```sh
+python -m openpesados.localizacao --supabase
+uv run --with-requirements requirements.txt --with playwright==1.63.0 python -m openpesados.norte_nordeste --supabase
+```
+
+Em seguida, sincronize, confira e gere os agregados como na seção anterior. O histórico guarda os campos estruturados e as referências públicas das ofertas. Os coletores não armazenam HTML, contatos ou imagens.
+
+## Classificação das aplicações
+
+A [migração](supabase/migrations/20261222000200_aplicacoes.sql) cria a tabela privada `aplicacoes` e a visão `amostra_aplicacoes`. O papel da aplicação pode consultar e inserir leituras. A visão usa as permissões de quem consulta. O [leitor](openpesados/descricoes.py) valida o domínio e o formato da URL de cada fonte e limita a análise à descrição da ficha. Só os resultados padronizados, a identificação da ficha, a versão e o momento da leitura são persistidos.
+
+A [rotina protegida](api/aplicacoes.py) executa diariamente a cada cinco minutos das 12h às 12h55 de Brasília, após a coleta regional. Processa primeiro as ofertas mais recentes. Cada chamada abre uma janela de 145 segundos para iniciar consultas em até quatro domínios, uma de cada vez por domínio. Respeita as regras de acesso da fonte. Se o portal negar ou limitar o acesso, suspende o domínio pelo restante do dia. Erros transitórios e restrições voltam à fila no dia seguinte. Uma ficha já processada na mesma versão não exige nova consulta a cada dia em que reaparece.
+
+Para a réplica local, use `python -m openpesados.postgres sincronizar` e `python -m openpesados.postgres conferir`. Para antecipar uma janela na nuvem, use `python -m openpesados.aplicacoes --supabase`. Em uma instalação independente que só usa SQLite, `python -m openpesados.aplicacoes` processa a fila local e regenera os relatórios. Evite gravar resultados independentes na réplica de uma base remota.
+
+Os CSVs privados de [aplicação](MERCADO.md#aplicação-dos-veículos) estão em `/api/painel?csv=amostra_aplicacoes` e `/api/painel?csv=aplicacao_modelos`. Ambos aceitam `&dia=AAAA-MM-DD` para filtrar a data de observação do anúncio.
+
+## Automação de vínculos empresariais
+
+A [migração dos vínculos](supabase/migrations/20261222000300_vinculos.sql) acrescenta duas tabelas privadas com controle por linha e uma visão com privilégios do consulente. A cópia SQLite passa à versão 11. A aplicação pode ler e inserir registros. A sincronização verifica a igualdade das tabelas e da visão.
+
+- A rota protegida [empresas](api/empresas.py) consulta os perfis às 11h55 de Brasília. Às 12h55 retoma perfis que ficaram pendentes. A janela de 130 segundos limita o início de requisições. Um bloqueio suspende aquele domínio na rodada e erros registrados voltam na atualização diária seguinte.
+- A rotina [aplicacoes](api/aplicacoes.py) reúne as duas filas antes de abrir uma ficha. Uma mesma leitura atende à aplicação e ao vínculo. Cada fila mantém versão independente e só recebe o que ainda falta. A identificação usa fonte, código, modelo, URL e ano. Uma indisponibilidade do cadastro não descarta a classificação textual.
+- A validação de CNPJ consulta apenas empresas do catálogo e reaproveita a resposta do IBGE para a mesma subclasse na rodada. A persistência exclui descrições originais, documentos pessoais, quadro societário, dados de contato e identificadores de circulação.
+- Os relatórios privados `amostra_vinculos`, `perfis_empresas` e `aplicacao_modelos` estão disponíveis em `/api/painel?csv=NOME` e aceitam `&dia=AAAA-MM-DD`. O dia em `perfis_empresas` é o da verificação. Nas duas outras consultas é o dia da oferta.
+
+O comando `python -m openpesados.aplicacoes --supabase` antecipa as duas rotinas. Para acrescentar uma empresa, valide a página institucional e o CNPJ publicado quando disponível, cadastre os endereços em [empresas.py](openpesados/empresas.py) e confira a chave da loja em [vinculos.py](openpesados/vinculos.py). Quando mudar a identificação das ofertas, incremente a versão de vínculos e acrescente [testes sintéticos](tests/test_vinculos.py). A primeira leitura de cada versão é preservada.
+
+## Catálogos de transportadoras por setor
+
+A [migração setorial](supabase/migrations/20261222000400_setores.sql) cria `triagem_setorial` no esquema privado e atualiza `amostra_vinculos`. A réplica SQLite passa à versão 12. Use a sequência de migração e conferência acima antes de atualizar a aplicação. Os dados de cada visita continuam em `buscas_regionais` e `ofertas_regionais`, sob a chave `setores/23`.
+
+A [rotina protegida](api/desmobilizacoes.py) é chamada todos os dias às 11h18 de Brasília. Às 11h38, outra chamada retoma apenas catálogos sem sucesso e sem bloqueio de acesso. Uma falha de rede interrompe a visita ao catálogo afetado. Respostas 401, 403 e 429 e restrições do arquivo robots.txt suspendem novas tentativas desse coletor na fonte naquele dia. A coleta consulta uma página de cada vez por domínio e inicia leituras por até 145 segundos. Uma ficha que saiu do ar recebe uma marcação própria. Uma mudança de estrutura ou paginação inesperada exige revisão.
+
+A [gravação](openpesados/desmobilizacoes.py) usa a mesma trava transacional dos portais regionais. A classificação de uso e de vínculo aproveita a resposta já lida, em memória, para as fichas pendentes. A rotina empresarial confere as declarações institucionais. O resultado de uma busca concluída não é reinserido no mesmo dia.
+
+No painel privado, `/api/painel?csv=desmobilizacoes` resume cada tentativa. `/api/painel?csv=triagem_setorial` identifica as fichas e o motivo da decisão. As duas rotas aceitam `&dia=AAAA-MM-DD`. Consulte a [interpretação dos campos](MERCADO.md#catálogos-de-transportadoras-por-setor). Para atualizar a réplica e os relatórios, execute os comandos habituais de sincronização e conferência.
+
+## Monitor dos 23 modelos
+
+O mesmo cron de compradores atende aos 23 modelos. O [cadastro com as fontes](dados/compras_frotas.csv) é distribuído com os demais CSVs do projeto. A [triagem nacional](openpesados/lotes.py) usa a lista de modelos de mercado e procura nomes e variações comerciais das organizações no cadastro.
+
+O painel privado e a exportação do SQLite oferecem sete relatórios.
+
+| CSV no painel | Conteúdo |
+|---|---|
+| `mapa_compradores` | Os 23 modelos com volumes por ano e lacunas explícitas. Uma célula em branco indica ausência de volume confirmado. |
+| `compras_frotas` | Compradores, operadores, fontes, ano de referência e critério de inclusão. |
+| `monitor_regional` | Vínculos a investigar para os nove modelos, com fonte e canal direto quando disponível. |
+| `prioridades_regionais` | Frota por região e municípios prioritários para coleta. |
+| `frota_polos` | Estoque por modelo e município em três edições do RENAVAM, com saldo líquido e recorte 6x4. |
+| `canais_polos` | Evidências e páginas para as buscas de VM 360, R 560 e Axor 3344 S nos sete municípios. |
+| `compradores_23` | Histórico de observações por canal. Aceita `&dia=AAAA-MM-DD`. O relatório `compradores_axor` preserva o recorte anterior. |
+
+Em 22/12/2026 são 55 consultas diárias, com seis consultas de vitrines ou fichas, 32 verificações institucionais, sete páginas específicas dos polos e dez fontes compartilhadas. A [galeria Joanini](https://joaniniseminovos.com.br/) usa o caminho da foto como identificação indireta do cartão. Trocas de foto podem simular entradas e saídas. A [loja Seminovos Hungaro](https://www.maquinasdeconstrucao.com.br/maringa/pr/loja/seminovos-hungaro/veiculo/17325) e uma ficha externa à vitrine exigem identificação da loja e publicação ativa. O vínculo com a transportadora fica em revisão. A página da Letsara divulga um canal de contato, sem detalhar o estoque.
+
+Nos sites institucionais, a rotina identifica sinais de venda, leilões, desfazimento e renovação. Em [JE Leilões](https://www.jeleiloes.com.br/) e [Mega Leilões](https://www.megaleiloes.com.br/veiculos/caminhoes), avalia cada cartão da página consultada isoladamente. Nos feeds de Agência Transporta Brasil, Blog do Caminhoneiro e Caminhões e Carretas, confere cada notícia separadamente. O monitor cobre o conteúdo disponível nessas páginas e feeds, sem garantia de capturar todos os editais ou ofertas do país.
+
+A [lista regional](dados/monitor_regional.csv) acrescenta 18 nomes às buscas compartilhadas. Quatorze também têm página própria na rotina. Quando `canal_direto` está vazio, a cobertura depende de menções nos canais compartilhados. Os links de evidência são referências para conferência manual. A rotina não acessa perfis profissionais nem segue os links dos leiloeiros encontrados nas páginas.
+
+A Rodojunior sinaliza modelos na vitrine quando a mensagem de estoque vazio desaparece. A AMAGGI sinaliza links de leilão ou balcão de vendas, descartando prazos vencidos pela data de São Paulo. Costa Rica e Aracati exigem evidência no próprio edital. As demais páginas institucionais são verificadas por menção a venda ou renovação da frota.
+
+Em [Lance Leilões](https://www.lanceleiloes.com.br/lotes/veiculo), JE e Mega, um dos nove modelos sem organização reconhecida gera `revisar_lote_sem_vinculo`. Na [Rodomano](https://www.rodomano.com.br/15/Satisfacao.aspx), o mesmo depoimento deve conter o modelo e uma única organização reconhecida para gerar `revisar_entrega`. A rotina guarda um identificador derivado do conteúdo, sem copiar o depoimento. Conferir versão, volume e data. O dia da leitura pode ser posterior à entrega.
+
+O [cadastro dos sete polos](dados/canais_polos.csv) usa `modelo_procurado` para delimitar cada busca. A rotina de compradores verifica também Reche, Prefeitura de Caetité, Comber, Transpanorama, notícias da Vale, Vamos Parauapebas e GC Transportes. Faz a leitura da página configurada de Gutemberg Araújo, Leilões Judiciais e Casa de Leilões. A cobertura se limita aos cartões e notícias visíveis em cada endereço. O monitor de Parauapebas usa o identificador original da Vamos para detectar alterações e não reinsere o anúncio na amostra de preços.
+
+Top Transportes e Agromen Vale do Verdão são acompanhadas por menções em fontes compartilhadas. A página do evento da Superbid serve de referência para revisão. O coletor diário não lê diretamente esse catálogo. A pesquisa semanal de fontes públicas configurada no Codex do responsável complementa essas consultas e depende desse dispositivo. Não faz parte da instalação do repositório.
+
+Leia o campo `sinal` antes de contar os anúncios. Uma possível desmobilização requer conferir o papel da empresa. Uma notícia de compra pode repetir um lote cadastrado. As fontes compartilhadas usam a classificação `revisar_noticia_de_compra` para separar essas menções. Não há inclusão automática na base de preços. Uma leitura sem sinal deixa a disponibilidade da frota em aberto. Restrições de acesso suspendem as demais tentativas do domínio no dia.
+
+## Compradores do Axor 2545
+
+A [migração do monitor](supabase/migrations/20261222000700_monitor_frotas.sql) guarda as leituras em `monitor_frotas` no esquema privado. A [rotina autenticada](api/compradores.py) roda às 14h10 de Brasília. Às 14h40 retoma apenas canais pendentes, respeitando bloqueios. A [lista de lotes](dados/compradores_axor.csv) é revisada manualmente. Para incluir outra empresa, verifique o vínculo da vitrine, acrescente o canal em [compradores.py](openpesados/compradores.py) e teste o leitor.
+
+- [4K](https://4kcaminhoes.com.br/vender/) e [K Log](https://klogcaminhoes.com.br/vender/) identificam a Kothe como origem. Conferimos a declaração e percorremos os catálogos até a última página. O identificador é o do anúncio em cada portal. Os links apontam à vitrine para evitar placas no endereço das fichas.
+- A loja Seminovos Botuverá no Máquinas de Construção exige o código 9752, veículo ativo, publicado e à venda. A vitrine (`maquinas`) pode estar incompleta. A consulta `botuvera_fichas` verifica diretamente as fichas encontradas na pesquisa inicial e na coleta dos 23 modelos, inclusive em leituras anteriores. Para contar anúncios da empresa, deduplique esses dois canais pelo código do portal. O monitor também procura indicações de venda no [site da empresa](https://botuvera.com/seminovos/).
+- Para a [GTS de Betim](https://www.gtstransportes.com.br/), consultamos a página inicial e o [índice do blog](https://www.gtstransportes.com.br/blog). Menções a renovação, venda, leilão ou desmobilização e links para seminovos geram sinais para revisão. Até haver um canal de estoque verificado, a disponibilidade é desconhecida.
+
+O painel oferece `/api/painel?csv=compradores_axor`, com filtro opcional `&dia=AAAA-MM-DD`. Cada linha compara a oferta com a última leitura válida do mesmo canal. O relatório indica primeira leitura, entrada, mudança, reaparecimento e ausência. Falhas ficam explícitas e preservam a referência anterior. Uma ausência não comprova venda. O sinal de Axor exige versão S e tração 6x2 explícitas no cartão. Grafias incompletas vão para revisão. Os preços estão em centavos e os cartões podem aparecer em outros portais. O monitor não grava ofertas na amostra de preços.
+
+## Busca diária por marca
+
+A [rotina](api/coletas/marcas.py) usa o mesmo segredo das demais coletas. O Cron executa às 13h10 e retoma pendências às 13h30, 13h40 e 13h50 de Brasília (16h10, 16h30, 16h40 e 16h50 UTC). A rotina pula as consultas concluídas no dia, inclusive as que retornam zero. Um bloqueio de acesso interrompe as demais buscas no domínio pelo resto do dia. Cada domínio tem uma fila em série. A rotina inicia requisições por até 200 segundos em cada execução. Se o prazo acabar no meio de um filtro, o filtro continua pendente. O catálogo dinâmico da Rodoeverton usa o Chromium empacotado no build.
+
+Das [164 consultas](openpesados/marcas.py), 85 fazem parte da [ampliação no Norte e Nordeste](openpesados/canais_norte.py). Ao todo, há 108 filtros do NaPista e sete consultas a [redes e canais de renovação](openpesados/redes.py). Os filtros do Axor 2545 S abrem a fila do NaPista. Cada execução evita reabrir fichas do portal que já entraram na amostra do dia. A rotina busca as fichas fora da transação e compara os resultados com a amostra do dia sob a mesma trava dos demais coletores. A classificação de uso e de vínculo aproveita a ficha em memória. As páginas e os textos integrais não são gravados.
+
+A De Nigris publica várias páginas e a Savar carrega mais veículos durante a rolagem. A rotina confere os totais antes da seleção. Savar, Rodoeverton, Peres Diesel, VolksConfia e a rede Scania compartilham o limite de um navegador por vez. A consulta `marcas/botuvera` identifica a loja no portal Máquinas de Construção e conserva o código do portal para comparação com a coleta nacional. Na VUC, a âncora identifica o bloco individual do veículo na página do catálogo.
+
+O relatório privado `ampliacao_marcas.csv` mostra cada tentativa, o endereço consultado, os cartões examinados e os anúncios incluídos. A coluna `incluidas` conta as inclusões nos 23 modelos. A coluna `scania_fora_recorte` soma as ofertas registradas separadamente. As colunas `axor_2545s`, `accelo_1117` e `vw_18260` contam inclusões após deduplicação. A coluna `revisao_km` conta leituras acima de 3 milhões de km ou abaixo de 10 mil km em veículos com dois anos-modelo ou mais. Confira a coluna `erro` antes de interpretar um zero. Para localizar as fichas, filtre o campo `busca` pelo prefixo `marcas/` em `ofertas_regionais.csv`. Os dados usam as tabelas existentes. A [metodologia](MERCADO.md#ampliação-de-mercedes-benz-scania-e-volkswagen) detalha o recorte e suas limitações.
+
+### Canais do Norte e Nordeste
+
+Aplique a [migração da tabela complementar da Scania](supabase/migrations/20261222000500_scania_regionais.sql) com o comando de migração acima antes de publicar as funções. Essa migração corresponde à versão 13 do SQLite. A tabela pertence ao esquema privado e concede apenas leitura e inserção ao papel da aplicação.
+
+Os filtros com prefixo `marcas/norte/` rodam na fila de cada domínio. O [catálogo da Scania](openpesados/seminovos_scania.py) usa o Chromium incluído na função. O processo abre as páginas públicas em sequência, aceita apenas cookies técnicos e verifica o total exibido. A aplicação lê as fichas individuais fora da transação.
+
+O relatório privado [Scania no Norte e Nordeste](https://openpesados.vercel.app/api/painel?csv=scania_regionais) aceita `&dia=AAAA-MM-DD`. A sincronização também gera `scania_regionais.csv`. O preço exibido está em centavos. As ofertas desse arquivo não entram nas estatísticas dos 23 modelos. A [metodologia](MERCADO.md#ofertas-no-norte-e-nordeste) explica os critérios de localização e de revisão.
+
+### Venda direta nacional e bancos
+
+A [migração da triagem](supabase/migrations/20261222000600_triagem_direta.sql) cria a tabela privada `triagem_direta`. Aplique-a pelo comando de migração acima antes de publicar a função. O banco local passa para a versão 14. A sincronização compara a triagem com o Supabase e exporta o CSV.
+
+As dez consultas com prefixo `marcas/direta/` usam os mesmos horários da busca por marca. Seis leem vitrines de venda. As demais conferem o vendedor dos lotes de pesados na Leilo e das três famílias no Todos Leilões. As páginas de crédito e os catálogos restritos não fornecem preços. A loja VolksConfia requer navegação a partir da página inicial. Acessar isoladamente o link da ficha pode levar de volta à vitrine.
+
+Consulte o [relatório de triagem](https://openpesados.vercel.app/api/painel?csv=triagem_direta) com `&dia=AAAA-MM-DD`. O campo `exibido_centavos` guarda preços de venda direta em centavos. Os lotes bancários ficam sem preço. A triagem contém também as inclusões, então não some as suas linhas às de `ofertas_regionais`. Para distinguir uma busca vazia de uma falha, confira `ampliacao_marcas.csv` pelo mesmo dia, fonte e busca. A [metodologia](MERCADO.md#venda-direta-e-lotes-de-bancos-no-brasil) explica os critérios e os limites de cobertura.
+
+### Busca nacional por Axor 2545 S 6x2
+
+Os [dez catálogos e cinco termos adicionais](openpesados/axor_brasil.py) rodam na fila diária de marcas. No [CSV privado de buscas](https://openpesados.vercel.app/api/painel?csv=ampliacao_marcas), filtre pelo prefixo `marcas/axor-br/` para as vitrines e pelos cinco caminhos de `TERMOS` precedidos de `marcas/` para o NaPista. O portal pode alterar a ordem das palavras ao redirecionar. Conferimos o termo da página final. A loja GTS usa a chave da fonte MF Rural para evitar repetir um anúncio do mesmo portal. A coluna `axor_2545s` conta inclusões após a verificação da versão e a deduplicação. Um catálogo vazio precisa informar essa condição. Uma falha de leitura fica na coluna `erro`.
+
+A rotina utiliza as tabelas de buscas e ofertas regionais existentes. Consulte a [metodologia](MERCADO.md#axor-2545-s-6x2-no-brasil) para as regras de identificação e os limites da cobertura.

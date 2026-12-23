@@ -1,20 +1,48 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
+  "buildCommand": "python3 -m openpesados.home --public && python3 -m openpesados.chromium",
   "outputDirectory": "public",
   "regions": ["gru1"],
   "functions": {
-    "api/*.py": {
+    "api/coletas/marcas.py": {
       "maxDuration": 300,
-      "includeFiles": "{dados/*.csv,openpesados/*.html,openpesados/*.crt}"
+      "includeFiles": "{dados/*.csv,openpesados/*.crt,openpesados/navegador/*}"
+    },
+    "api/coletas/portais.py": {
+      "maxDuration": 300,
+      "includeFiles": "{dados/*.csv,openpesados/*.crt,openpesados/navegador/*}"
+    },
+    "api/coletas/municipios.py": {
+      "maxDuration": 300,
+      "includeFiles": "{dados/*.csv,openpesados/*.crt,openpesados/navegador/*}"
+    },
+    "api/*.py": {
+      "excludeFiles": "openpesados/navegador/**",
+      "maxDuration": 300,
+      "includeFiles": "{dados/*.csv,openpesados/*.html,openpesados/*.css,openpesados/*.crt,marca/*.svg,marca/*.woff2,marca/OFL.txt}"
     }
   },
   "rewrites": [
-    {"source": "/", "destination": "/api/painel"}
+    {"source": "/painel", "destination": "/api/painel"}
   ],
   "crons": [
+    {"path": "/api/coletas/municipios", "schedule": "0,10,20,30,40,50 20 * * *"},
+    {"path": "/api/atualizar_iprf", "schedule": "45 10,13 * * *"},
+    {"path": "/api/atualizar_renavam", "schedule": "15 9 * * *"},
+    {"path": "/api/atualizar_lacunas", "schedule": "5,35 18,19 * * *"},
     {"path": "/api/frotistas", "schedule": "25,40 10 * * *"},
+    {"path": "/api/fichas", "schedule": "6,16,26,36,46,56 11 * * *"},
     {"path": "/api/top20", "schedule": "0,10,20,30,40,50 11 * * *"},
+    {"path": "/api/axor", "schedule": "40,50 12 * * *"},
+    {"path": "/api/localizar", "schedule": "55 12,13 * * *"},
+    {"path": "/api/regional", "schedule": "0,10,20,30,40,50 13 * * *"},
+    {"path": "/api/coletas/portais", "schedule": "0,7,14,21,28,35,42,49 14 * * *"},
+    {"path": "/api/desmobilizacoes", "schedule": "18,38 14 * * *"},
+    {"path": "/api/compradores", "schedule": "10,40 17 * * *"},
+    {"path": "/api/coletas/marcas", "schedule": "10,30,40,50 16 * * *"},
+    {"path": "/api/empresas", "schedule": "55 14,15 * * *"},
+    {"path": "/api/aplicacoes", "schedule": "*/5 15 * * *"},
     {"path": "/api/coleta", "schedule": "0,15,30 12 * * *"}
   ]
 }

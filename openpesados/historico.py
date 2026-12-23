@@ -2,7 +2,6 @@
 
 import argparse
 import csv
-import json
 import os
 import re
 import sqlite3
@@ -15,8 +14,8 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 
-from .analise import preparar
 from .anuncios import FONTES, catalogo
+from .apresentacao import montar_painel
 from .estoques import coletar_fonte
 from .fontes import LOCAL
 from .maquinas import ROTA as ROTA_MAQUINAS
@@ -26,10 +25,36 @@ from .rodolatina import ROTA as ROTA_RODOLATINA
 BANCO = LOCAL / "openpesados.sqlite3"
 FUSO = ZoneInfo("America/Sao_Paulo")
 CAMPOS_ESTOQUE = (
-    "dia,fonte,categoria,marca,titulo,versao,uf,ano_modelo,leitura,unidade,"
-    "exibido_centavos,modelo,status,url"
+    "e.dia,e.fonte,e.categoria,e.marca,e.titulo,e.versao,e.uf,e.ano_modelo,e.leitura,e.unidade,"
+    "e.exibido_centavos,e.modelo,e.status,e.url,c.modelo AS alvo,c.resultado,"
+    "c.tracao AS tracao_ficha,c.status AS status_ficha"
+)
+ESTOQUE = (
+    f"SELECT {CAMPOS_ESTOQUE} FROM estoque_frotistas e "
+    "LEFT JOIN complementares c USING (dia,fonte,codigo)"
 )
 VISOES = (
+    "buscas_axor",
+    "ofertas_axor",
+    "amostra_regional",
+    "amostra_localizada",
+    "amostra_aplicacoes",
+    "amostra_vinculos",
+    "perfis_empresas",
+    "vinculos_frota",
+    "aplicacoes",
+    "verificacoes_uf",
+    "buscas_regionais",
+    "ofertas_regionais",
+    "triagem_carajas",
+    "triagem_setorial",
+    "scania_regionais",
+    "triagem_direta",
+    "monitor_frotas",
+    "amostra_geral",
+    "fichas_complementares",
+    "complementares",
+    "amostra_expandida",
     "visitas_frotistas",
     "estoque_frotistas",
     "amostra",
@@ -63,7 +88,42 @@ def conectar(caminho=BANCO):
     if versao in (0, 1, 2, 3):
         sql = Path(__file__).with_name("frotistas.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
-    elif versao != 4:
+    if versao in (0, 1, 2, 3, 4):
+        sql = Path(__file__).with_name("complementares.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    if versao in (0, 1, 2, 3, 4, 5):
+        sql = Path(__file__).with_name("axor.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    if versao in range(7):
+        sql = Path(__file__).with_name("regional.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    if versao in range(8):
+        sql = Path(__file__).with_name("localizacao.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    if versao in range(9):
+        sql = Path(__file__).with_name("carajas.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    if versao in range(10):
+        sql = Path(__file__).with_name("aplicacoes.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    if versao in range(11):
+        sql = Path(__file__).with_name("vinculos.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    if versao in range(12):
+        sql = Path(__file__).with_name("setores.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    if versao in range(13):
+        sql = (
+            Path(__file__).with_name("scania_regionais.sql").read_text(encoding="utf-8")
+        )
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    if versao in range(14):
+        sql = Path(__file__).with_name("triagem_direta.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    if versao in range(15):
+        sql = Path(__file__).with_name("monitor_frotas.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN;\n" + sql + "\nCOMMIT;")
+    elif versao != 15:
         db.close()
         raise ValueError("Versão de banco incompatível")
     return db
@@ -216,28 +276,32 @@ def resumo(db):
 def painel(db, pasta):
     dados = {"fontes": catalogo()}
     for nome, consulta in {
-        "estoque": "SELECT "
-        + CAMPOS_ESTOQUE
-        + " FROM estoque_frotistas ORDER BY fonte,categoria,titulo,codigo",
+        "estoque": ESTOQUE + " ORDER BY e.fonte,e.categoria,e.titulo,e.codigo",
+        "buscas_axor": "SELECT dia, fonte, cartoes, confirmados, erro FROM buscas_axor ORDER BY registrado_em",
         "visitas_frotistas": "SELECT dia, fonte, erro FROM visitas_frotistas ORDER BY registrado_em",
         "buscas": "SELECT dia, fonte, busca, modelo, erro FROM buscas_top20 ORDER BY registrado_em",
         "coletas": "SELECT dia, fonte, origem, erro FROM coletas ORDER BY id",
         "publicacoes": "SELECT fonte, codigo, modelo, publicado_em, consultado_em FROM publicacoes ORDER BY publicado_em",
         "historico": """SELECT h.*, v.variacao_brl, v.dia_anterior
-            FROM amostra h LEFT JOIN variacoes v USING (fonte, codigo, dia)
+            FROM amostra_vinculos h LEFT JOIN variacoes v USING (fonte, codigo, dia)
             ORDER BY modelo, tracao, ano_informado DESC, km""",
     }.items():
         cursor = db.execute(consulta)
         campos = [c[0] for c in cursor.description]
         dados[nome] = [dict(zip(campos, linha, strict=True)) for linha in cursor]
-    template = Path(__file__).with_name("painel.html").read_text(encoding="utf-8")
-    conteudo = json.dumps(preparar(dados), ensure_ascii=False).replace("<", r"\u003c")
     tmp = pasta / "painel.tmp"
-    tmp.write_text(template.replace("__DADOS__", conteudo), encoding="utf-8")
+    tmp.write_text(montar_painel(dados), encoding="utf-8")
     tmp.replace(pasta / "painel.html")
 
 
 def exportar(db, pasta=LOCAL / "relatorios"):
+    from .aplicacoes import relatorio as resumo_uso
+    from .compradores import relatorio as resumo_compradores
+    from .desmobilizacoes import relatorio as resumo_setores
+    from .lotes import CADASTRO, CANAIS_POLOS, FROTA_POLOS, PRIORIDADES, REGIONAL, mapa
+    from .marcas import relatorio as resumo_marcas
+    from .terceirizadas import relatorio
+
     pasta.mkdir(parents=True, exist_ok=True)
     for tabela in VISOES:
         cursor = db.execute(f"SELECT * FROM {tabela} ORDER BY 1, 2, 3")
@@ -245,9 +309,46 @@ def exportar(db, pasta=LOCAL / "relatorios"):
         temporario = destino.with_suffix(".tmp")
         with temporario.open("w", encoding="utf-8", newline="") as f:
             writer = csv.writer(f, lineterminator="\n")
-            writer.writerow([campo[0] for campo in cursor.description])
-            writer.writerows(cursor)
+            campos = [campo[0] for campo in cursor.description]
+            if tabela in (
+                "amostra_localizada",
+                "amostra_aplicacoes",
+                "amostra_vinculos",
+            ):
+                from .analise import escrever_amostra
+
+                escrever_amostra(writer, campos, cursor)
+            else:
+                writer.writerow(campos)
+                writer.writerows(cursor)
         temporario.replace(destino)
+    tmp = pasta / "aplicacao_modelos.tmp"
+    tmp.write_text(resumo_uso(db), encoding="utf-8")
+    tmp.replace(pasta / "aplicacao_modelos.csv")
+    tmp = pasta / "terceirizadas.tmp"
+    tmp.write_text(relatorio(db), encoding="utf-8")
+    tmp.replace(pasta / "terceirizadas.csv")
+    tmp = pasta / "desmobilizacoes.tmp"
+    tmp.write_text(resumo_setores(db), encoding="utf-8")
+    tmp.replace(pasta / "desmobilizacoes.csv")
+    tmp = pasta / "compradores_axor.tmp"
+    tmp.write_text(resumo_compradores(db), encoding="utf-8")
+    tmp.replace(pasta / "compradores_axor.csv")
+    for nome, conteudo in (
+        ("compradores_23", resumo_compradores(db, todos=True)),
+        ("mapa_compradores", mapa()),
+        ("frota_polos", FROTA_POLOS.read_text(encoding="utf-8")),
+        ("canais_polos", CANAIS_POLOS.read_text(encoding="utf-8")),
+        ("monitor_regional", REGIONAL.read_text(encoding="utf-8")),
+        ("prioridades_regionais", PRIORIDADES.read_text(encoding="utf-8")),
+        ("compras_frotas", CADASTRO.read_text(encoding="utf-8")),
+    ):
+        tmp = pasta / f"{nome}.tmp"
+        tmp.write_text(conteudo, encoding="utf-8")
+        tmp.replace(pasta / f"{nome}.csv")
+    tmp = pasta / "ampliacao_marcas.tmp"
+    tmp.write_text(resumo_marcas(db), encoding="utf-8")
+    tmp.replace(pasta / "ampliacao_marcas.csv")
     painel(db, pasta)
 
 

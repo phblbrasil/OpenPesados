@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="#0B263F" role="img" aria-label="OpenPesados">
+  <title>OpenPesados</title>
+  <rect width="48" height="48" rx="9"/>
+  <g transform="translate(6 6) scale(.75)">
+  <path fill="#FFFFFF" d="M9 1h30l9 9v28l-9 9h-3l-7-33 10 18V14l-4-4H13l-4 4v18l10-18-7 33H9l-9-9V10Z"/>
+  <path fill="#39DFC1" fill-rule="evenodd" d="M17 47l6-31h2l6 31ZM22 47h4l-1-10h-2Zm1.25-15h1.5l-.25-7h-1Z"/>
+  </g>
+</svg>

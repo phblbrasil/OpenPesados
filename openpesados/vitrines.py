@@ -6,6 +6,7 @@ from urllib.parse import quote, urlencode, urljoin
 
 from bs4 import BeautifulSoup
 
+from . import axor2545
 from .analise import REGIOES
 from .maquinas import BASE, dados
 from .marketplaces import produto_trucadao, texto
@@ -67,7 +68,7 @@ def registro(url, codigo, uf, tipo, carroceria, eixos, ano, km, valor):
     }
 
 
-def maquinas(b, pagina, ler):
+def maquinas(b, pagina, ler, *, selecionar=None, confirmar=None):
     itens = dados(pagina)["veiculos"]
     links = {
         a["href"].lstrip("/")
@@ -80,14 +81,15 @@ def maquinas(b, pagina, ler):
         codigo = str(v["id"])
         caminho = v["urlVeiculoPortal"].lstrip("/")
         uf = v["siglaEstado"]
-        chave = b["titulo"].lower().replace(" ", "-")
+        rotulo = v["modelo"]["dscModelo"]
+        chave = rotulo.lower().replace(" ", "-")
         if (
             str(v["modelo"]["id"]) != b["busca"]
-            or v["modelo"]["dscModelo"] != b["titulo"]
+            or rotulo not in (b["titulo"], *b.get("rotulos", ()))
             or caminho not in links
             or not codigo.isdecimal()
             or not re.fullmatch(
-                r"veiculo/[\w-]+/[a-z]{2}/caminhao/[\w-]+/[\w-]+/\d{4,6}/(?:[\w.|-]+/){1,5}\d+",
+                r"veiculo/[\w-]+/[a-z]{2}/caminhao/[\w-]+/[\w-]+/\d{4,6}/(?:[\w.,|'-]+/){1,5}\d+",
                 caminho,
             )
             or ".." in caminho.split("/")
@@ -97,6 +99,8 @@ def maquinas(b, pagina, ler):
             or caminho.split("/")[-1] != codigo
         ):
             raise ValueError("Resultado de Máquinas fora da busca")
+        if selecionar and not selecionar(v):
+            continue
         url = BASE + caminho
         ficha = BeautifulSoup(ler(url), "html.parser")
         a = dados(ficha)["veiculo"]
@@ -105,12 +109,12 @@ def maquinas(b, pagina, ler):
         if not (a["indAtivo"] and a["indPublicado"] and a["indComercializar"] == "V"):
             yield None
             continue
-        titulo = f"{b['titulo']} {a['anoFabrica']}/{a['anoModelo']}"
+        titulo = f"{rotulo} {a['anoFabrica']}/{a['anoModelo']}"
         if not titulo.startswith(b["marca"].upper() + " "):
             titulo = b["marca"].upper() + " " + titulo
         if (
             texto(ficha, "h1").upper() != titulo
-            or a["modelo"]["dscModelo"] != b["titulo"]
+            or a["modelo"]["dscModelo"] != rotulo
             or any(
                 a[k] != v[k]
                 for k in (
@@ -125,6 +129,9 @@ def maquinas(b, pagina, ler):
             or b["marca"] == "mercedes-benz"
             and not familia(b["modelo"], a.get("dscObservacao") or "")
         ):
+            yield None
+            continue
+        if confirmar and not confirmar(a):
             yield None
             continue
         preco = preco_brl(texto(ficha, 'p[class*="_preco__"]'))
@@ -147,13 +154,13 @@ def maquinas(b, pagina, ler):
         )
 
 
-def trucadao(b, pagina, ler):
+def trucadao(b, pagina, ler, *, numero=1, conferir=None, selecionar=None):
     vitrine = dados(pagina)
     itens = vitrine["produtos"]
     total = int(vitrine["totalAnuncios"])
     cards = {a["href"]: a for a in pagina.select("a[href]:has(h4)")}
     if (
-        len(itens) != min(20, total)
+        len(itens) != min(20, total - 20 * (numero - 1))
         or len(cards) != len(itens)
         or vitrine["semResultados"] != (total == 0)
         or not re.search(
@@ -179,6 +186,8 @@ def trucadao(b, pagina, ler):
             or v["marcaNome"].lower() != marca
         ):
             raise ValueError("Resultado do Trucadão fora da busca")
+        if selecionar and not selecionar(v):
+            continue
         url = urljoin(TRUCADAO, rota)
         ficha = BeautifulSoup(ler(url), "html.parser")
         prod = produto_trucadao(ficha, url, codigo)
@@ -224,7 +233,10 @@ def trucadao(b, pagina, ler):
             else INDEFINIDO
         )
         eixos = tracao(campos.get("Configuração", "") + " " + b["titulo"], piloto=False)
-        yield registro(
+        if b.get("modelo") == axor2545.MODELO and eixos != "6x2":
+            yield None
+            continue
+        item = registro(
             url,
             codigo,
             uf,
@@ -235,6 +247,7 @@ def trucadao(b, pagina, ler):
             campos.get("Km / Horas"),
             preco,
         )
+        yield conferir(item, ficha, campos) if conferir else item
 
 
 def consultar(b, ler):
