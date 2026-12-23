@@ -472,9 +472,11 @@ def bloco(db, mes=None):
     filas = alvos(d)
     mapa = {c: [uf, n] for (uf, _), (c, n) in geografia().items()}
     mapa.update(d["mapa"])
-    from . import iprf_v2
+    from . import iprf_v2, taxas
 
     payload = {
+        "taxas": taxas.meses(db),
+        "perfisTaxas": taxas.perfis()[0],
         "v2": iprf_v2.painel(db, locais=True),
         "validacao": dados,
         "mes": d["meses"][0],
@@ -507,10 +509,11 @@ def exportar():
     with transacao() as db:
         db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         dados = series(db)
-        from . import iprf_v2
+        from . import iprf_v2, taxas
 
         comparacao = iprf_v2.painel(db)
         pacote = {"painel": bloco(db)}
+        taxas.exportar(db, pasta, pacote)
         for mes in dados:
             pacote[mes] = bloco(db, mes)
     if comparacao:
@@ -555,9 +558,10 @@ if __name__ == "__main__":
     from dotenv import load_dotenv
 
     load_dotenv(renavam.RAIZ / ".env.local", interpolate=False)
-    from . import iprf_v2
+    from . import iprf_v2, taxas
 
     print(atualizar())
     print(iprf_v2.atualizar())
+    print(taxas.atualizar())
     exportar()
     painel_local()

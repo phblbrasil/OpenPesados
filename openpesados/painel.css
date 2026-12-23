@@ -391,3 +391,14 @@ dialog p { margin-top:9px }
  #renovacao #rfV2 label{width:100%}
 }
 @media(max-width:480px){#renovacao #rfControls{grid-template-columns:1fr}}
+#renovacao #rfTaxas label{min-width:0;max-width:100%}
+#renovacao #rfIndicadores{margin:20px 0}
+#renovacao #rfIndicadores div{box-shadow:none;background:var(--fundo)}
+#renovacao #rfTaxas details{margin-top:18px}
+#renovacao #rfProximos{margin-top:14px}
+#renovacao .rf-pesquisa{margin:18px 0 8px}
+@media(max-width:640px){
+ #renovacao #rfTaxas label{width:100%}
+ #renovacao .rf-pesquisa{grid-template-columns:1fr}
+ #renovacao #rfMenu button:first-child{grid-column:1/-1}
+}

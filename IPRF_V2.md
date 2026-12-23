@@ -59,3 +59,5 @@ uv pip install --python .venv/bin/python -r requirements-treino.txt
 Sem a opção de publicação o treino fica em `.local/v2/treino.json.gz`. O banco permite à aplicação apenas ler o treino e inserir ou ler comparações versionadas. Um treino diferente exige nova versão. O [validador](openpesados/iprf_v2.py) não depende das bibliotecas de treinamento. A rotina protegida da Vercel processa até três competências pendentes às 7h45 e 10h45 de Brasília, após a v1. A rotina local de 18h15 também confere pendências e exporta os CSVs e o painel offline. Novos meses não reajustam os pesos nem alteram resultados anteriores.
 
 A API aceita `/api/validacao?csv=v2&mes=2025-12` para os dois critérios de um mês. A aba Renovação baixa todos os meses do critério selecionado. No painel municipal, abra uma cidade para conferir a v2 quando houver comparação elegível.
+
+A [taxa proporcional à frota](TAXAS.md) complementa o índice com uma comparação municipal por modelo e perfil econômico e uma validação anual por porte.

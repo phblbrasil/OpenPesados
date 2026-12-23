@@ -1,6 +1,8 @@
+import gzip
+from base64 import b64encode
 from urllib.parse import parse_qs, urlsplit
 
-from openpesados import iprf_v2, validacao
+from openpesados import iprf_v2, taxas, validacao
 from openpesados.postgres import transacao
 from openpesados.servidor import Resposta
 
@@ -13,6 +15,41 @@ class handler(Resposta):
         try:
             with transacao() as db:
                 db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+                if csv == "serie-taxas":
+                    return self.enviar(200, taxas.serie(db), "text/csv", "serie-taxas")
+                if csv in ("taxas", "destaques") or "taxas" in params:
+                    if not mes:
+                        mes = next(iter(taxas.meses(db)), None)
+                    blob = taxas.ler(db, mes)
+                    if not csv:
+                        return self.enviar(
+                            200, b64encode(taxas.bloco(db, mes, blob)).decode()
+                        )
+                    if csv not in ("taxas", "destaques"):
+                        raise ValueError("Relatório inválido")
+                    teste = params.get("teste", ["substituicao"])[0]
+                    modelo = int(params.get("modelo", ["0"])[0])
+                    resultado = taxas.municipais(
+                        iprf_v2.abrir(blob),
+                        teste,
+                        selecionado=modelo,
+                        destaques=csv == "destaques",
+                    )
+                    if len(resultado.encode()) > 4350000:
+                        corpo = gzip.compress(resultado.encode(), mtime=0)
+                        self.send_response(200)
+                        self.send_header("Content-Type", "application/gzip")
+                        self.send_header(
+                            "Content-Disposition",
+                            f'attachment; filename="{csv}-{teste}-{mes}.csv.gz"',
+                        )
+                        self.send_header("Cache-Control", "private, no-store")
+                        self.send_header("Content-Length", str(len(corpo)))
+                        self.end_headers()
+                        return self.wfile.write(corpo)
+                    return self.enviar(
+                        200, resultado, "text/csv", f"{csv}-{teste}-{mes}"
+                    )
                 if csv in ("v2", "pesos"):
                     dados = iprf_v2.painel(db)
                     if not dados:
