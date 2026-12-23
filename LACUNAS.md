@@ -40,9 +40,31 @@ Para replicar a última análise localmente, execute `.venv/bin/python -m openpe
 
 Em 22/12/2026, a comparação de outubro de 2025 com outubro de 2026 usou 1.134 fichas, das quais 1.084 eram elegíveis. As 957 localizadas representam 88,3% das elegíveis. As 127 pendências incluem 105 sem UF e 22 com UF. Os 19 compradores quantificados cobrem 14 modelos. O Axor 2545 S ficou sem amostra e os demais 22 tiveram ao menos uma ficha localizada.
 
-## Coleta orientada pelo IPRF, pelo crescimento e pela idade
+## Como o coletor escolhe as próximas cidades
 
-A cada dia, o [coletor municipal](openpesados/direcionada.py) lê a análise pronta para aquela data e a competência mais recente no Supabase. Ele congela até dez municípios por modelo, alternando as primeiras posições dos modelos antes de passar às seguintes. Para cada modelo intercalamos o [Índice de Potencial de Renovação de Frota](IPRF.md), a lista por volume de cinco anos ou mais e o saldo positivo de 12 meses, nessa ordem. Pulamos pares repetidos e continuamos pelas listas restantes se uma esgotar. A posição vem antes do volume de cada critério. Nos três rankings de coleta, priorizamos até um anúncio e densidade abaixo da referência do modelo. Sem amostra nacional localizada, a coluna de critério exibe `sem_amostra` e não inferimos escassez. A coluna `ranking` mostra qual lista selecionou a cidade. A primeira rodada de 22/12 permaneceu congelada com a regra anterior.
+O [coletor municipal](openpesados/direcionada.py) usa a análise do dia e a competência mais recente disponível no Supabase. Para cada um dos 23 modelos, intercala o [Índice de Potencial de Renovação de Frota](IPRF.md) mensal, o número de veículos com pelo menos cinco anos e o saldo positivo em 12 meses. A lista considera os municípios com pouca oferta segundo o critério de densidade. Sem anúncios localizados do modelo no Brasil, preservamos o rótulo `sem_amostra`. Cada par de modelo e código IBGE entra uma única vez.
+
+A [regra de amostragem](openpesados/alocacao.py) preserva os dez primeiros municípios elegíveis do rodízio, quando disponíveis. Depois seleciona até duas cidades adicionais por região com frota daquele modelo, entre as que tiverem maior pontuação. O limite é de 20 municípios por modelo.
+
+- A primeira vaga adicional se abre quando a região tem menos anúncios que o esperado ou pouca diversidade de origens.
+- A segunda se abre quando o modelo tem volume nacional abaixo da meta ou pouca diversidade nacional. As vagas são independentes.
+- Consideramos baixa diversidade quando há menos de três origens ou uma única origem concentra mais da metade dos anúncios. Usamos a identificação da loja no endereço da ficha quando disponível em Máquinas de Construção, Caminhões e Carretas e Só Caminhões Virtual. Na ausência desse dado, agrupamos por canal. Uma empresa pode aparecer em vários canais e um portal pode agrupar vendedores diferentes.
+
+### Pontuação para coleta
+
+| Componente | Pontos | Cálculo |
+| --- | ---: | --- |
+| Volume do modelo | até 25 | A meta é o maior valor entre cinco e o total de anúncios válidos dos 23 modelos multiplicado pela participação do modelo na frota nacional do recorte. Os pontos são proporcionais à fração que falta para a meta. |
+| Cobertura regional | até 25 | Multiplicamos o número de anúncios do modelo com UF conhecida pela participação da região na frota nacional desse modelo. Pontuamos a fração que falta para essa referência. Sem nenhuma UF conhecida, atribuímos os 25 pontos e deixamos o valor esperado vazio. |
+| Diversidade | até 20 | Dez pontos pela baixa diversidade nacional e dez pela regional. |
+| Ranking municipal do RENAVAM | até 15 | Quinze divididos pela posição original do município no rodízio. |
+| IPRF mensal | até 15 | Multiplicamos o índice por 0,15. Um valor ausente não gera bônus. |
+
+A contagem inclui anúncios sem preço e exclui as divergências, os lotes e as possíveis duplicatas descritos acima. O cálculo usa os valores sem arredondamento e limita os déficits ao intervalo de zero a um. Os pesos são hipóteses operacionais. A pontuação mede prioridade de pesquisa, sem estimar preços, vendas ou uma probabilidade de renovação.
+
+Reordenamos os alvos de cada modelo pela pontuação e alternamos os modelos pela posição final. Agrupamos consultas por portal e filtro. Quando um canal concentra mais da metade das ofertas, priorizamos nele os alvos em que o canal ainda é pouco representado. O estoque da região tem precedência sobre o nacional para identificar essa concentração.
+
+O roteiro fica congelado durante as tentativas do dia. A [simulação](https://openpesados.pedrobrasil.com.br/api/lacunas?csv=simulacao) e os cartões do painel refletem os dados após a coleta e podem mudar na próxima atualização. No CSV, `posicao_rodizio` registra a ordem original, `posicao` indica a ordem final e `reforco` identifica vagas além das dez iniciais. Na transição, uma rodada adicional pode pesquisar novos pares sem substituir a fila original. O campo `rodada` distingue essas consultas na fila. Roteiros anteriores à regra mantêm os campos novos em branco.
 
 A rotina usa o [RENAVAM da Senatran](https://dados.transportes.gov.br/dataset/registro-nacional-de-veiculos-automotores-renavam) e a série de frota por UF, município, marca, modelo e ano. Veja os [82 links iniciais e hashes dos arquivos ZIP](dados/renavam_fontes.csv), de janeiro de 2020 a outubro de 2026.
 

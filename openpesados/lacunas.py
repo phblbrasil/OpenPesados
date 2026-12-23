@@ -9,7 +9,7 @@ from base64 import b64encode
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from . import renovacao
+from . import alocacao, renovacao
 from .amostragem import linhas_dia
 from .geografia import REGIOES
 from .locais_anuncios import anteriores, complementar, ibge, localizar
@@ -141,12 +141,15 @@ def cruzar(dia, meses, modelos, matrizes, amostra, refs):
     localizados = Counter()
     pendentes = defaultdict(Counter)
     vistos = set()
+    elegiveis = []
     for r in sorted(amostra, key=lambda x: (x["fonte"], x["codigo"])):
         chave = (r["fonte"], r["codigo"])
         m = r["modelo"]
         if r["dia"] != dia or m not in modelos or chave in vistos:
             continue
         vistos.add(chave)
+        if r["status"] not in FORA:
+            elegiveis.append(r)
         for nome in (TOTAL, m):
             bruta[nome] += 1
             if r["status"] in FORA:
@@ -199,6 +202,7 @@ def cruzar(dia, meses, modelos, matrizes, amostra, refs):
         "dia": dia,
         "meses": meses,
         "resumo": resumo,
+        "cobertura": alocacao.cobertura(elegiveis),
         "mapa": mapa,
         "linhas": linhas,
         "refs": refs,
@@ -215,7 +219,11 @@ def gerar(db, dia):
     from . import iprf_painel
 
     renovacao.incorporar(d, renovacao.perfis(meses[0], modelos, detalhe, matrizes[0]))
-    return iprf_painel.incorporar(db, d, amostra)
+    iprf_painel.incorporar(db, d, amostra)
+    from .direcionada import alvos
+
+    d["simulacao"] = [[a["modelo"], a["regiao"], a["reforco"]] for a in alvos(d)]
+    return d
 
 
 def compactar(dados):
