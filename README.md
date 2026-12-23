@@ -1,12 +1,83 @@
 # OpenPesados
 
-Projeto colaborativo para construir referências auditáveis de preços de ativos pesados no Brasil. A primeira etapa identifica quais **cavalos mecânicos usados 6x2 e 6x4** pesquisar. Ainda não há uma tabela de preços.
+[Conheça o projeto](https://openpesados.pedrobrasil.com.br/) · [Abra o painel público](https://openpesados.pedrobrasil.com.br/painel) · [Consulte as fontes](https://openpesados.pedrobrasil.com.br/#fontes) · [Como contribuir](#como-contribuir)
 
-## Estoque de frotistas
+O OpenPesados é uma pesquisa independente e colaborativa sobre o mercado brasileiro de caminhões usados. Comparamos anúncios de **23 modelos** com dados de frota para estudar preços pedidos, diferenças regionais e sinais de renovação.
 
-Em 21/12/2026, a [Unidas e a Vamos](FROTISTAS.md) reuniram **1.508 anúncios**. Os portais classificaram 717 como caminhões ou cavalos mecânicos. Desse grupo, 36 ofertas de cinco modelos entraram na amostra do Top 20. Os preços de frotistas ficam fora das medianas do piloto. Consulte a [cobertura por categoria](dados/cobertura_frotistas.csv) e os [modelos confirmados](dados/modelos_frotistas.csv).
+**O preço anunciado é uma oferta do vendedor.** O valor final da negociação pode ser diferente. O projeto ainda não produz uma tabela de preços de venda nem uma avaliação individual de veículos.
 
-## Top 20 nacional de caminhões
+## Por onde começar
+
+| Quero saber | Onde consultar |
+| --- | --- |
+| Quanto estão pedindo por um modelo na minha região? | [Ofertas](https://openpesados.pedrobrasil.com.br/painel#ofertas) e [Análise de preços](https://openpesados.pedrobrasil.com.br/painel#analise) |
+| Quais modelos entraram na pesquisa? | [Top 20](https://openpesados.pedrobrasil.com.br/painel#top20) e [Mercado](https://openpesados.pedrobrasil.com.br/painel#mercado) |
+| O que as frotistas anunciam? | [Estoque de frotistas](https://openpesados.pedrobrasil.com.br/painel#frotistas) |
+| Onde há muitos caminhões registrados e poucas ofertas observadas? | [Cobertura por região e UF](https://openpesados.pedrobrasil.com.br/#cobertura) e [dados por município](https://openpesados.pedrobrasil.com.br/api/lacunas) |
+| Como a frota mudou desde 2020? | [Série mensal do RENAVAM](https://openpesados.pedrobrasil.com.br/api/renavam) e [Renovação](https://openpesados.pedrobrasil.com.br/painel#renovacao) |
+
+O acesso é público, sem login. Os gráficos da home usam a data indicada em cada seção. No painel, selecione o dia da coleta para consultar a oferta observada naquela data.
+
+## De onde vêm os dados
+
+- Com os dados da **Fenabrave**, combinamos os rankings por segmento de janeiro a novembro de 2026 para selecionar os [20 caminhões novos mais emplacados](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/TOP20.md). Acrescentamos o Mercedes-Benz Axor 3344 S, o VW 25.420 e o VW Meteor 29.520 para estudar a oferta de frotas.
+- A [série do RENAVAM](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/RENAVAM.md) da **Senatran** mede o estoque registrado por município, modelo e ano de fabricação. O [perfil econômico municipal](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/TAXAS.md) vem do PIB dos Municípios de 2017 do **IBGE**. A atividade predominante no município pode diferir da atividade do proprietário.
+- Os boletins da **FENAUTO** sobre [transferências de usados](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/transferencias_familias.csv) dão contexto por família de modelos. Uma transferência não informa quanto o comprador pagou.
+- Consultamos **anúncios** de concessionárias, revendas, marketplaces e canais de [frotistas](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/FROTISTAS.md). Um veículo pode aparecer em vários portais. A retirada de um anúncio, por si só, não comprova uma venda.
+
+## Como interpretar os indicadores
+
+No piloto nacional de **preços** de cavalos mecânicos 6×2 e 6×4, agrupamos anúncios pelo dia, modelo, tração e ano-modelo. Após a triagem de quilometragem, exigimos pelo menos cinco ofertas de três ou mais origens. Nenhuma origem pode concentrar mais da metade do grupo. A [metodologia de preços](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/MERCADO.md) explica quais anúncios entram na mediana e por que alguns grupos ficam sem estimativa.
+
+Para medir a **cobertura**, comparamos a distribuição dos anúncios com UF conhecida à distribuição da frota registrada. Uma [lacuna](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/LACUNAS.md) ajuda a orientar novas buscas. Também pode refletir a cobertura dos portais ou a diferença entre o local de registro e o de operação.
+
+O **Índice de Potencial de Renovação de Frota (IPRF)** atribui uma nota experimental de 0 a 100 a cada par de modelo e município com dados suficientes. A [versão 3](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/IPRF_V3.md) considera a repetição de sinais de renovação acima da referência de municípios com perfil econômico semelhante. A nota serve para priorizar investigações. Ela não expressa uma probabilidade de venda. A [validação histórica](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/VALIDACAO.md) permite comparar os resultados com o tamanho da frota.
+
+## Como contribuir
+
+1. **Sugerir uma fonte.** [Abra uma issue](https://github.com/phblbrasil/OpenPesados/issues/new?title=Sugest%C3%A3o%20de%20fonte) com o endereço público, cidade, UF, modelos disponíveis e condições de acesso.
+2. **Corrigir um dado.** [Relate a divergência](https://github.com/phblbrasil/OpenPesados/issues/new?title=Corre%C3%A7%C3%A3o%20de%20dado) com a aba, a data da coleta, o modelo, o valor exibido e uma referência verificável. Para revisar versões, consulte o [catálogo](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/modelos.csv).
+3. **Propor código ou método.** Confira as [issues abertas](https://github.com/phblbrasil/OpenPesados/issues), faça um fork da versão da pesquisa e crie uma branch. Abra um pull request com a hipótese, um teste ou exemplo reproduzível e o impacto esperado. Para propostas estatísticas, informe também o período de validação e a referência usada na comparação.
+
+Use exemplos sintéticos e links públicos. Omita placas, chassis, contatos pessoais, credenciais, anúncios integrais e dados confidenciais de parceiros.
+
+## Como executar a versão pública
+
+O código da home e do painel está na [branch `codex/home-axor`](https://github.com/phblbrasil/OpenPesados/tree/codex/home-axor). Use Python 3.11 ou superior. Para gerar a home com os arquivos agregados do repositório, não é preciso configurar o Supabase.
+
+```sh
+git clone --branch codex/home-axor https://github.com/phblbrasil/OpenPesados.git
+cd OpenPesados
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests
+python -m openpesados.home
+python -m http.server 8000 --bind 127.0.0.1 --directory .local/home
+```
+
+Abra [a home local](http://127.0.0.1:8000/). Os links para o painel nessa versão levam à produção. Para trabalhar com o histórico local ou configurar uma instalação independente, consulte [Histórico](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/HISTORICO.md) e [Vercel e Supabase](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/NUVEM.md).
+
+## Resultados e reprodução do piloto
+
+<details>
+<summary>Ver os levantamentos de dezembro de 2026, as tabelas do piloto e os comandos de coleta</summary>
+
+Os resultados abaixo registram as datas de cada levantamento. Para consultar a coleta mais recente, use o painel.
+
+A [consulta de frota](https://openpesados.pedrobrasil.com.br/#frota) permite explorar os 23 modelos por região, UF, tração e ano de fabricação. O [CSV do Renavam agregado](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/frota_mercado.csv) soma 395.892 veículos mapeados em outubro de 2026. Para gerar a home estática com os agregados publicados, execute `python -m openpesados.home` e abra `.local/home/index.html`.
+
+A [pesquisa sobre o Axor 3344 S 6x4](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/AXOR.md) registra 21 anúncios adicionais em sete fontes. A primeira curva explora a associação entre preço pedido, idade, quilometragem e região em uma única rede. A [metodologia](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/MERCADO.md) explica as restrições e os critérios de seleção.
+
+### Mercado e estatísticas de 23 modelos
+
+O painel combina os vinte modelos selecionados por emplacamentos com o Axor 3344 S, o Volkswagen 25.420 e o Meteor 29.520. Em 21/12/2026 foram verificadas 200 fichas adicionais, com **189 anúncios confirmados em 12 UFs**. Consulte os [critérios de análise](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/MERCADO.md), a [triagem dos três modelos](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/cobertura_complementares.csv) e a [série mensal de novos](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/serie_top20.csv).
+
+### Estoque de frotistas
+
+Em 21/12/2026, a [Unidas e a Vamos](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/FROTISTAS.md) reuniram **1.508 anúncios**. Os portais classificaram 717 como caminhões ou cavalos mecânicos. Desse grupo, 36 ofertas de cinco modelos entraram na amostra do Top 20. Os preços de frotistas ficam fora das medianas do piloto. Consulte a [cobertura por categoria](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/cobertura_frotistas.csv) e os [modelos confirmados](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/modelos_frotistas.csv).
+
+### Top 20 nacional de caminhões
 
 Em 20/12/2026, encontramos **576 anúncios de 19 dos 20 modelos** mais emplacados de janeiro a novembro. A ampliação acrescentou 324 ofertas aos 252 anúncios do piloto. O Axor 2545 S ficou sem oferta confirmada. Os 513 valores exibidos incluem anúncios em revisão. Somente os 112 preços candidatos do piloto seguem para a análise de suficiência.
 
@@ -17,9 +88,9 @@ Em 20/12/2026, encontramos **576 anúncios de 19 dos 20 modelos** mais emplacado
 | Médio | 2 / 2 | 40 | 40 |
 | Leve | 1 / 1 | 13 | 13 |
 
-A [metodologia do Top 20](TOP20.md) explica a diferença entre segmento, tipo de veículo, carroceria e tração. Consulte o [ranking calculado](dados/top20.csv), a [cobertura por modelo](dados/cobertura_top20.csv) e as [categorias dos anúncios](dados/categorias.csv).
+A [metodologia do Top 20](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/TOP20.md) explica a diferença entre segmento, tipo de veículo, carroceria e tração. Consulte o [ranking calculado](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/top20.csv), a [cobertura por modelo](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/cobertura_top20.csv) e as [categorias dos anúncios](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/categorias.csv).
 
-## Como escolhemos os quatro cavalos mecânicos do piloto?
+### Como escolhemos os quatro cavalos mecânicos do piloto?
 
 Selecionamos os três primeiros modelos do ranking de pesados com versões mapeadas no recorte. A quarta vaga vai para a maior frota mapeada entre os demais modelos do top 10. Essa regra traz o **FH 460** para a amostra. Ele foi o segundo mais emplacado em 2025 e aparece em oitavo no acumulado até novembro de 2026.
 
@@ -34,11 +105,11 @@ Os emplacamentos da [Fenabrave, p. 40](https://www.fenabrave.org.br/portal/files
 
 A [FENAUTO](https://www.fenauto.org.br/news/venda-de-usados-supera-173-milhoes-e-se-aproxima-de-novo-recorde) registrou 2.603 transferências da família Volvo FH em novembro de 2026, líder entre comerciais pesados usados. A publicação não separa potências nem trações.
 
-Para comparar preços anunciados e valores declarados nas vendas, preparamos [pedidos de acesso à informação](pedidos-lai/README.md) para a Senatran e os Detrans de SP, PR e MG. Acompanhe os textos, os canais oficiais e os prazos de resposta.
+Para comparar preços anunciados e valores declarados nas vendas, preparamos [pedidos de acesso à informação](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/pedidos-lai/README.md) para a Senatran e os Detrans de SP, PR e MG. Acompanhe os textos, os canais oficiais e os prazos de resposta.
 
-## Base histórica de anúncios do piloto
+### Base histórica de anúncios do piloto
 
-Em 20/12/2026, a coleta passou a cobrir **252 anúncios em 22 fontes**. Na [fase 2](FASE2.md) iniciamos a análise de preços pedidos por modelo, tração e ano-modelo. Encontramos 30 anúncios de DAF XF 530 6x2 e 15 preços candidatos. A concentração em uma loja ainda impede calcular uma mediana para esse recorte.
+Em 20/12/2026, a coleta passou a cobrir **252 anúncios em 22 fontes**. Na [fase 2](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/FASE2.md) iniciamos a análise de preços pedidos por modelo, tração e ano-modelo. Encontramos 30 anúncios de DAF XF 530 6x2 e 15 preços candidatos. A concentração em uma loja ainda impede calcular uma mediana para esse recorte.
 
 | Canal | Fontes | Anúncios | Preços candidatos | Sem preço | Em revisão |
 |---|---:|---:|---:|---:|---:|
@@ -47,15 +118,15 @@ Em 20/12/2026, a coleta passou a cobrir **252 anúncios em 22 fontes**. Na [fase
 | Marketplaces | 3 | 144 | 61 | 19 | 64 |
 | **Total** | **22** | **252** | **112** | **42** | **98** |
 
-Os CSVs de [cobertura por configuração](dados/cobertura_ofertas.csv) e [cobertura por região e UF](dados/cobertura_uf.csv) mostram o alcance da coleta. Há 144 anúncios com UF explícita em 15 unidades da Federação, nas cinco regiões. Quatro pares foram sinalizados como possíveis duplicatas.
+Os CSVs de [cobertura por configuração](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/cobertura_ofertas.csv) e [cobertura por região e UF](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/cobertura_uf.csv) mostram o alcance da coleta. Há 144 anúncios com UF explícita em 15 unidades da Federação, nas cinco regiões. Quatro pares foram sinalizados como possíveis duplicatas.
 
-A série de 2026 reúne [emplacamentos mensais e acumulados](dados/emplacamentos.csv), [transferências da família Volvo FH](dados/transferencias_fh.csv) e [datas de publicação recuperadas](dados/publicacoes_2026.csv). A diferença no número de ofertas entre os dias 19 e 20 resulta da expansão das fontes. As datas de publicação não comprovam preços anteriores.
+A série de 2026 reúne [emplacamentos mensais e acumulados](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/emplacamentos.csv), [transferências por família](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/transferencias_familias.csv) e [datas de publicação recuperadas](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/publicacoes_2026.csv). A diferença no número de ofertas entre os dias 19 e 20 resulta da expansão das fontes. As datas de publicação não comprovam preços anteriores.
 
-O [histórico de ofertas](HISTORICO.md) acompanha ofertas, preços, ausências e possíveis republicações. A [instalação em nuvem](NUVEM.md) usa Supabase e Vercel com acesso restrito. A versão local gera `.local/relatorios/painel.html` e funciona sem servidor.
+O [histórico de ofertas](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/HISTORICO.md) acompanha ofertas, preços, ausências e possíveis republicações. A [instalação em nuvem](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/NUVEM.md) usa Supabase e Vercel. O painel é público e as rotinas de coleta exigem autenticação. A versão local gera `.local/relatorios/painel.html` e funciona sem servidor.
 
-Veja a [metodologia e as limitações](METODOLOGIA.md), o [recorte selecionado](dados/piloto.csv), o [ranking de novos](dados/emplacamentos.csv), as [transferências de usados](dados/transferencias.csv) e a frota [nacional](dados/frota.csv) e [por UF](dados/frota_uf.csv).
+Veja a [metodologia e as limitações](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/METODOLOGIA.md), o [recorte selecionado](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/piloto.csv), o [ranking de novos](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/emplacamentos.csv), as [transferências de usados](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/transferencias.csv) e a frota [nacional](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/frota.csv) e [por UF](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/frota_uf.csv).
 
-## Como reproduzir
+### Como reproduzir o piloto
 
 Use Python 3.11 ou superior e execute na raiz. Para extrair as tabelas dos boletins, instale também o comando `pdftotext` do Poppler (pacote `poppler-utils` no Debian e Ubuntu).
 
@@ -78,6 +149,7 @@ python -m openpesados.piloto
 python -m openpesados.historico coletar
 python -m openpesados.top20
 python -m openpesados.inventario
+python -m openpesados.complementares
 # Opcional. Levantamento de datas de publicação em 2026
 python -m openpesados.publicacoes
 
@@ -85,15 +157,9 @@ python -m openpesados.publicacoes
 python -m openpesados.cobertura
 ```
 
-O módulo de frota baixa cerca de 137 MB na primeira execução e lê o ZIP em fluxo. O arquivo de publicações é separado da coleta diária. Os documentos ficam em `.local/fontes/`. As ofertas ficam no banco SQLite `.local/openpesados.sqlite3`, fora do Git. Cada fonte já consultada com sucesso no dia é reutilizada. Veja como [importar arquivos antigos, agendar a rotina e consultar o banco](HISTORICO.md).
+O módulo de frota baixa cerca de 137 MB na primeira execução e lê o ZIP em fluxo. O arquivo de publicações é separado da coleta diária. Os documentos ficam em `.local/fontes/`. As ofertas ficam no banco SQLite `.local/openpesados.sqlite3`, fora do Git. Cada fonte já consultada com sucesso no dia é reutilizada. Veja como [importar arquivos antigos, agendar a rotina e consultar o banco](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/HISTORICO.md).
 
-## Como contribuir
-
-1. **Mercado e engenharia** — revise as descrições do [catálogo](dados/modelos.csv) com fichas de fabricantes. Para incluir uma versão, apresente a descrição do registro e a evidência de que se trata de um cavalo 6x2 ou 6x4.
-2. **Dados e desenvolvimento** — proponha uma fonte com condições de uso verificadas, exemplos sintéticos e testes de anúncios incompletos ou duplicados. Procure ofertas de XF 530 e FH 540 6x2 com ano, km, tração e preço verificáveis.
-3. **Estatística** — proponha critérios de suficiência por modelo, tração, ano, região e diversidade de vendedores. Mostre como validar os preços contra transações independentes.
-
-Abra uma issue ou um pull request descrevendo a hipótese, a fonte e o impacto nos resultados. Não anexe contatos, placas, chassis, anúncios integrais nem dados confidenciais de parceiros.
+</details>
 
 ## Licença
 
