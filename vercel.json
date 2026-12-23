@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "python3 -m openpesados.chromium",
+  "buildCommand": "python3 -m openpesados.home --public && python3 -m openpesados.chromium",
   "outputDirectory": "public",
   "regions": ["gru1"],
   "functions": {
@@ -24,7 +24,7 @@
     }
   },
   "rewrites": [
-    {"source": "/", "destination": "/api/painel"}
+    {"source": "/painel", "destination": "/api/painel"}
   ],
   "crons": [
     {"path": "/api/coletas/municipios", "schedule": "0,10,20,30,40,50 20 * * *"},

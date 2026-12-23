@@ -142,7 +142,7 @@
 <header>
   <div class="topo">
     <div class="limite barra">
-      <a class="linkHome" href="https://openpesados-brasil.vercel.app/" aria-label="Página pública do OpenPesados"><img class="marca" src="__MARCA__" width="196" height="30" alt="OpenPesados"></a>
+      <a class="linkHome" href="https://openpesados.pedrobrasil.com.br/" aria-label="Página pública do OpenPesados"><img class="marca" src="__MARCA__" width="196" height="30" alt="OpenPesados"></a>
       <nav class="abas" aria-label="Seções">
         <a href="#ofertas"><svg aria-hidden="true"><use href="#lista"/></svg>Ofertas</a>
         <a href="#frotistas"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 17V6h12v11M14 10h4l4 5v2h-2M2 17h2m4 0h8"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/></svg>Frotistas</a>
@@ -434,6 +434,7 @@ __RENOVACAO__
 </div>
 <footer>
   <span><svg aria-hidden="true"><use href="#banco"/></svg>OpenPesados · __BASE__</span>
+  <a href="https://openpesados.pedrobrasil.com.br/#participar">Como contribuir no GitHub</a>
   <button class="link" data-abrir="exportacoes" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#baixar"/></svg>Relatórios em CSV</button>
   <button class="link" id="topo">Voltar ao topo ↑</button>
 </footer>
@@ -1240,7 +1241,7 @@ if(dados.diaServidor){
  el('dia').onchange=()=>{
    const params=new URLSearchParams({dia:el('dia').value});
    if(location.hash==='#mercado')params.set('modelo',el('mercadoModelo').value);
-   location.assign('/?'+params+location.hash);
+   location.assign(location.pathname+'?'+params+location.hash);
  };
 }
 el('limpar').onclick=()=>{for(const k of [...campos,'triagem']) el(k).value='';render()};

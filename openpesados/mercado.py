@@ -4,8 +4,6 @@ import re
 import subprocess
 from pathlib import Path
 
-from bs4 import BeautifulSoup
-
 from .fontes import documento, salvar
 
 FENABRAVE = "https://www.fenabrave.org.br/portal/files/"
@@ -119,6 +117,8 @@ def ler_segmento(tabela, periodo, total):
 
 
 def transferencias(html):
+    from bs4 import BeautifulSoup
+
     soup = BeautifulSoup(html, "html.parser")
     titulo = next(
         (
@@ -167,6 +167,8 @@ BOLETINS_USADOS = [
 
 def familias(html, mes):
     """Somente famílias com contagem explícita. Conferir competência e data do boletim."""
+    from bs4 import BeautifulSoup
+
     texto = " ".join(
         " ".join(BeautifulSoup(html, "html.parser").stripped_strings).split()
     )

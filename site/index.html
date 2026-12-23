@@ -6,6 +6,15 @@
   <meta name="theme-color" content="#081f34">
   <meta name="description" content="Pesquisa aberta sobre o mercado de caminhões usados no Brasil. Conheça os dados, a metodologia e as formas de participar do OpenPesados.">
   <title>OpenPesados | Mercado de caminhões usados no Brasil</title>
+  <link rel="canonical" href="https://openpesados.pedrobrasil.com.br/">
+  <script>
+    // Links compartilhados antes de o painel ganhar uma rota própria.
+    const abasAntigas = ["#ofertas", "#frotistas", "#top20", "#analise", "#mercado", "#renovacao"];
+    const consulta = new URLSearchParams(location.search);
+    if (abasAntigas.includes(location.hash) || consulta.has("dia") || consulta.has("csv") || consulta.has("modelo")) {
+      location.replace("__PAINEL__" + location.search + location.hash);
+    }
+  </script>
   <link rel="icon" href="marca/icone.svg">
   <link rel="preload" href="marca/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="estilo.css">
@@ -17,9 +26,13 @@
   <div class="largura topo">
     <a class="logo" href="#inicio"><img alt="OpenPesados" width="196" height="30" src="marca/openpesados-inversa.svg"></a>
     <nav aria-label="Navegação principal">
-      <a href="#projeto">O projeto</a><a href="#dados">Dados</a><a href="#frota">Frota</a><a href="#cobertura">Cobertura</a><a href="#metodo">Metodologia</a><a href="#participar">Como contribuir</a>
+      <a href="#projeto">O projeto</a>
+      <a href="#metodo">Metodologia</a>
+      <a href="#fontes">Fontes</a>
+      <a href="#dados">Dados</a>
+      <a href="#participar">Como contribuir</a>
     </nav>
-    <a class="acesso" href="https://openpesados.vercel.app/#mercado"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Painel privado</a>
+    <a class="acesso" href="__PAINEL__">Abrir painel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16v-4m6 4V4m6 12V8"/></svg></a>
   </div>
 </header>
 <main id="principal">
@@ -27,11 +40,11 @@
     <div class="largura chamada">
       <div>
         <p class="etiqueta">Pesquisa aberta · Brasil</p>
-        <h1>Quanto vale um<br>caminhão <em>usado?</em></h1>
-        <p class="entrada">O OpenPesados reúne anúncios e dados públicos para estudar como o ano, a quilometragem e a região influenciam o preço pedido por um caminhão.</p>
+        <h1>Quanto pedem por <em>um caminhão usado?</em></h1>
+        <p class="entrada">O OpenPesados cruza anúncios de 23 modelos com dados da frota brasileira. Nossa pesquisa é aberta e colaborativa. Estudamos como os preços pedidos variam com o ano, a quilometragem e a região.</p>
         <div class="acoes">
-          <a class="botao" href="#dados">Explorar os dados <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-          <a class="texto" href="#participar">Participar do projeto</a>
+          <a class="botao" href="__PAINEL__#mercado">Explorar o mercado <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a class="texto" href="#participar">Colaborar pelo GitHub</a>
         </div>
       </div>
       <figure>
@@ -42,11 +55,72 @@
   </section>
   <div class="aviso"><div class="largura nota">
     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>
-    <p><strong>Projeto em desenvolvimento.</strong> Os preços observados são pedidos pelos vendedores. Ainda não há uma tabela de valores de venda.</p>
+    <p><strong>Preço pedido é o valor do anúncio.</strong> A negociação pode terminar em outro valor. A pesquisa ainda não oferece uma tabela de preços de venda.</p>
   </div></div>
+  <section class="largura secao" id="metodo">
+    <p class="etiqueta">Metodologia</p>
+    <h2>Como comparamos os preços?</h2>
+    <div class="passos">
+      <div>
+        <span>01</span><h3>Identificamos o caminhão</h3>
+        <p>Conferimos a versão, a tração e o ano-modelo na ficha do anúncio. Por exemplo, se a ficha diz apenas “Axor 3344”, precisamos de mais evidências para classificá-lo como 3344 S 6×4.</p>
+        <a href="__PAINEL__#ofertas">Consultar as ofertas</a>
+      </div>
+      <div>
+        <span>02</span><h3>Filtramos os anúncios</h3>
+        <p>No piloto de cavalos mecânicos 6×2 e 6×4, agrupamos ofertas do mesmo dia, modelo, tração e ano-modelo. Excluímos quilometragens repetidas no grupo. Um caminhão ainda pode aparecer em vários portais.</p>
+        <a href="https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/MERCADO.md">Ler os critérios de análise</a>
+      </div>
+      <div>
+        <span>03</span><h3>Calculamos a mediana</h3>
+        <p>A mediana nacional do piloto exige pelo menos cinco ofertas de três ou mais origens. Nenhuma pode responder por mais da metade da amostra. Sem essa diversidade, mostramos o motivo da insuficiência.</p>
+        <a href="__PAINEL__#analise">Ver a análise de preços</a>
+      </div>
+    </div>
+    <aside class="exemplo" aria-label="Exemplo de mediana">
+      <div><h3>Como ler a mediana</h3><p>Com cinco preços em ordem, o terceiro é a mediana. Neste exemplo fictício, duas ofertas ficam abaixo de R$ 360 mil e duas ficam acima.</p></div>
+      <div><p>Preços ilustrativos em milhares de reais</p>
+        <ol><li>320</li><li>345</li><li><strong>360</strong></li><li>380</li><li>450</li></ol>
+      </div>
+    </aside>
+  </section>
+  <section class="processo" id="fontes">
+    <div class="largura secao">
+      <p class="etiqueta">Fontes de dados</p>
+      <h2>De onde vêm os números?</h2>
+      <dl class="origens">
+        <div>
+          <dt><a href="https://www.fenabrave.org.br/portal/files/2026_11_02.pdf#page=39">Fenabrave · Emplacamentos</a></dt>
+          <dd>Com os rankings de caminhões novos por segmento, montamos o <a href="#dados">Top 20 nacional</a> que orienta a busca por usados.</dd>
+        </div>
+        <div>
+          <dt><a href="https://dados.transportes.gov.br/dataset/registro-nacional-de-veiculos-automotores-renavam">Senatran · RENAVAM</a></dt>
+          <dd>A série mensal desde 2020 informa a <a href="#frota">frota registrada</a> por município, modelo e ano de fabricação. Um caminhão pode trabalhar longe de onde foi registrado.</dd>
+        </div>
+        <div>
+          <dt><a href="https://www.fenauto.org.br/news/venda-de-usados-supera-173-milhoes-e-se-aproxima-de-novo-recorde">FENAUTO · Transferências</a></dt>
+          <dd>Os boletins de usados ajudam a acompanhar a movimentação por família de modelos. Uma transferência não revela o preço pago nem permite separar todas as versões.</dd>
+        </div>
+        <div>
+          <dt><a href="https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/TAXAS.md">IBGE · Perfil econômico</a></dt>
+          <dd>Usamos a atividade com maior valor adicionado no PIB municipal de 2017 para agrupar municípios. O perfil pode ter mudado e não identifica o setor do proprietário do caminhão.</dd>
+        </div>
+        <div>
+          <dt><a href="__PAINEL__#frotistas">Portais, revendas e frotistas</a></dt>
+          <dd>Consultamos anúncios de concessionárias, marketplaces e canais como <a href="https://seminovospesados.unidas.com.br/">Unidas</a> e <a href="https://vamos.com.br/seminovos-vamos">Vamos</a>. A oferta observada depende da data e da <a href="#cobertura">cobertura regional</a>. A retirada de um anúncio não confirma a venda.</dd>
+        </div>
+      </dl>
+      <div class="indice">
+        <h3>Onde há sinais de renovação de frota?</h3>
+        <p>O <strong>Índice de Potencial de Renovação de Frota (IPRF)</strong> atribui uma nota experimental de 0 a 100 por modelo e município. A versão 3 compara cada município com outros de perfil econômico semelhante e verifica se ele ficou acima da referência de renovação em mais de um ano.</p>
+        <p>Usamos a nota para investigar possíveis trocas de veículos. Transferências e baixas também alteram a frota. A nota não representa a probabilidade de venda.</p>
+        <div class="atalhos"><a href="__PAINEL__#renovacao">Explorar o IPRF</a><a href="https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/IPRF_V3.md">Conferir a validação histórica</a></div>
+      </div>
+    </div>
+  </section>
   <section class="largura secao dados" id="dados">
     <div>
-      <p class="etiqueta">Amostra de pesquisa</p>
+      <p class="etiqueta">Dados da pesquisa · 23 modelos</p>
       <h2>Como escolhemos os caminhões?</h2>
       <p>Começamos pelos 20 modelos com mais emplacamentos de novos no país entre janeiro e novembro de 2026. Esse ranking orienta a busca por anúncios de usados.</p>
       <p>Também incluímos três modelos frequentes nas frotas pesquisadas. São o Mercedes-Benz Axor 3344 S, o VW 25.420 e o VW Meteor 29.520.</p>
@@ -68,7 +142,7 @@
   <section id="frota" class="largura secao">
     <p class="etiqueta">Renavam · Outubro de 2026</p>
     <div class="cabFrota">
-      <h2>Onde estão os caminhões?</h2>
+      <h2>Onde os caminhões estão registrados?</h2>
       <label>Modelo<select id="modeloFrota"></select></label>
     </div>
     __DISTRIBUICAO__
@@ -84,31 +158,34 @@
       <a href="amostra_uf.csv" download>Baixar por UF em CSV</a>
     </div>
   </section>
-  <section class="processo" id="metodo">
+  <section class="processo" id="participar">
     <div class="largura secao">
-      <p class="etiqueta">Metodologia</p>
-      <h2>Do anúncio à comparação</h2>
+      <p class="etiqueta">Colaboração pelo GitHub</p>
+      <h2>Como você pode contribuir?</h2>
+      <p>Você pode começar sem escrever código. Quem conhece um modelo ou uma região ajuda a encontrar erros que os filtros deixam passar.</p>
       <div class="passos">
-        <div><span>01</span><h3>Identificar a versão</h3><p>Conferimos a ficha do veículo, o ano-modelo e a tração. Um Axor 3344 anunciado sem o sufixo S fica separado do 3344 S 6x4.</p></div>
-        <div><span>02</span><h3>Verificar a amostra</h3><p>Cruzamos as informações da vitrine e da ficha. Sinalizamos valores divergentes, possíveis duplicatas e quilometragens atípicas.</p></div>
-        <div><span>03</span><h3>Estudar os preços</h3><p>Comparamos grupos equivalentes e medimos a concentração por vendedor. Testamos como o preço pedido varia com a idade, o uso e a localização.</p></div>
+        <div>
+          <span>01</span><h3>Indique uma fonte</h3>
+          <p>Conhece uma revenda regional ou um canal de venda de frota? Abra uma issue com o link público, a cidade, a UF e os modelos disponíveis.</p>
+          <a href="https://github.com/phblbrasil/OpenPesados/issues/new?title=Sugest%C3%A3o+de+fonte+%E2%80%93+&amp;body=Link+p%C3%BAblico%3A+%0ACidade+e+UF%3A+%0AModelos%3A+">Sugerir uma fonte</a>
+        </div>
+        <div>
+          <span>02</span><h3>Corrija um dado</h3>
+          <p>Encontrou uma tração incorreta ou uma divergência de preço? Informe a aba, a data da coleta, o modelo, o que aparece e a referência que sustenta a correção.</p>
+          <a href="https://github.com/phblbrasil/OpenPesados/issues/new?title=Corre%C3%A7%C3%A3o+de+dado+%E2%80%93+&amp;body=Aba+e+data%3A+%0AModelo%3A+%0AValor+exibido%3A+%0ACorre%C3%A7%C3%A3o+proposta%3A+%0AFonte+p%C3%BAblica%3A+">Relatar uma divergência</a>
+        </div>
+        <div>
+          <span>03</span><h3>Melhore o método ou o código</h3>
+          <p>Faça um fork, crie uma branch para sua proposta e abra um pull request. Inclua um teste ou um exemplo reproduzível e explique o efeito da mudança nos resultados.</p>
+          <a href="https://github.com/phblbrasil/OpenPesados/tree/codex/home-axor">Ver o código da pesquisa</a>
+        </div>
       </div>
-      <a href="https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/METODOLOGIA.md">Ler a metodologia completa <span aria-hidden="true">↗</span></a>
-    </div>
-  </section>
-  <section class="largura secao colaborar" id="participar">
-    <div>
-      <p class="etiqueta">Construção colaborativa</p>
-      <h2>Ajude a melhorar a pesquisa</h2>
-      <p>Quem trabalha com caminhões pode revisar versões e indicar fontes. Pesquisadores podem testar as hipóteses. Desenvolvedores podem melhorar os coletores e os testes.</p>
-      <a class="botao" href="https://github.com/phblbrasil/OpenPesados/tree/codex/home-axor">Ver projeto no GitHub <span aria-hidden="true">↗</span></a>
-    </div>
-    <div class="fontes">
-      <h3>O que está disponível?</h3>
-      <p>Publicamos o código, o método e os dados agregados. As ofertas individuais ficam no ambiente privado da pesquisa.</p>
-      <a href="https://github.com/phblbrasil/OpenPesados/tree/codex/home-axor/dados">Dados agregados <span aria-hidden="true">↗</span></a>
-      <a href="https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/MERCADO.md">Estatísticas e limitações <span aria-hidden="true">↗</span></a>
-      <a href="https://github.com/phblbrasil/OpenPesados/issues">Sugerir fontes ou correções <span aria-hidden="true">↗</span></a>
+      <p class="cuidado">As discussões são públicas. Omita placas, chassis, contatos pessoais e credenciais. Compartilhe links em vez de copiar anúncios inteiros.</p>
+      <div class="atalhos">
+        <a class="botao" href="https://github.com/phblbrasil/OpenPesados">OpenPesados no GitHub <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/phblbrasil/OpenPesados/issues">Ver discussões e tarefas</a>
+        <a href="https://github.com/phblbrasil/OpenPesados/tree/codex/home-axor/dados">Consultar os dados agregados</a>
+      </div>
     </div>
   </section>
 </main>

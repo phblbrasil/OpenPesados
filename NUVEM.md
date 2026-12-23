@@ -1,6 +1,6 @@
 # OpenPesados na Vercel e no Supabase
 
-A instalação em nuvem usa o PostgreSQL do Supabase como fonte do histórico. A Vercel serve o painel privado e executa os coletores. A [versão SQLite](HISTORICO.md) pode funcionar de forma independente ou como cópia local. Use um único coletor principal.
+A instalação em nuvem usa o PostgreSQL do Supabase como fonte do histórico. A Vercel serve a home e o painel públicos e executa os coletores autenticados. A [versão SQLite](HISTORICO.md) pode funcionar de forma independente ou como cópia local. Use um único coletor principal.
 
 [Série municipal do RENAVAM e atualização diária](RENAVAM.md)
 
@@ -42,7 +42,8 @@ Faça o deploy de produção com `vercel deploy --prod` a partir da raiz vincula
 
 | Rota | Uso |
 |---|---|
-| `/` | Exibe a data mais recente. A seleção de outro dia consulta o servidor |
+| `/` | Apresenta a pesquisa com gráficos e arquivos agregados gerados no build |
+| `/painel` | Exibe a data mais recente. A seleção de outro dia consulta o servidor |
 | `/api/painel?csv=historico` | Exporta o histórico completo em CSV. O seletor aceita apenas a lista de relatórios definida no código |
 | `/api/fichas` | Verifica fichas pendentes dos modelos complementares com autorização do Cron |
 | `/api/painel?csv=complementares&dia=2026-12-21` | Conferências concluídas, inclusive divergências |
@@ -66,7 +67,7 @@ Faça o deploy de produção com `vercel deploy --prod` a partir da raiz vincula
 
 A [migração adicional](supabase/migrations/20261221000300_axor.sql) cria as tabelas privadas `buscas_axor` e `ofertas_axor` e a visão `amostra_geral`. O coletor roda às 9h40 de Brasília e retoma fontes pendentes às 9h50. Uma busca concluída com zero resultados é diferente de uma falha de acesso. Para uma base local independente, use `python -m openpesados.axor`. O SQLite passa à versão 6.
 
-A home pública é um projeto estático separado. Gere `.local/home` com `python -m openpesados.home` e publique somente o conteúdo gerado em uma pasta vazia. O projeto do painel conserva a autenticação para todas as rotas.
+O build executa `python3 -m openpesados.home --public` para gerar a home estática em `public/` antes de preparar o Chromium. Os links antigos como `/#mercado` continuam apontando para a aba correspondente em `/painel`. Para gerar a versão independente em `.local/home`, execute `python -m openpesados.home`. Essa versão aponta para o painel de produção. Na implantação pública, os relatórios expostos pela API de leitura também são públicos. Não inclua informações sigilosas nesses relatórios.
 
 O [agendamento](vercel.json) está em UTC. O [Top 20](TOP20.md) roda das 8h às 8h50 de Brasília em seis janelas a cada dez minutos. Cada domínio processa seus filtros em série. A rotina deixa de iniciar buscas após 165 segundos e interrompe buscas longas antes de iniciar outra requisição após 200 segundos. Uma busca interrompida continua pendente. Consulte `buscas_top20.csv` para conferir sucessos e falhas. Para uma retomada manual no mesmo dia, use `python -m openpesados.top20 --supabase`.
 
@@ -101,7 +102,7 @@ python -m openpesados.amostragem --dia 2026-12-21
 python -m openpesados.home
 ```
 
-Sem `--dia`, a exportação usa o último dia com anúncios. Confira a data e os dois CSVs agregados antes de publicar o diretório estático no projeto público. O Cron atualiza o banco privado. A home mantém a data da última exportação publicada.
+Sem `--dia`, a exportação usa o último dia com anúncios. Confira a data e os dois CSVs agregados antes de publicar a home. O Cron atualiza o banco privado. A home mantém a data da última exportação publicada.
 
 ## UF da oferta e catálogos do Norte e Nordeste
 

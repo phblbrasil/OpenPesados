@@ -1,5 +1,6 @@
 """Gera a home pública usando somente os arquivos indicados abaixo."""
 
+import argparse
 import json
 from shutil import copyfile
 
@@ -35,7 +36,7 @@ def modelos_publicos():
     }
 
 
-def gerar(destino):
+def gerar(destino, *, painel="https://openpesados.pedrobrasil.com.br/painel"):
     site = RAIZ / "site"
     (destino / "marca").mkdir(parents=True, exist_ok=True)
     for nome in MARCA:
@@ -49,6 +50,7 @@ def gerar(destino):
     ):
         copyfile(DADOS / nome, destino / nome)
     html = (site / "index.html").read_text(encoding="utf-8")
+    html = html.replace("__PAINEL__", painel)
     html = html.replace("__COBERTURA_REGIONAL__", cobertura_regional())
     (destino / "index.html").write_text(
         html.replace("__DISTRIBUICAO__", distribuicao()), encoding="utf-8"
@@ -69,4 +71,9 @@ def gerar(destino):
 
 
 if __name__ == "__main__":
-    gerar(RAIZ / ".local" / "home")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--public", action="store_true", help="Gerar junto ao painel na Vercel")
+    if parser.parse_args().public:
+        gerar(RAIZ / "public", painel="/painel")
+    else:
+        gerar(RAIZ / ".local" / "home")
