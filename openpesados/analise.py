@@ -40,7 +40,12 @@ def origem(r):
     return r["fonte"]
 
 
-def resumir(linhas):
+MIN_OFERTAS = 5
+MIN_ORIGENS = 3
+
+
+def grupos_piloto(linhas):
+    """Fixar as exclusões antes de comparar cenários de cobertura."""
     grupos = defaultdict(list)
     for r in linhas:
         if r["status"] != "candidato" or r["tipo_ano"] != "modelo" or not r["km"]:
@@ -49,18 +54,27 @@ def resumir(linhas):
             continue
         chave = (r["dia"], r["modelo"], r["tracao"], int(r["ano_informado"]))
         grupos[chave].append(r)
-    resultado = []
-    for (dia, modelo, eixos, ano), itens in sorted(grupos.items()):
+    for chave, itens in sorted(grupos.items()):
         kms = Counter(int(r["km"]) for r in itens)
         unicos = [r for r in itens if kms[int(r["km"])] == 1]
+        yield chave, unicos, len(itens) - len(unicos)
+
+
+def motivo_insuficiencia(n, blocos):
+    if n < MIN_OFERTAS:
+        return f"Menos de {MIN_OFERTAS} ofertas"
+    if len(blocos) < MIN_ORIGENS or 2 * max(blocos.values(), default=0) > n:
+        return "Origem concentrada"
+    return ""
+
+
+def resumir(linhas):
+    resultado = []
+    for (dia, modelo, eixos, ano), unicos, excluidas in grupos_piloto(linhas):
         blocos = Counter(origem(r) for r in unicos)
         n = len(unicos)
         maior = max(blocos.values(), default=0)
-        motivo = ""
-        if n < 5:
-            motivo = "Menos de 5 ofertas"
-        elif len(blocos) < 3 or 2 * maior > n:
-            motivo = "Origem concentrada"
+        motivo = motivo_insuficiencia(n, blocos)
         q1 = q2 = q3 = km_mediana = None
         if not motivo:
             valores = [float(r["preco_anunciado_brl"]) for r in unicos]
@@ -74,7 +88,7 @@ def resumir(linhas):
                 "tracao": eixos,
                 "ano": ano,
                 "ofertas": n,
-                "excluidas": len(itens) - n,
+                "excluidas": excluidas,
                 "origens": len(blocos),
                 "maior_origem": maior,
                 "km_mediana": km_mediana,
