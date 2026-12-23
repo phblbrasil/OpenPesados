@@ -84,6 +84,23 @@ Aplique as migrações com `.venv/bin/python -m openpesados.postgres migrar`. Pa
 
 Em 22/12/2026 foram selecionadas 230 combinações em 116 municípios de 24 UFs. A rodada concluiu 111 consultas agrupadas, com cinco filtros municipais adicionais indisponíveis. Entraram 56 anúncios de dez modelos em 16 municípios. Uma divergência de tipo excluiu uma ficha do indicador de oferta. As 14 pistas comerciais ficaram em revisão.
 
+## Revendas do Norte e Nordeste
+
+A [triagem regional](openpesados/revendas_regionais.py) procura Mercedes-Benz Axor 2545 S 6x2, Mercedes-Benz Accelo 1117, Volkswagen 18.260 e Scania R 560. A fila municipal ordena os modelos. Cada catálogo é consultado uma vez por dia após uma leitura bem-sucedida, independentemente da quantidade de municípios. A rotina usa as janelas existentes de 17h a 17h50, no horário de Brasília, e respeita as restrições de acesso por fonte.
+
+| Fonte | Abrangência comercial | Cartões lidos em 23/12/2026 | Observação |
+| --- | --- | ---: | --- |
+| [Fendaw](https://fendawcaminhoes.com.br/estoque) | Araguaína, TO | 45 | Excluímos dois implementos do total e identificamos 26 cartões marcados como vendidos entre os 45 veículos. |
+| [Aragão](https://www.aragaocaminhoes.com.br/estoque/) | Fortaleza, CE | 69 | Foram quatro páginas. A contagem inclui somente a categoria de caminhões do site. |
+| [Renatruck](https://renatruckcaminhoes.com/) | RN, PE, PB e CE | 27 | Intermediação regional. O estoque pode misturar veículos de várias UFs. |
+| [Rezende](https://www.rezendecaminhoes.com.br/seminovos) | Manaus, AM e Boa Vista, RR | 0 | A página informou estoque vazio. Ainda não foi possível validar o formato de uma ficha real. |
+
+Os 141 cartões são registros de vitrine. Nenhum passou pela identificação dos quatro modelos no teste de 23/12. Essa observação vale apenas para as fontes e a data indicadas. Uma falha de carregamento ou de paginação fica registrada como falha da consulta.
+
+Quando há correspondência, conferimos a ficha, a situação de venda e as trações declaradas. Um Axor 2545 S sem tração explícita exige confirmação do 6x2. Uma tração incompatível elimina o candidato. O endereço comercial da revenda não determina o município do caminhão.
+
+O [CSV de buscas](https://openpesados.pedrobrasil.com.br/api/lacunas?csv=buscas) registra as páginas, os cartões e os avisos. As correspondências entram como pistas no [CSV de resultados](https://openpesados.pedrobrasil.com.br/api/lacunas?csv=resultados) e exigem confirmação de localização e condições antes da inclusão na amostra de preços. Os [testes](tests/test_revendas_regionais.py) usam exemplos sintéticos e não dependem das vitrines ao vivo.
+
 ## Idade e potencial de renovação
 
 A [rotina de renovação](openpesados/renovacao.py) lê a distribuição de fabricação da última competência do RENAVAM no Supabase. Calculamos a idade aproximada em anos pela diferença entre o ano da competência e o de fabricação no CRV, ponderada pela quantidade em cada linha. O processamento concilia a soma com a matriz municipal de cada modelo e exclui registros sem UF. A idade média e as proporções consideram apenas anos válidos. O recorte adota 2000 como limite inferior de qualidade para estes 23 modelos e descarta anos posteriores à competência. Em outubro de 2026, dos 387.802 veículos localizados, 301 estavam sem ano e um Atego 2429 tinha o ano atípico de 1973. Os 302 permanecem no estoque.
