@@ -13,6 +13,10 @@
       "maxDuration": 300,
       "includeFiles": "{dados/*.csv,openpesados/*.crt,openpesados/navegador/*}"
     },
+    "api/coletas/municipios.py": {
+      "maxDuration": 300,
+      "includeFiles": "{dados/*.csv,openpesados/*.crt,openpesados/navegador/*}"
+    },
     "api/*.py": {
       "excludeFiles": "openpesados/navegador/**",
       "maxDuration": 300,
@@ -23,6 +27,7 @@
     {"source": "/", "destination": "/api/painel"}
   ],
   "crons": [
+    {"path": "/api/coletas/municipios", "schedule": "0,10,20,30,40,50 20 * * *"},
     {"path": "/api/atualizar_renavam", "schedule": "15 9 * * *"},
     {"path": "/api/atualizar_lacunas", "schedule": "5,35 18,19 * * *"},
     {"path": "/api/frotistas", "schedule": "25,40 10 * * *"},

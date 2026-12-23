@@ -81,10 +81,11 @@ def maquinas(b, pagina, ler, *, selecionar=None, confirmar=None):
         codigo = str(v["id"])
         caminho = v["urlVeiculoPortal"].lstrip("/")
         uf = v["siglaEstado"]
-        chave = b["titulo"].lower().replace(" ", "-")
+        rotulo = v["modelo"]["dscModelo"]
+        chave = rotulo.lower().replace(" ", "-")
         if (
             str(v["modelo"]["id"]) != b["busca"]
-            or v["modelo"]["dscModelo"] != b["titulo"]
+            or rotulo not in (b["titulo"], *b.get("rotulos", ()))
             or caminho not in links
             or not codigo.isdecimal()
             or not re.fullmatch(
@@ -108,12 +109,12 @@ def maquinas(b, pagina, ler, *, selecionar=None, confirmar=None):
         if not (a["indAtivo"] and a["indPublicado"] and a["indComercializar"] == "V"):
             yield None
             continue
-        titulo = f"{b['titulo']} {a['anoFabrica']}/{a['anoModelo']}"
+        titulo = f"{rotulo} {a['anoFabrica']}/{a['anoModelo']}"
         if not titulo.startswith(b["marca"].upper() + " "):
             titulo = b["marca"].upper() + " " + titulo
         if (
             texto(ficha, "h1").upper() != titulo
-            or a["modelo"]["dscModelo"] != b["titulo"]
+            or a["modelo"]["dscModelo"] != rotulo
             or any(
                 a[k] != v[k]
                 for k in (

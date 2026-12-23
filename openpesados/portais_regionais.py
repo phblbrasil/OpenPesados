@@ -94,7 +94,9 @@ def identificar(titulo):
     return None
 
 
-def napista(b, pagina, ler, vistos, *, nacional=False, reconhecer=None):
+def napista(
+    b, pagina, ler, vistos, *, nacional=False, reconhecer=None, selecionar=None
+):
     if nacional:
         from .ofertas_marcas import AXOR, modelo
 
@@ -135,6 +137,7 @@ def napista(b, pagina, ler, vistos, *, nacional=False, reconhecer=None):
                 and (not str(v["mileage"]).isdecimal() or int(v["mileage"]) <= 1)
             )
             or ("napista", codigo) in vistos
+            or (selecionar is not None and not selecionar(modelo, v))
         ):
             continue
         url = urljoin(NAPISTA, caminho)

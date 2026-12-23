@@ -254,6 +254,14 @@ def migrar(local):
                 )
         migrar_renavam(remoto)
         if not remoto.execute(
+            "SELECT to_regclass('openpesados.roteiros_municipais')"
+        ).fetchone()[0]:
+            remoto.execute(
+                MIGRACAO.with_name("20261222001100_coleta_municipal.sql").read_text(
+                    encoding="utf-8"
+                )
+            )
+        if not remoto.execute(
             "SELECT to_regclass('openpesados.lacunas_mercado')"
         ).fetchone()[0]:
             remoto.execute(

@@ -25,6 +25,7 @@ Description=Exportar o cruzamento municipal do OpenPesados
 Type=oneshot
 WorkingDirectory=$raiz
 ExecStart="$raiz/.venv/bin/python" -m openpesados.lacunas
+ExecStart="$raiz/.venv/bin/python" -m openpesados.direcionada
 TimeoutStartSec=4h
 UMask=0077
 NoNewPrivileges=yes
@@ -35,7 +36,7 @@ cat > "$destino/$nome.timer" <<UNIT
 Description=Atualizar os arquivos municipais do OpenPesados
 
 [Timer]
-OnCalendar=*-*-* 17:15:00 America/Sao_Paulo
+OnCalendar=*-*-* 18:15:00 America/Sao_Paulo
 Persistent=true
 
 [Install]

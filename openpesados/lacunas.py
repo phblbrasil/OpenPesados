@@ -347,8 +347,13 @@ def exportar():
     bloco = ler_painel()
     d = json.loads(gzip.decompress(bloco))
     PASTA.mkdir(parents=True, exist_ok=True)
+    painel = html(bloco)
+    for nome in ("fila", "buscas", "resultados"):
+        painel = painel.replace(
+            f"/api/lacunas?csv={nome}", f"../direcionada/{nome}.csv"
+        )
     for nome, valor in [
-        ("index.html", html(bloco)),
+        ("index.html", painel),
         ("municipios.csv", tabela(d)),
         ("prioridades.csv", tabela(d, prioridades=True)),
         ("top10_modelo.csv", tabela(d, prioridades=True, limite=10)),

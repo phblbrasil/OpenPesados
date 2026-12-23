@@ -48,6 +48,11 @@ details p{margin-top:10px}.tag{color:#087262;font-size:13px;font-weight:650}#cou
 <table><thead><tr><th>Município</th><th>Frota atual</th><th>Anterior</th><th>Saldo</th><th>Anúncios</th><th>Por mil</th><th>Referências locais</th></tr></thead><tbody id="body"></tbody></table>
 <p id="empty"></p><button id="more" hidden>Mostrar mais 30</button>
 </section>
+<section>
+<div class="row"><h2>Coleta por município</h2><a href="https://dados.transportes.gov.br/dataset/registro-nacional-de-veiculos-automotores-renavam">Fonte do RENAVAM</a></div>
+<p>As buscas partem das dez primeiras cidades de cada modelo antes da rodada. O painel acima já incorpora as ofertas validadas. Pistas de lojas e frotas aguardam confirmação.</p>
+<div class="row" style="margin-top:12px;justify-content:flex-start"><a href="/api/lacunas?csv=fila">Prioridades iniciais em CSV</a><a href="/api/lacunas?csv=resultados">Ofertas e pistas em CSV</a><a href="/api/lacunas?csv=buscas">Buscas por fonte em CSV</a></div>
+</section>
 <details><summary>Como ler o cruzamento</summary>
 <p>O saldo é a diferença entre estoques registrados na Senatran. Ordenamos pelo ganho em veículos, com desempate pelo menor número de anúncios e pela maior frota atual. O estoque inclui apenas registros municipais identificados. Uma base inicial igual a zero permite calcular saldo, mas não variação percentual.</p>
 <p>O filtro de pouca oferta exige saldo positivo, até um anúncio e densidade por mil veículos abaixo da média nacional do mesmo recorte. Os números nacionais de cobertura permanecem visíveis durante os filtros geográficos. Municípios ausentes em uma das edições não têm saldo. Combinações sem frota em todas as datas e sem anúncios são omitidas.</p>
