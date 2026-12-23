@@ -315,3 +315,67 @@ dialog p { margin-top:9px }
 #origensAxor div{display:flex;justify-content:space-between;border-top:1px solid #dbe5eb;padding:8px 0}
 @media(max-width:1000px){#compararCurva{grid-template-columns:1fr}}
 @media(max-width:650px){#controlesCurva{grid-template-columns:1fr;gap:10px}}
+
+/* Renovação */
+@media(min-width:1041px){.barra,.abas{gap:16px}.abas{margin-left:0}.abas a{font-size:13px;gap:5px}}
+@media(min-width:1041px) and (max-width:1240px){.abas a svg,.abas .anoMercado{display:none}.abas,.barra{gap:12px}}
+@media(max-width:810px){.abas{justify-content:space-between;gap:10px}.abas a svg{display:none}}
+@media(max-width:560px){.abas{display:grid;grid-template-columns:repeat(3,1fr);gap:0}.abas a{justify-content:center;min-height:34px}.abas a[aria-current]::after{bottom:0}}
+#renovacao {--azul:#365f91;--verde:#007567;--fundo:#f0f6f8}
+#renovacao .quadro{min-width:0}
+#renovacao :is(input,select){display:block;width:100%;margin-top:5px;font:inherit;font-size:14px;color:var(--texto);border:1px solid #bdcfda;border-radius:7px;background:white;min-height:41px;padding:7px 10px}
+#renovacao label,#renovacao small{font-size:12px;color:var(--secundario);font-weight:650}
+#renovacao p{font-size:13px}
+#renovacao :is(button,a){font-size:13px;font-weight:750;color:var(--verde)}
+#renovacao .rf-controls,#renovacao .rf-split,#renovacao .rf-kpis,#renovacao .rf-filtros{display:grid;grid-template-columns:1.3fr 1fr 1.2fr;gap:18px}
+#renovacao .rf-kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 20px}
+.rf-kpis div{background:#fff;box-shadow:var(--sombra);border:1px solid var(--borda);padding:16px 18px;border-radius:12px}
+.rf-kpis strong{display:block;font-size:29px;color:var(--marinho);letter-spacing:-.035em;font-weight:800}
+.rf-kpis div:first-child strong{color:var(--verde)}
+#renovacao .rf-split{grid-template-columns:1.25fr 1fr}
+#renovacao .rf-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#renovacao .rf-sub{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:16px;margin-bottom:14px;border-bottom:1px solid var(--borda)}
+#renovacao .rf-sub button{padding:8px 15px;color:var(--secundario)}
+#renovacao button[aria-pressed=true]{color:#fff;background:var(--verde)}
+#renovacao .rf-sub small{align-self:center;margin-left:auto}
+#renovacao .rf-note{padding:12px 14px;background:#f3f7fb;border-radius:8px;color:#304e70;margin-top:16px}
+#renovacao .rf-bars{display:grid;gap:16px;margin:22px 0 12px}
+#renovacao .rf-bar{display:grid;align-items:center;gap:14px;grid-template-columns:94px 1fr 48px;font-size:13px;font-weight:750}
+.rf-bar i{display:block;height:11px;border-radius:4px;background:#ebf1f5;overflow:hidden}
+.rf-bar i:before{display:block;content:"";background:var(--verde);width:var(--w);height:100%;border-radius:4px}
+.rf-bar:nth-child(2) i:before{background:var(--azul)}
+.rf-bar:nth-child(3) i:before{background:#91a7ba}
+#renovacao .rf-list{display:grid;margin-top:16px}
+#renovacao .rf-line{display:grid;grid-template-columns:1.6fr repeat(5,1fr);align-items:center;border-bottom:1px solid var(--borda);gap:6px;text-align:right;padding:11px 6px;font-size:13px}
+#renovacao .rf-line>*{min-width:0;overflow-wrap:anywhere}
+#renovacao .rf-line>*:first-child{text-align:left;justify-content:start}
+#renovacao .rf-line:first-child{background:var(--fundo);color:var(--secundario);font-size:12px;font-weight:750}
+#renovacao .rf-line:last-child{border:0}
+#renovacao .rf-line.active{background:#e3f6ef}
+#renovacao .rf-links{display:flex;gap:12px 20px;flex-wrap:wrap;padding-top:14px}
+#renovacao .rf-links :is(button,a){text-decoration:underline;text-underline-offset:3px}
+#renovacao .rf-filtros{grid-template-columns:1fr 1.6fr 1.4fr}
+#renovacao .rf-item{border-top:1px solid var(--borda);margin-top:12px;padding:12px 0 0}
+#renovacao .rf-item small{display:block;margin-top:3px}
+#renovacao #rfMais{margin-top:16px}
+#renovacao summary{cursor:pointer;font-weight:750}
+@media(max-width:850px){
+ #renovacao .rf-split{display:block}
+ #renovacao .rf-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #renovacao .rf-controls,#renovacao .rf-filtros{grid-template-columns:1fr 1fr;gap:10px}
+ #renovacao .rf-controls label:first-child,#renovacao .rf-filtros label:last-child{grid-column:1/-1}
+ #renovacao .rf-sub small{display:none}
+}
+@media(max-width:640px){
+ #renovacao .rf-line:not(:first-child){grid-template-columns:repeat(2,1fr);gap:8px;padding:10px 4px}
+ #renovacao .rf-line:first-child{display:none}
+ #renovacao .rf-line>*:nth-child(odd){text-align:left}
+ #renovacao .rf-line>[data-label]:before{content:attr(data-label);display:block;color:var(--secundario);font-size:11px}
+ #renovacao .rf-sub button{padding:7px 6px;font-size:12px}
+ #renovacao .rf-kpis div{padding:12px}
+ #renovacao .rf-kpis strong{font-size:24px}
+ #renovacao .rf-bar{grid-template-columns:80px 1fr 42px;gap:9px}
+ #renovacao .rf-controls label,#renovacao .rf-filtros label{min-width:0}
+}
+#renovacao select{appearance:auto}
+#renovacao .rf-detail{background:#f1f8f7;padding:14px;border-radius:6px;margin-bottom:6px}

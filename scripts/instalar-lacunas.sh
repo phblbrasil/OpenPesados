@@ -26,6 +26,7 @@ Type=oneshot
 WorkingDirectory=$raiz
 ExecStart="$raiz/.venv/bin/python" -m openpesados.lacunas
 ExecStart="$raiz/.venv/bin/python" -m openpesados.direcionada
+ExecStart="$raiz/.venv/bin/python" -m openpesados.validacao
 TimeoutStartSec=4h
 UMask=0077
 NoNewPrivileges=yes

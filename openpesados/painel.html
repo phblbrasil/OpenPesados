@@ -149,6 +149,7 @@
         <a href="#top20"><svg aria-hidden="true"><use href="#banco"/></svg>Top 20</a>
         <a href="#analise"><svg aria-hidden="true"><use href="#grafico"/></svg>Análise de preços</a>
         <a href="#mercado"><svg aria-hidden="true"><use href="#tendencia"/></svg><span>Mercado<span class="anoMercado"> 2026</span></span></a>
+        <a href="#renovacao"><svg aria-hidden="true"><use href="#grafico"/></svg>Renovação</a>
       </nav>
       <button class="metodo" aria-haspopup="dialog" data-abrir="metodologia"><svg aria-hidden="true"><use href="#livro"/></svg>Metodologia</button>
       <label id="dataPainel" title="Dia da coleta">
@@ -169,6 +170,7 @@
 </header>
 <main class="limite">
 <div id="alerta" role="status"></div>
+__RENOVACAO__
 <div id="ofertas">
   <section class="metricas" aria-label="Resumo das ofertas" aria-live="polite">
     <div class="metrica">
@@ -309,6 +311,7 @@
       <div>Em revisão<strong id="nRevisao"></strong><small id="parteRevisao"></small></div>
       <div>Frota mapeada<strong id="nFrota"></strong><small id="periodoFrota"></small></div>
     </div>
+    <button class="link" id="irIPRF">Consultar IPRF e validação deste modelo</button>
     <div id="usoMercado">
       <h3>Aplicação dos veículos</h3>
       <p id="resumoUso"></p>
@@ -1203,27 +1206,33 @@ function renderFrotistas(dia){
 }
 
 function aba(){
- const titulos={frotistas:'Estoque de frotistas',top20:'Top 20 de caminhões',ofertas:'Ofertas observadas',analise:'Análise de preços',mercado:'Mercado em 2026'};
+ const titulos={renovacao:'Renovação de frota',frotistas:'Estoque de frotistas',top20:'Top 20 de caminhões',ofertas:'Ofertas observadas',analise:'Análise de preços',mercado:'Mercado em 2026'};
  const atual=Object.hasOwn(titulos,location.hash.slice(1))?location.hash.slice(1):'ofertas';
  for(const k of Object.keys(titulos)) el(k).hidden=k!==atual;
- el('titulo').textContent=titulos[atual];el('dataPainel').hidden=false;
+ el('titulo').textContent=titulos[atual];el('dataPainel').hidden=atual==='renovacao';
  document.title='OpenPesados | '+titulos[atual];
- el('alerta').hidden=atual==='mercado'||atual==='frotistas';
+ el('alerta').hidden=atual==='renovacao'||atual==='mercado'||atual==='frotistas';
  el('escopo').textContent=atual==='frotistas'?'Brasil · Seminovos':atual==='analise'?'Cavalos mecânicos usados · 6×2 e 6×4':'Brasil · Mercado de caminhões';
  el('descricao').textContent={
    frotistas:'Estoque anunciado por Unidas e Vamos, incluindo máquinas e implementos.',
    top20:'Emplacamentos de novos e cobertura dos anúncios por segmento e tipo de veículo.',
    ofertas:'Preços pedidos pelos anunciantes. Os valores não comprovam vendas.',
    analise:'Preços pedidos no Brasil por modelo, tração e ano-modelo na data da coleta.',
+   renovacao:'IPRF por município, segmentos econômicos e teste histórico com dados do RENAVAM.',
    mercado:'Estoque de usados, preços por rede, frota registrada e emplacamentos de novos.'
  }[atual];
  for(const a of document.querySelectorAll('.abas a')){
    if(a.hash==='#'+atual)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  }
+ if(atual==='renovacao')document.dispatchEvent(new Event('abrirIPRF'));
  window.scrollTo(0,0);
 }
 for(const a of document.querySelectorAll('.abas a'))a.onclick=e=>{e.preventDefault();history.pushState(null,'',a.hash);aba()};
 window.addEventListener('popstate',aba);
+el('irIPRF').onclick=()=>{
+ el('renovacao').dataset.modelo=el('mercadoModelo').value;
+ history.pushState(null,'','#renovacao');aba()
+};
 iniciarMercado();aba();
 document.querySelectorAll('#ofertas select,#dia').forEach(s=>s.onchange=render);
 if(dados.diaServidor){

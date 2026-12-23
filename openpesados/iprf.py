@@ -160,7 +160,11 @@ def atualizar(limite=None):
 
 
 def nuvem(dia):
-    return atualizar(3)
+    from . import validacao
+
+    resultado = atualizar(3)
+    resultado["validacao"] = validacao.atualizar(3)
+    return resultado
 
 
 def exportar(destino):

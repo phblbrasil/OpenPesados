@@ -19,6 +19,17 @@ def recurso(arquivo, tipo):
 
 def montar_painel(dados, *, visoes_remotas=()):
     html = (PASTA / "painel.html").read_text(encoding="utf-8")
+    modulo = (PASTA / "validacao.html").read_text(encoding="utf-8")
+    cache = MARCA.parent / ".local" / "validacao" / "painel.json"
+    local_iprf = (
+        cache.read_text(encoding="utf-8")
+        if not visoes_remotas and cache.exists()
+        else "null"
+    )
+    html = html.replace(
+        "__RENOVACAO__",
+        modulo.replace("__IPRF_LOCAL__", local_iprf.replace("<", r"\u003c")),
+    )
     for tabela in visoes_remotas:
         html = html.replace(f'href="{tabela}.csv"', f'href="/api/painel?csv={tabela}"')
     html = html.replace("__DISTRIBUICAO__", distribuicao())
