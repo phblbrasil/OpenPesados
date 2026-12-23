@@ -41,12 +41,14 @@ O **Índice de Potencial de Renovação de Frota (IPRF)** atribui uma nota exper
 
 Use exemplos sintéticos e links públicos. Omita placas, chassis, contatos pessoais, credenciais, anúncios integrais e dados confidenciais de parceiros.
 
+O [GitHub Actions](https://github.com/phblbrasil/OpenPesados/actions/workflows/testes.yml) executa a suíte em cada pull request para `main` e após o merge. Para integrar sua mudança, mantenha a branch atualizada com a `main` e aguarde a aprovação da verificação **Testes OpenPesados**. A prévia da Vercel é independente dessa verificação.
+
 ## Como executar a versão pública
 
-O código da home e do painel está na [branch `codex/home-axor`](https://github.com/phblbrasil/OpenPesados/tree/codex/home-axor). Use Python 3.11 ou superior. Para gerar a home com os arquivos agregados do repositório, não é preciso configurar o Supabase.
+Use a branch `main` e Python 3.11 ou superior. Para reproduzir os testes do GitHub Actions, use Python 3.12 e Node.js 22. Sem o Node.js, o teste local de sintaxe do JavaScript é pulado. A geração da home com os dados agregados dispensa o Supabase.
 
 ```sh
-git clone --branch codex/home-axor https://github.com/phblbrasil/OpenPesados.git
+git clone --branch main https://github.com/phblbrasil/OpenPesados.git
 cd OpenPesados
 python3 -m venv .venv
 . .venv/bin/activate
