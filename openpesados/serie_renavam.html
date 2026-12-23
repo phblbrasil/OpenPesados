@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frota mensal por município · OpenPesados</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112f48;--gray:#486279;--green:#007463;--line:#d8e4ea}
+body{margin:0;background:#f2f6f8;color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header div{max-width:1120px;width:93%;margin:auto}
+header{background:#0b263f;color:white}
+header div,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header div{min-height:58px}
+header b{font-size:20px;letter-spacing:-.8px}
+header b span{color:#48e1c5}
+header small{color:#c7dfe8}
+main{padding:32px 0 54px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,4vw,37px);letter-spacing:-.045em}
+h2,summary{font-size:17px;font-weight:700;letter-spacing:-.025em}
+p,small,label,th{color:var(--gray)}
+p{font-size:14px}
+a{color:var(--green);font-weight:650;text-underline-offset:3px}
+article,details{background:white;border:1px solid var(--line);border-radius:15px;padding:22px;margin:18px 0;box-shadow:0 2px 8px #122f4610}
+.filters,.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+label{font-size:13px;font-weight:600}
+select,button{max-width:100%;border:1px solid #b7cbd7;border-radius:7px;background:white;padding:10px;font:600 14px system-ui;color:var(--ink);cursor:pointer}
+select{display:block;width:100%;margin-top:6px;text-overflow:ellipsis}
+select:disabled{cursor:default;background:#f4f6f7}
+button{color:white;background:var(--green);border-color:var(--green);padding:11px 16px}
+button:disabled{opacity:.55}
+select:focus-visible,button:focus-visible,summary:focus-visible,svg:focus-visible{outline:3px solid #459ad4;outline-offset:2px}
+.metrics{border-block:1px solid var(--line);margin:24px 0 18px;padding:17px 0}
+strong{display:block;font-size:clamp(22px,3vw,30px);letter-spacing:-.04em}
+#stock{color:var(--green)}
+#plot{height:285px;display:block;width:100%;overflow:visible;margin:12px 0;cursor:crosshair;touch-action:pan-y}
+#plot text{fill:var(--gray);font:12px system-ui}
+#read{padding:4px 9px;background:#e4f6f2;border-radius:5px;font-weight:650;color:#005e52}
+#status:not(:empty){margin:12px 0;color:#914413}
+small{font-size:13px}
+summary{cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:16px}
+th,td{border-bottom:1px solid var(--line);text-align:right;padding:10px 5px}
+th:first-child,td:first-child,th:last-child,td:last-child{text-align:left}
+.scroll{overflow:auto}
+#files label{min-width:152px}
+#files a{font-size:14px}
+#files p{margin-top:9px}
+@media(max-width:640px){
+ main{padding-top:18px}article,details{padding:14px}.filters{grid-template-columns:1fr 1fr;gap:10px}
+ .filters label:first-child{grid-column:span 2}.metrics{gap:6px;margin:15px 0}.metrics small{font-size:11px}
+ strong{font-size:19px}#plot{height:236px}#read{font-size:13px}.row{gap:10px}table{font-size:12px}
+}
+</style>
+<header><div><b>Open<span>Pesados</span></b><small>Mercado · RENAVAM</small></div></header>
+<main>
+<div class="row"><h1>Frota mensal por município</h1><button id="export">Baixar série em CSV</button></div>
+<p id="period"></p>
+<article>
+<div class="filters">
+<label>Modelo<select id="model"><option value="-1">Todos os 23 modelos</option></select></label>
+<label>UF<select id="state"></select></label>
+<label>Município<select id="city" disabled><option value="">Todos</option></select></label>
+</div>
+<p id="status" role="status"></p>
+<div class="metrics">
+<div><small id="month"></small><strong id="stock"></strong></div>
+<div><small>Saldo no mês</small><strong id="delta"></strong></div>
+<div><small>Em 12 meses</small><strong id="year"></strong></div>
+</div>
+<div class="row"><h2>Veículos registrados</h2><output id="read" aria-live="polite"></output></div>
+<svg id="plot" tabindex="0" role="img" aria-label="Frota por mês. Use as setas para ler os valores."></svg>
+<p id="quality"></p>
+<p>O saldo é a diferença entre estoques. Transferências, baixas e correções também alteram os totais. O ano de fabricação não indica a data de aquisição.</p>
+</article>
+<details><summary>Consultar valores mês a mês</summary>
+<div class="scroll"><table><thead><tr><th>Mês</th><th>Frota</th><th>Saldo</th><th>12 meses</th><th>Observação</th></tr></thead><tbody id="history"></tbody></table></div>
+</details>
+<article id="files"><h2>Arquivos nacionais por mês</h2>
+<div class="row"><label>Competência<select id="edition"></select></label>
+<a id="matrix" download>Municípios × 23 modelos</a>
+<a id="detail" download>Detalhe por tração e ano de fabricação</a></div>
+<p>Os dois arquivos são CSV compactados em GZip. A matriz inclui zeros nas localidades presentes na fonte. O detalhe contém as combinações observadas.</p>
+</article>
+<p>Fonte <a href="https://dados.transportes.gov.br/dataset/registro-nacional-de-veiculos-automotores-renavam">SENATRAN · RENAVAM</a>. O total nacional inclui registros sem UF. O recorte segue o catálogo do OpenPesados. As edições mensais são fotografias da frota e não devem ser somadas.</p>
+</main>
+<script>
+const initial=__INICIAL__, packed="__LOCAL__";
+const el=id=>document.getElementById(id), state=el("state"),city=el("city"),model=el("model"),svg=el("plot"),edition=el("edition");
+const fmt=n=>n==null?"—":n.toLocaleString("pt-BR"), date=m=>m.slice(5)+"/"+m.slice(0,4);
+const signed=n=>n==null?"—":(n>0?"+":"")+fmt(n);
+const pct=n=>n==null?"—":(n>0?"+":"")+n.toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";
+const clean=s=>s.replace("M.BENZ/","Mercedes-Benz ").replace("VW TRUCK E BUS/","VW ").replace("/"," ");
+function option(s,name,v){s.add(new Option(name,v))}
+initial.modelos.forEach((m,i)=>option(model,clean(m),i));
+Object.entries(initial.ufs).forEach(([k,v])=>option(state,k==="BR"?v:k+" · "+v,k));
+const months=initial.meses, last=months.length-1;
+months.slice().reverse().filter(m=>initial.serie[m]).forEach(m=>option(edition,date(m),m));
+el("period").textContent=date(months[0])+" a "+date(months[last])+" · "+Object.keys(initial.serie).length+" competências";
+function files(){
+ const m=edition.value;
+ for(const [id,t] of [["matrix","municipios"],["detail","frota"]]){
+  el(id).href=packed?"mensal/"+m+"/"+t+".csv.gz":"?arquivo="+t+"&mes="+m;
+  el(id).download="renavam-"+m+"-"+t+".csv.gz";
+ }
+}
+edition.onchange=files;files();
+let points=[],active=last, payload=initial, version=0, local;
+function draw(){
+ const width=svg.clientWidth,height=svg.clientHeight,left=62,top=12,bottom=height-29;
+ const max=Math.max(1,...points.map(p=>p.n||0)),step=Math.max(1,Math.ceil(max/4));
+ const x=i=>left+i*(width-left-12)/Math.max(last,1),y=n=>bottom-(bottom-top)*n/(step*4);
+ let markup='<defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#00957f" stop-opacity=".16"/><stop offset="1" stop-color="#00957f" stop-opacity=".01"/></linearGradient></defs>';
+ for(let i=0;i<5;i++){
+  const cy=y(i*step);
+  markup+='<path stroke="#dfe9ee" d="M'+left+' '+cy+'H'+(width-12)+'"/><text x="'+(left-9)+'" y="'+(cy+4)+'" text-anchor="end">'+fmt(i*step)+'</text>';
+ }
+ const every=width<520?24:12;
+ let line="",area="",previous=null;
+ points.forEach(({n,m},i)=>{
+  if(i%every===0)markup+='<text x="'+x(i)+'" y="'+(height-5)+'" text-anchor="middle">'+m.slice(0,4)+'</text>';
+  if(n==null){previous=null;return}
+  const pair=x(i)+" "+y(n);
+  line+=(previous==null?"M":"L")+pair;
+  if(previous!=null)area+="M"+x(i-1)+" "+bottom+"L"+previous+"L"+pair+"V"+bottom+"Z";
+  previous=pair;
+ });
+ markup+='<path fill="url(#fill)" d="'+area+'"/><path fill="none" stroke="#007463" stroke-width="2.6" stroke-linejoin="round" d="'+line+'"/>';
+ markup+='<line id="cursor" stroke="#52788e" stroke-dasharray="4 4" y1="'+top+'" y2="'+bottom+'"/><circle id="marker" r="5" fill="#007463" stroke="white" stroke-width="2"/>';
+ svg.innerHTML=markup;
+ function pick(i){
+  active=Math.max(0,Math.min(last,i));const p=points[active],cx=x(active);
+  el("cursor").setAttribute("x1",cx);el("cursor").setAttribute("x2",cx);
+  el("marker").setAttribute("cx",cx);el("marker").setAttribute("cy",p.n==null?-1000:y(p.n));
+  el("read").textContent=date(p.m)+" · "+fmt(p.n)+(p.note?" · "+p.note:"");
+ }
+ svg.onpointermove=svg.onpointerdown=e=>pick(Math.round((e.clientX-svg.getBoundingClientRect().left-left)*last/(width-left-12)));
+ svg.onkeydown=e=>{if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();pick(active+(e.key==="ArrowRight"?1:-1))}};
+ pick(active);
+}
+function render(){
+ const k=Number(model.value),v=payload.serie;
+ points=months.map(m=>{
+  const row=v[m];
+  return {m,n:!row?null:k<0?row.reduce((a,b)=>a+b,0):row[k],note:initial.avisos[m]||(!row?"Sem registro na fonte":"")};
+ });
+ el("history").replaceChildren();
+ points.forEach((p,i)=>{
+  const a=points[i-1],b=points[i-12];
+  p.d=a&&!a.note&&!p.note?p.n-a.n:null;
+  p.p=b&&b.n>0&&!b.note&&!p.note?(p.n/b.n-1)*100:null;
+  const tr=document.createElement("tr");
+  [date(p.m),fmt(p.n),signed(p.d),pct(p.p),p.note].forEach(t=>tr.insertCell().textContent=t);
+  el("history").prepend(tr);
+ });
+ const p=points[last];
+ el("month").textContent="Frota · "+date(p.m);el("stock").textContent=fmt(p.n);
+ el("delta").textContent=signed(p.d);el("year").textContent=pct(p.p);
+ el("quality").textContent=Object.entries(initial.avisos).map(([m,v])=>date(m)+" · "+v.replace(/\d{4}-\d{2}/,date)+".").join(" ");
+ active=last;draw();
+}
+async function update(reset){
+ const req=++version,uf=state.value;
+ if(reset){city.replaceChildren(new Option("Todos",""));city.disabled=true}
+ const muni=city.value;el("status").textContent="Carregando série…";
+ el("export").disabled=true;
+ try{
+  let data;
+  if(packed){
+   if(!local){
+    const bytes=Uint8Array.from(atob(packed),c=>c.charCodeAt(0));
+    local=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+   }
+   data={serie:local[uf][muni],municipios:Object.keys(local[uf]).filter(Boolean).sort()};
+  }else{
+   const r=await fetch("?"+new URLSearchParams({uf,municipio:muni}));
+   if(!r.ok)throw Error("consulta");
+   data=await r.json();
+  }
+  if(req!==version)return;
+  if(reset&&!["BR","NI"].includes(uf)){
+    data.municipios.forEach(m=>option(city,m,m));city.disabled=false;
+  }
+  payload=data;render();el("status").textContent="";el("export").disabled=false;
+ }catch(e){
+  if(req===version){el("status").textContent="Não foi possível carregar o filtro. Os resultados anteriores continuam na tela. Selecione outro local para tentar novamente."}
+ }
+}
+model.onchange=render;state.onchange=()=>update(true);city.onchange=()=>update(false);
+el("export").onclick=()=>{
+ const rows=[["mes","uf","municipio","modelo","frota","saldo_mensal","variacao_12m_pct","observacao"]];
+ points.forEach(p=>rows.push([p.m,state.value,city.value,initial.modelos[+model.value]||"Todos",p.n,p.d,p.p==null?"":p.p.toFixed(2),p.note]));
+ const csv=rows.map(r=>r.map(s=>'"'+String(s??"").replaceAll('"','""')+'"').join(",")).join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));
+ a.download="renavam-"+state.value+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+render();window.addEventListener("resize",draw);
+</script>
+</html>

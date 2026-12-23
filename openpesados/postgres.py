@@ -39,6 +39,8 @@ MIGRACAO_SETORES = MIGRACAO.with_name("20261222000400_setores.sql")
 MIGRACAO_SCANIA = MIGRACAO.with_name("20261222000500_scania_regionais.sql")
 MIGRACAO_DIRETA = MIGRACAO.with_name("20261222000600_triagem_direta.sql")
 MIGRACAO_MONITOR = MIGRACAO.with_name("20261222000700_monitor_frotas.sql")
+MIGRACAO_RENAVAM = MIGRACAO.with_name("20261222000800_renavam.sql")
+MIGRACAO_GEOGRAFIA = MIGRACAO.with_name("20261222000900_renavam_ibge.sql")
 MIGRACAO_AXOR = MIGRACAO.with_name("20261221000300_axor.sql")
 MIGRACAO_TOP20 = MIGRACAO.with_name("20261220000300_top20.sql")
 MIGRACAO_PUBLICACOES = MIGRACAO.with_name("20261220000200_publicacoes.sql")
@@ -89,6 +91,25 @@ def conferir(local, remoto):
         if sorted(a, key=repr) != sorted(b, key=repr):
             raise ValueError(f"Divergência entre SQLite e Supabase em {nome}")
         print(f"{nome} — {len(b)}")
+
+
+def migrar_renavam(remoto):
+    if not remoto.execute(
+        "SELECT to_regclass('openpesados.renavam_edicoes')"
+    ).fetchone()[0]:
+        remoto.execute(MIGRACAO_RENAVAM.read_text(encoding="utf-8"))
+    if not remoto.execute(
+        "SELECT to_regclass('openpesados.renavam_geografia')"
+    ).fetchone()[0]:
+        from .serie_renavam import geografia
+
+        remoto.execute(MIGRACAO_GEOGRAFIA.read_text(encoding="utf-8"))
+        with (
+            remoto.cursor() as cur,
+            cur.copy("COPY renavam_geografia FROM STDIN") as copia,
+        ):
+            for chave, valor in geografia().items():
+                copia.write_row((*chave, *valor))
 
 
 def migrar(local):
@@ -231,6 +252,7 @@ def migrar(local):
                     regional.inserir("monitor_frotas", "%s"),
                     local.execute("SELECT * FROM monitor_frotas"),
                 )
+        migrar_renavam(remoto)
         conferir(local, remoto)
 
 

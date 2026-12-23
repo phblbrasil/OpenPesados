@@ -1,5 +1,7 @@
 # Mercado e validação das fichas de usados
 
+[Frota mensal dos 23 modelos por município no RENAVAM](RENAVAM.md)
+
 ## Grandes compradores dos 23 modelos no Brasil
 
 Em 22/12/2026, o [cadastro de compras e fontes](dados/compras_frotas.csv) documenta 19 compradores com quantidades atribuíveis a 14 modelos. O levantamento nacional abrange operações divulgadas de 2025 e 2026. Os totais incluem entregas, pedidos e projetos anunciados. A cobertura depende da divulgação e concentra-se em empresas do Sul e do Sudeste. Não se pode inferir participação nacional nem emplacamentos a partir desta amostra.

@@ -22,6 +22,14 @@ def montar_painel(dados, *, visoes_remotas=()):
     for tabela in visoes_remotas:
         html = html.replace(f'href="{tabela}.csv"', f'href="/api/painel?csv={tabela}"')
     html = html.replace("__DISTRIBUICAO__", distribuicao())
+    local = MARCA.parent / ".local" / "renavam" / "index.html"
+    url = "/api/renavam" if visoes_remotas else "../renavam/index.html"
+    link = (
+        f'<p><a href="{url}">Consultar série mensal por município desde 2020</a></p>'
+        if visoes_remotas or local.exists()
+        else ""
+    )
+    html = html.replace("__SERIERENAVAM__", link)
     html = html.replace("__BASE__", "Base na nuvem" if visoes_remotas else "Base local")
     html = html.replace(
         "__ESTILOS__", (PASTA / "painel.css").read_text(encoding="utf-8")
