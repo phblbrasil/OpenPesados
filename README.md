@@ -1,5 +1,8 @@
 # OpenPesados
 
+[![GitHub Actions — testes da main](https://github.com/phblbrasil/OpenPesados/actions/workflows/testes.yml/badge.svg?branch=main)](https://github.com/phblbrasil/OpenPesados/actions/workflows/testes.yml?query=branch%3Amain)
+[![Vercel — produção](https://img.shields.io/github/deployments/phblbrasil/OpenPesados/Production?label=Vercel&logo=vercel)](https://openpesados.pedrobrasil.com.br/)
+
 [Conheça o projeto](https://openpesados.pedrobrasil.com.br/) · [Abra o painel público](https://openpesados.pedrobrasil.com.br/painel) · [Consulte as fontes](https://openpesados.pedrobrasil.com.br/#fontes) · [Como contribuir](#como-contribuir)
 
 O OpenPesados é uma pesquisa independente e colaborativa sobre o mercado brasileiro de caminhões usados. Comparamos anúncios de **23 modelos** com dados de frota para estudar preços pedidos, diferenças regionais e sinais de renovação.
@@ -41,7 +44,18 @@ O **Índice de Potencial de Renovação de Frota (IPRF)** atribui uma nota exper
 
 Use exemplos sintéticos e links públicos. Omita placas, chassis, contatos pessoais, credenciais, anúncios integrais e dados confidenciais de parceiros.
 
-O [GitHub Actions](https://github.com/phblbrasil/OpenPesados/actions/workflows/testes.yml) executa a suíte em cada pull request para `main` e após o merge. Para integrar sua mudança, mantenha a branch atualizada com a `main` e aguarde a aprovação da verificação **Testes OpenPesados**. A prévia da Vercel é independente dessa verificação.
+### Regras de proteção da `main`
+
+Envie as mudanças por pull request. Mantenha a branch atualizada com a `main`, resolva as conversas de revisão e confira as **duas verificações obrigatórias** no PR.
+
+| Verificação | O que precisa passar |
+| --- | --- |
+| [Testes OpenPesados](https://github.com/phblbrasil/OpenPesados/actions/workflows/testes.yml) | O GitHub Actions executa a suíte completa, incluindo a verificação de sintaxe do JavaScript. |
+| Vercel | O build e a publicação da prévia do PR precisam terminar com sucesso. A verificação `Vercel Preview Comments` cuida dos comentários e não substitui o build. |
+
+O merge fica bloqueado se uma das verificações estiver pendente ou falhar. Corrija a causa na mesma branch e envie o novo commit para repetir as verificações. A `main` também está protegida contra exclusão e `push --force`.
+
+Após o merge, o GitHub Actions executa os testes novamente e a Vercel inicia o deploy de produção. Os badges no topo mostram os testes da `main` e o último deploy de produção. Para conferir uma mudança em revisão, veja os resultados no próprio PR.
 
 ## Como executar a versão pública
 
