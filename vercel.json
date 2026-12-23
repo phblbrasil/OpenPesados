@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "python3 -m openpesados.home --public && echo 'Falha intencional para validar o bloqueio da Vercel' && exit 1",
+  "buildCommand": "python3 -m openpesados.home --public && python3 -m openpesados.chromium && test -s public/index.html",
   "outputDirectory": "public",
   "regions": ["gru1"],
   "functions": {
