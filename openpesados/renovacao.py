@@ -21,7 +21,7 @@ COLUNAS = (
 )
 
 
-def perfis(mes, modelos, detalhe, matriz):
+def perfis(mes, modelos, detalhe, matriz, *, coortes=None):
     """Conciliar as quantidades inclusive sem ano. Uma posição por modelo, zero para o total."""
     indice = {m: i for i, m in enumerate(modelos, 1)}
     mapa = geografia()
@@ -54,6 +54,12 @@ def perfis(mes, modelos, detalhe, matriz):
                     v[2] += idade * n
                     v[3] += n * (idade >= 5)
                     v[4] += n * (idade >= 10)
+                    if coortes is not None:
+                        extra = coortes.setdefault((c, i), [0, 0, 0, 0])
+                        extra[0] += n * min(idade, 10)
+                        extra[1] += n * (idade >= 4)
+                        extra[2] += n * (idade <= 2)
+                        extra[3] += n * (idade <= 1)
     if any(
         c not in matriz or matriz[c][i] != v[0] for (c, i), v in soma.items()
     ) or any(
@@ -113,16 +119,19 @@ def regionais(d):
     return out.getvalue()
 
 
-def canais(refs, estoques, cadastro):
+def canais(refs, estoques, cadastro, notas=None):
     """Somente o par exato de município e modelo, sem ratear lotes ou estoque."""
     saida = []
     for ref in refs:
         cinco, dez = estoques.get((ref["codigo"], ref["modelo"]), (0, 0))
-        if ref["codigo"] and cinco:
+        if ref["codigo"] and (
+            cinco or (notas or {}).get((ref["codigo"], ref["modelo"]), 0) > 0
+        ):
             saida.append((ref, cinco, dez))
     for ref, cinco, dez in sorted(
         saida,
         key=lambda x: (
+            -(notas or {}).get((x[0]["codigo"], x[0]["modelo"]), 0),
             -x[1],
             -x[2],
             not x[0]["compra"],
@@ -167,6 +176,7 @@ def empresas(db, d):
             "fontes_nacionais_lidas",
             "fontes_nacionais_previstas",
             "fontes_com_mencao_da_organizacao",
+            "iprf_municipal_modelo",
         )
     )
     visitas = {}
@@ -194,7 +204,12 @@ def empresas(db, d):
         for k in PUBLICACOES
         if k != "rodomano" and visitas.get(k, ("",))[0] == "concluida"
     ]
-    for f, ref, cinco, dez in canais(d["refs"], estoques, CANAIS):
+    notas = {
+        (r[0], d["resumo"][r[1]]["modelo"]): r[12]
+        for r in d["linhas"]
+        if r[1] and len(r) > 12 and r[12] is not None
+    }
+    for f, ref, cinco, dez in canais(d["refs"], estoques, CANAIS, notas):
         codigo = ref["codigo"]
         uf, cidade = d["mapa"][codigo]
         mencoes = [CANAIS[k].url for k in lidas if ref["organizacao"] in visitas[k][1]]
@@ -224,6 +239,7 @@ def empresas(db, d):
                 len(lidas),
                 len(PUBLICACOES.keys() - {"rodomano"}),
                 " | ".join(mencoes),
+                notas.get((codigo, modelo)),
             )
         )
     return out.getvalue()

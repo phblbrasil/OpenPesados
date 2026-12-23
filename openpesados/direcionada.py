@@ -13,7 +13,7 @@ from psycopg.types.json import Jsonb
 
 from . import buscas_regionais as br
 from . import fontes_municipais as fontes
-from . import lacunas, regional, renovacao
+from . import iprf_painel, lacunas, regional, renovacao
 from .amostragem import linhas_dia
 from .chromium import navegador
 from .descricoes import ler_ficha
@@ -39,12 +39,13 @@ class Tarefa:
 
 
 def alvos(d):
-    # Intercalar dois rankings por modelo sem repetir município ou perder a cota.
+    # Intercalar três rankings por modelo sem repetir município ou perder a cota.
     from itertools import zip_longest
 
     grupos = defaultdict(list)
     saida = []
     for tipo, linhas in (
+        ("iprf", iprf_painel.ordenar(d)),
         ("idade", renovacao.ordenar(d)),
         ("saldo", lacunas.ordenar(d)),
     ):
@@ -53,8 +54,10 @@ def alvos(d):
                 grupos[r[1], tipo].append(r)
     for i, s in enumerate(d["resumo"][1:], 1):
         vistos = set()
-        for par in zip_longest(grupos[i, "idade"], grupos[i, "saldo"]):
-            for tipo, r in zip(("idade", "saldo"), par, strict=True):
+        for par in zip_longest(
+            grupos[i, "iprf"], grupos[i, "idade"], grupos[i, "saldo"]
+        ):
+            for tipo, r in zip(("iprf", "idade", "saldo"), par, strict=True):
                 if not r or r[0] in vistos:
                     continue
                 c, _, n, _, p12, _, a, baixa, *perfil = r
@@ -71,6 +74,7 @@ def alvos(d):
                         "anuncios": a,
                         "criterio": "pouca_oferta" if baixa else "sem_amostra",
                         "origem": tipo,
+                        "iprf": r[12] if len(r) > 12 else None,
                         "cinco": perfil[2] if perfil else None,
                         "dez": perfil[3] if perfil else None,
                     }
@@ -86,6 +90,8 @@ def alvos(d):
 
 
 def prioridade(a):
+    if a.get("origem") == "iprf":
+        return a["posicao"], -a["iprf"]
     return a["posicao"], -(a["cinco"] if a.get("origem") == "idade" else a["saldo"])
 
 
@@ -399,6 +405,7 @@ def simulacao(d):
             "saldo_12m",
             "cinco_ou_mais",
             "dez_ou_mais",
+            "iprf",
             "anuncios",
         )
     )
@@ -417,6 +424,7 @@ def simulacao(d):
                 a["saldo"],
                 a["cinco"],
                 a["dez"],
+                a["iprf"],
                 a["anuncios"],
             )
         )
@@ -455,6 +463,7 @@ def relatorio(db, modo):
                 "ranking",
                 "cinco_ou_mais",
                 "dez_ou_mais",
+                "iprf",
             ]
         )
         indices = defaultdict(list)
@@ -487,6 +496,7 @@ def relatorio(db, modo):
                     a.get("origem", "saldo"),
                     a.get("cinco"),
                     a.get("dez"),
+                    a.get("iprf"),
                 ]
             )
     elif modo == "buscas":

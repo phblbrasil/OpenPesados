@@ -415,7 +415,7 @@ def pendentes(feitas):
 def priorizar(db):
     # O monitor roda antes do painel do dia. Ler a edição mais recente, mesmo
     # quando ainda não há anúncios ou a competência acabou de mudar.
-    from . import lacunas, renovacao
+    from . import iprf, lacunas, renovacao
 
     mes, modelos, matriz, detalhe = db.execute(
         "SELECT mes,modelos,matriz,detalhe FROM renavam_edicoes ORDER BY mes DESC LIMIT 1"
@@ -426,8 +426,13 @@ def priorizar(db):
     estoques = {
         (c, modelos[i - 1]): perfil[2:] for (c, i), perfil in perfis.items() if i
     }
+    notas = {
+        (r.codigo, modelos[r.i - 1]): r.pontos
+        for r in iprf.carregar(db, mes).values()
+        if r.i and r.pontos is not None
+    }
     ordem = []
-    for fonte, _, _, _ in renovacao.canais(refs, estoques, CANAIS):
+    for fonte, _, _, _ in renovacao.canais(refs, estoques, CANAIS, notas):
         if fonte:
             ordem.append(fonte)
         else:

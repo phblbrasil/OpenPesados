@@ -137,9 +137,12 @@ class Renovacao(unittest.TestCase):
             "organizacao": "Reche Gestão de Frotas",
             "compra": True,
         }
-        with patch(
-            "openpesados.lacunas.referencias",
-            return_value=[ref, ref, dict(ref, organizacao="Outra", compra=False)],
+        with (
+            patch("openpesados.iprf.carregar", return_value={}),
+            patch(
+                "openpesados.lacunas.referencias",
+                return_value=[ref, ref, dict(ref, organizacao="Outra", compra=False)],
+            ),
         ):
             ordem = c.priorizar(db)
         self.assertEqual(ordem[0], "reche_polos")

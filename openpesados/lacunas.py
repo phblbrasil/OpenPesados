@@ -71,6 +71,20 @@ def referencias(modelos):
                         "criterio": r["criterio"],
                     }
                 )
+    for r in ler("vinculos_iprf"):
+        codigo = ibge(r["uf"], r["municipio"])
+        if not codigo or r["modelo"] not in modelos:
+            raise ValueError("Revisar evidência municipal do IPRF")
+        refs.append(
+            dict(
+                r,
+                codigo=codigo,
+                ufs=[r["uf"]],
+                compra=False,
+                relacao=r["tipo"].replace("_", " "),
+                lote="",
+            )
+        )
     return refs
 
 
@@ -198,9 +212,10 @@ def gerar(db, dia):
     detalhe = db.execute(
         "SELECT detalhe FROM renavam_edicoes WHERE mes=%s", (meses[0],)
     ).fetchone()[0]
-    return renovacao.incorporar(
-        d, renovacao.perfis(meses[0], modelos, detalhe, matrizes[0])
-    )
+    from . import iprf_painel
+
+    renovacao.incorporar(d, renovacao.perfis(meses[0], modelos, detalhe, matrizes[0]))
+    return iprf_painel.incorporar(db, d, amostra)
 
 
 def compactar(dados):
@@ -224,7 +239,15 @@ def atualizar(dia, *, buscar=True):
         erros = complementar(dia, amostra, cache)
     with transacao() as db:
         db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+        from . import iprf_painel
+
         d = gerar(db, dia)
+        db.execute(
+            """INSERT INTO iprf_setores(versao,dia,mes,relatorio) VALUES (%s,%s,%s,%s)
+        ON CONFLICT(versao,dia) DO UPDATE SET mes=excluded.mes, relatorio=excluded.relatorio
+        WHERE iprf_setores.mes<=excluded.mes AND iprf_setores.relatorio IS DISTINCT FROM excluded.relatorio""",
+            (d["iprf"], dia, d["meses"][0], iprf_painel.setores(d)),
+        )
         db.execute(
             """INSERT INTO lacunas_mercado (id,dia,mes,conteudo) VALUES (1,%s,%s,%s)
              ON CONFLICT(id) DO UPDATE SET dia=excluded.dia,mes=excluded.mes,
@@ -294,6 +317,8 @@ def tabela(d, *, prioridades=False, limite=None, agregado=False, idade=False):
             "pistas_locais",
             "compradores_so_uf",
             *renovacao.COLUNAS,
+            "iprf",
+            "janelas_iprf",
         ]
     )
     por_local = defaultdict(set)
@@ -349,7 +374,9 @@ def tabela(d, *, prioridades=False, limite=None, agregado=False, idade=False):
                         por_uf[uf, m],
                     )
                 ),
-                *renovacao.valores(n, *perfil),
+                *renovacao.valores(n, *perfil[:4]),
+                perfil[4] if len(perfil) > 4 else None,
+                perfil[6] if len(perfil) > 6 else None,
             ]
         )
     return out.getvalue()
@@ -359,6 +386,7 @@ def exportar():
     bloco = ler_painel()
     d = json.loads(gzip.decompress(bloco))
     PASTA.mkdir(parents=True, exist_ok=True)
+    from . import iprf_painel
     from .direcionada import simulacao
 
     painel = html(bloco)
@@ -366,7 +394,15 @@ def exportar():
 
     with transacao() as db:
         empresas = renovacao.empresas(db, d)
-    for nome in ("regioes", "renovacao", "empresas", "simulacao"):
+    for nome in (
+        "regioes",
+        "renovacao",
+        "empresas",
+        "simulacao",
+        "iprf",
+        "segmentos",
+        "vinculos",
+    ):
         painel = painel.replace(f"/api/lacunas?csv={nome}", f"{nome}.csv")
     for nome in ("fila", "buscas", "resultados"):
         painel = painel.replace(
@@ -379,6 +415,9 @@ def exportar():
         ("regioes.csv", renovacao.regionais(d)),
         ("empresas.csv", empresas),
         ("simulacao.csv", simulacao(d)),
+        ("iprf.csv", iprf_painel.ranking(d)),
+        ("segmentos.csv", iprf_painel.setores(d, resumo=True)),
+        ("vinculos.csv", iprf_painel.setores(d)),
         ("prioridades.csv", tabela(d, prioridades=True)),
         ("top10_modelo.csv", tabela(d, prioridades=True, limite=10)),
         ("ranking_cidades.csv", tabela(d, prioridades=True, agregado=True)),

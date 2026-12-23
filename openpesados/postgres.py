@@ -93,6 +93,24 @@ def conferir(local, remoto):
         print(f"{nome} — {len(b)}")
 
 
+def migrar_iprf(remoto):
+    if not remoto.execute("SELECT to_regclass('openpesados.iprf_mensal')").fetchone()[
+        0
+    ]:
+        remoto.execute(
+            MIGRACAO.with_name("20261222001200_iprf.sql").read_text(encoding="utf-8")
+        )
+
+    if not remoto.execute("SELECT to_regclass('openpesados.iprf_setores')").fetchone()[
+        0
+    ]:
+        remoto.execute(
+            MIGRACAO.with_name("20261222001300_iprf_setores.sql").read_text(
+                encoding="utf-8"
+            )
+        )
+
+
 def migrar_renavam(remoto):
     if not remoto.execute(
         "SELECT to_regclass('openpesados.renavam_edicoes')"
@@ -253,6 +271,7 @@ def migrar(local):
                     local.execute("SELECT * FROM monitor_frotas"),
                 )
         migrar_renavam(remoto)
+        migrar_iprf(remoto)
         if not remoto.execute(
             "SELECT to_regclass('openpesados.roteiros_municipais')"
         ).fetchone()[0]:
