@@ -11,9 +11,9 @@ from time import monotonic
 
 from psycopg.types.json import Jsonb
 
+from . import alocacao, iprf_painel, lacunas, regional, renovacao
 from . import buscas_regionais as br
 from . import fontes_municipais as fontes
-from . import iprf_painel, lacunas, regional, renovacao
 from .amostragem import linhas_dia
 from .chromium import navegador
 from .descricoes import ler_ficha
@@ -32,10 +32,11 @@ class Tarefa:
     chave: str
     alvos: list
     filtro: dict | None = None
+    adicional: bool = False
 
     @property
     def id(self):
-        return self.fonte, self.chave
+        return self.fonte, ("adicional/" if self.adicional else "") + self.chave
 
 
 def alvos(d):
@@ -54,6 +55,7 @@ def alvos(d):
                 grupos[r[1], tipo].append(r)
     for i, s in enumerate(d["resumo"][1:], 1):
         vistos = set()
+        candidatos = []
         for par in zip_longest(
             grupos[i, "iprf"], grupos[i, "idade"], grupos[i, "saldo"]
         ):
@@ -63,7 +65,7 @@ def alvos(d):
                 c, _, n, _, p12, _, a, baixa, *perfil = r
                 vistos.add(c)
                 uf, cidade = d["mapa"][c]
-                saida.append(
+                candidatos.append(
                     {
                         "modelo": s["modelo"],
                         "codigo_ibge": c,
@@ -79,10 +81,10 @@ def alvos(d):
                         "dez": perfil[3] if perfil else None,
                     }
                 )
-                if len(vistos) == 10:
-                    break
-            if len(vistos) == 10:
-                break
+        if "cobertura" in d and "regioes" in s:
+            saida.extend(alocacao.selecionar(d, s, candidatos))
+        else:
+            saida.extend(candidatos[:10])
     return sorted(
         saida,
         key=lambda x: (*prioridade(x), x["anuncios"], x["codigo_ibge"]),
@@ -90,6 +92,8 @@ def alvos(d):
 
 
 def prioridade(a):
+    if "prioridade_coleta" in a:
+        return a["posicao"], -a["prioridade_coleta"]
     if a.get("origem") == "iprf":
         return a["posicao"], -a["iprf"]
     return a["posicao"], -(a["cinco"] if a.get("origem") == "idade" else a["saldo"])
@@ -128,7 +132,16 @@ def tarefas(lista):
                     grupo + [a for a in lista if c and a["codigo_ibge"] != c],
                 )
             )
-    return sorted(saida, key=lambda t: (*prioridade(t.alvos[0]), t.id))
+    # A vitrine limitada do portal deve primeiro explorar origens alternativas.
+    for t in saida:
+        if t.fonte not in fontes.CANAIS:
+            t.alvos = sorted(t.alvos, key=lambda a: t.fonte == a.get("canal_dominante"))
+
+    def ordem(t):
+        a = t.alvos[0]
+        return t.fonte == a.get("canal_dominante"), *prioridade(a), t.id
+
+    return sorted(saida, key=ordem)
 
 
 def preparar(dia):
@@ -171,15 +184,24 @@ def preparar(dia):
     return lista, feitas, vistas, restritas
 
 
-def fila(lista, feitas, restritas):
+def fila(lista, feitas, restritas, *, anteriores=None):
+    """Uma ampliação no mesmo dia deve preservar os pares e visitas já congelados."""
+    if anteriores is not None:
+        pares = {(a["modelo"], a["codigo_ibge"]) for a in anteriores}
+        lista = [a for a in lista if (a["modelo"], a["codigo_ibge"]) not in pares]
     prontas = {(f, b) for f, b, e in feitas if e is None}
     erros = Counter((f, b) for f, b, e in feitas if e)
-    bloqueadas = restritas | {f for f, _, e in feitas if e == "AcessoRestrito"}
-    faltam = [
-        t
-        for t in tarefas(lista)
-        if t.id not in prontas and erros[t.id] < 2 and t.fonte not in bloqueadas
-    ]
+    bloqueadas = restritas | {
+        f for f, _, e in feitas if e in ("AcessoRestrito", "PermissionError")
+    }
+    faltam = []
+    for t in tarefas(lista):
+        if anteriores is not None:
+            if t.fonte in fontes.CANAIS:
+                continue  # A triagem dos estoques não depende do filtro municipal.
+            t.adicional = True
+        if t.id not in prontas and erros[t.id] < 2 and t.fonte not in bloqueadas:
+            faltam.append(t)
     return sorted(faltam, key=lambda t: erros[t.id])
 
 
@@ -324,7 +346,7 @@ def salvar(db, dia, visitas):
             continue
         novas = selecionar(t, res, atuais, segmentos)
         if novas:
-            b = {"fonte": t.fonte, "busca": PREFIXO + t.chave}
+            b = {"fonte": t.fonte, "busca": PREFIXO + t.id[1]}
             if not regional.registrar(db, dia, b, res.cartoes, novas, None, "%s"):
                 raise ValueError("Visita já registrada")
             with db.cursor() as cur:
@@ -352,9 +374,11 @@ def salvar(db, dia, visitas):
             "validadas": len(res.ofertas),
             "novas": [[x["modelo"], x["codigo_ibge"], x["url"]] for x in novas],
         }
+        if t.adicional:
+            resultado["alvos_adicionais"] = t.alvos
         db.execute(
             "INSERT INTO visitas_municipais(dia,fonte,busca,resultado,erro) VALUES (%s,%s,%s,%s,%s)",
-            (dia, t.fonte, t.chave, Jsonb(resultado), erro),
+            (dia, *t.id, Jsonb(resultado), erro),
         )
         total += len(novas)
         if not erro:
@@ -407,6 +431,7 @@ def simulacao(d):
             "dez_ou_mais",
             "iprf",
             "anuncios",
+            *alocacao.CAMPOS,
         )
     )
     for a in alvos(d):
@@ -426,6 +451,7 @@ def simulacao(d):
                 a["dez"],
                 a["iprf"],
                 a["anuncios"],
+                *(a.get(k) for k in alocacao.CAMPOS),
             )
         )
     return out.getvalue()
@@ -442,6 +468,14 @@ def relatorio(db, modo):
             (dia,),
         )
     }
+    roteiro = tarefas(lista)
+    adicionais = {}
+    for (fonte, busca), (resultado, _) in visitas.items():
+        if grupo := resultado.get("alvos_adicionais"):
+            roteiro.append(Tarefa(fonte, busca, grupo))
+            for a in grupo:
+                adicionais[a["modelo"], a["codigo_ibge"]] = a
+    lista = [*lista, *adicionais.values()]
     out = io.StringIO()
     w = csv.writer(out, lineterminator="\n")
     if modo == "fila":
@@ -464,11 +498,13 @@ def relatorio(db, modo):
                 "cinco_ou_mais",
                 "dez_ou_mais",
                 "iprf",
+                *alocacao.CAMPOS,
+                "rodada",
             ]
         )
         indices = defaultdict(list)
         inclusoes = Counter()
-        for t in tarefas(lista):
+        for t in roteiro:
             if t.id not in visitas or visitas[t.id][1]:
                 continue
             for a in t.alvos:
@@ -497,6 +533,8 @@ def relatorio(db, modo):
                     a.get("cinco"),
                     a.get("dez"),
                     a.get("iprf"),
+                    *(a.get(k) for k in alocacao.CAMPOS),
+                    "adicional" if chave in adicionais else "inicial",
                 ]
             )
     elif modo == "buscas":
@@ -514,7 +552,7 @@ def relatorio(db, modo):
                 "catalogos",
             ]
         )
-        for t in tarefas(lista):
+        for t in roteiro:
             r, e = visitas.get(t.id, ({}, "pendente"))
             w.writerow(
                 [
