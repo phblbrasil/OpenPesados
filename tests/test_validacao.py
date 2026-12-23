@@ -105,9 +105,11 @@ class Validacao(unittest.TestCase):
         with (
             patch.object(iprf, "atualizar", return_value={"processadas": 0}),
             patch.object(v, "atualizar", return_value={"novas": 0}) as atualizar,
+            patch("openpesados.iprf_v2.atualizar", return_value={"novas": 0}) as v2,
         ):
             self.assertEqual(iprf.nuvem("2026-12-22")["validacao"]["novas"], 0)
             atualizar.assert_called_once_with(3)
+            v2.assert_called_once_with(3)
 
     def test_csv_nao_omite_modelos_sem_nota(self):
         d = {

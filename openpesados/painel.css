@@ -379,3 +379,15 @@ dialog p { margin-top:9px }
 }
 #renovacao select{appearance:auto}
 #renovacao .rf-detail{background:#f1f8f7;padding:14px;border-radius:6px;margin-bottom:6px}
+#renovacao #rfMenu{margin-top:16px}
+#renovacao .rf-coef{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
+#renovacao .rf-coef div{background:var(--fundo);padding:12px;border-radius:8px}
+#renovacao .rf-coef strong{display:block;font-size:20px;color:var(--marinho)}
+#renovacao #rfV2 label{min-width:0;max-width:100%}
+#renovacao #rfModelosV2 .rf-line:not(:first-child)>:first-child{font-weight:750}
+#renovacao [disabled]{opacity:.6;cursor:default}
+@media(max-width:640px){
+ #renovacao #rfMenu{display:grid;grid-template-columns:1fr 1fr}
+ #renovacao #rfV2 label{width:100%}
+}
+@media(max-width:480px){#renovacao #rfControls{grid-template-columns:1fr}}

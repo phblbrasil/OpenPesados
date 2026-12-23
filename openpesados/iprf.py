@@ -160,10 +160,11 @@ def atualizar(limite=None):
 
 
 def nuvem(dia):
-    from . import validacao
+    from . import iprf_v2, validacao
 
     resultado = atualizar(3)
     resultado["validacao"] = validacao.atualizar(3)
+    resultado["iprf_v2"] = iprf_v2.atualizar(3)
     return resultado
 
 

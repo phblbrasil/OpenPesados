@@ -56,3 +56,5 @@ O [cálculo](openpesados/iprf.py) grava cada competência uma vez por versão em
 No painel, escolha modelo e competência para baixar a série transversal de um mês. O parâmetro `modelo` usa a posição de 1 a 23 na ordem do catálogo, com 0 reservado ao agregado. Exemplos de [edição mensal](https://openpesados.vercel.app/api/lacunas?csv=mensal&mes=2026-10&modelo=1) e [fotografia setorial datada](https://openpesados.vercel.app/api/lacunas?csv=vinculos&dia=2026-12-22). Os filtros de UF e município afetam a tabela e as evidências no painel. O arquivo mensal abrange todo o Brasil.
 
 Veja a [validação temporal do IPRF](VALIDACAO.md) e a [aba Renovação](https://openpesados.vercel.app/#renovacao) para comparar o índice de dezembro de 2024 com as mudanças municipais posteriores.
+
+Consulte o [IPRF v2](IPRF_V2.md) para os pesos da regressão, os perfis econômicos municipais e a comparação com a frota e os modelos de árvores.

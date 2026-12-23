@@ -1,6 +1,6 @@
 from urllib.parse import parse_qs, urlsplit
 
-from openpesados import validacao
+from openpesados import iprf_v2, validacao
 from openpesados.postgres import transacao
 from openpesados.servidor import Resposta
 
@@ -13,6 +13,23 @@ class handler(Resposta):
         try:
             with transacao() as db:
                 db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+                if csv in ("v2", "pesos"):
+                    dados = iprf_v2.painel(db)
+                    if not dados:
+                        return self.enviar(503, "Treino indisponível.")
+                    if csv == "v2":
+                        if not dados["meses"]:
+                            return self.enviar(503, "Validação pendente.")
+                        alvo = mes or max(dados["meses"])
+                        if alvo not in dados["meses"]:
+                            raise ValueError("Competência inválida")
+                        dados["meses"] = {alvo: dados["meses"][alvo]}
+                    return self.enviar(
+                        200,
+                        iprf_v2.relatorio(dados, csv == "pesos"),
+                        "text/csv",
+                        "iprf-" + csv,
+                    )
                 if csv == "modelos":
                     return self.enviar(
                         200,
