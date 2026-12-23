@@ -120,6 +120,12 @@ def arquivo(db, tipo, mes):
 
 def pagina(inicial, local=""):
     base = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
+    alvo = "../lacunas/index.html" if local else "/api/lacunas"
+    if not local or (PASTA.parent / "lacunas/index.html").exists():
+        base = base.replace(
+            "<main>",
+            f'<main><a href="{alvo}">Ver crescimento, oferta e compradores</a>',
+        )
     inicial = {**inicial, "ufs": UFS}
     return base.replace(
         "__INICIAL__",

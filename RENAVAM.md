@@ -1,5 +1,7 @@
 # Frota mensal dos 23 modelos por município
 
+[Crescimento, oferta e grandes compradores por município](LACUNAS.md)
+
 O [painel do RENAVAM](https://openpesados.vercel.app/api/renavam) permite selecionar Brasil, UF ou município e exportar os valores de um modelo. A fonte é o [catálogo da Senatran](https://dados.transportes.gov.br/dataset/registro-nacional-de-veiculos-automotores-renavam), na série por UF, município, marca e modelo e ano de fabricação. A frota é o estoque registrado no mês. O saldo entre dois meses pode incluir transferências e baixas. Ele não identifica compradores, vendas nem o lugar onde o caminhão opera.
 
 ## Cobertura verificada em 22/12/2026

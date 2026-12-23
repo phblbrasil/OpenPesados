@@ -253,6 +253,14 @@ def migrar(local):
                     local.execute("SELECT * FROM monitor_frotas"),
                 )
         migrar_renavam(remoto)
+        if not remoto.execute(
+            "SELECT to_regclass('openpesados.lacunas_mercado')"
+        ).fetchone()[0]:
+            remoto.execute(
+                MIGRACAO.with_name("20261222001000_lacunas.sql").read_text(
+                    encoding="utf-8"
+                )
+            )
         conferir(local, remoto)
 
 

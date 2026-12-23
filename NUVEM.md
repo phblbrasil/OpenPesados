@@ -4,6 +4,8 @@ A instalação em nuvem usa o PostgreSQL do Supabase como fonte do histórico. A
 
 [Série municipal do RENAVAM e atualização diária](RENAVAM.md)
 
+[Automação do cruzamento municipal](LACUNAS.md)
+
 ## Configurar um ambiente próprio
 
 1. Use um projeto Supabase dedicado. No projeto Vercel, habilite **Vercel Authentication** com escopo **All Deployments** antes de publicar. A autenticação do painel e das exportações depende desse controle do projeto. Publicar sem ele expõe os anúncios.

@@ -1,0 +1,28 @@
+organizacao,uf,municipio,relacao,fonte_local
+Grupo Kothe,SP,Jundiaí,base,
+Grupo Kothe,TO,Araguaína,base,
+GTS Transportes,MG,Betim,operação,
+GTS Transportes,MG,Nova Lima,operação,
+Transportes Botuverá,MT,Rondonópolis,base,
+Colares Linhares,RJ,Rio de Janeiro,operação,
+Constroeste,SP,São Paulo,operação,
+Nutrymax Alimentos,RJ,Rio de Janeiro,sede,
+Nutrymax Alimentos,RJ,Campos dos Goytacazes,filial,
+Hungaro Transportes,PR,Maringá,matriz,https://www.hungarotransportes.com.br/
+Buzin Transportes,RS,Porto Alegre,base,https://buzintransportes.com.br/contato/
+Reiter Log,RS,Nova Santa Rita,unidade,https://www.reiterlog.com/portaln/area-de-cobertura/
+Letsara,RS,Ijuí,unidade,https://letsara.com/unidades/
+EcoOsasco / Marquise Ambiental,SP,Osasco,operação,
+Usina Cerradinho,GO,Chapadão do Céu,leilão,
+Município de Costa Rica,MS,Costa Rica,município,
+Município de Capim Grosso,BA,Capim Grosso,município,
+Município de Xinguara,PA,Xinguara,município,
+Município do Aracati,CE,Aracati,município,
+Inova Locações,PA,Marabá,presença regional,
+Inova Locações,PA,Parauapebas,presença regional,
+Inova Locações,PA,Canaã dos Carajás,presença regional,
+Estre Ambiental,SE,Aracaju,operação histórica,
+BOM Transportes e Logística,GO,Rio Verde,referência comercial,
+Safra Verde Transportes,GO,Rio Verde,referência comercial,
+GEES S/A,MA,Balsas,base,
+Transpipeline,AM,Manaus,operação histórica,

@@ -29,6 +29,9 @@ def montar_painel(dados, *, visoes_remotas=()):
         if visoes_remotas or local.exists()
         else ""
     )
+    if visoes_remotas or (MARCA.parent / ".local/lacunas/index.html").exists():
+        alvo = "/api/lacunas" if visoes_remotas else "../lacunas/index.html"
+        link += f'<p><a href="{alvo}">Ver crescimento da frota, oferta e compradores por município</a></p>'
     html = html.replace("__SERIERENAVAM__", link)
     html = html.replace("__BASE__", "Base na nuvem" if visoes_remotas else "Base local")
     html = html.replace(
