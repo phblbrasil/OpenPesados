@@ -122,6 +122,34 @@ class TestFase2(unittest.TestCase):
         self.assertNotIn("descricao", linha)
 
     @patch("openpesados.maquinas.REGIONAIS", {})
+    def test_filtro_fts_compartilhado_com_xf105(self):
+        titulo = "DAF XF 530 FTS"
+        caminho = ROTA.replace("xf-fts-530", "xf-530-fts")
+        fts = dict(ITEM, modelo={"dscModelo": titulo}, urlVeiculoPortal=caminho)
+        filtro = "venda-em-ro/caminhao/daf/caminhao/daf/daf%20xf105%20530/modelo/24945"
+        nacional = bloco(veiculos=[
+            dict(fts, modelo={"dscModelo": "DAF XF105 530"}),
+            dict(fts, tracao="Cavalo 6x4"),
+            dict(fts, tracao="Truck 6x2"),
+        ]) + f'<a href="{filtro}"></a>'
+        urls = {
+            maquinas.FTS: nacional,
+            maquinas.BASE + filtro: bloco(veiculos=[fts]) + f'<a href="{caminho}"></a>',
+            maquinas.BASE + caminho: ficha(**fts).replace("DAF XF FTS 530", titulo),
+        }
+        paginas, (linha,) = coletar_fonte("maquinas", DIA, urls.__getitem__)
+        self.assertEqual((paginas, linha["modelo"], linha["tracao"]), (2, "DAF/XF 530", "6x2"))
+        self.assertEqual(historico.codigo("maquinas", linha["url"]), "123")
+        self.assertEqual(linha["status"], "candidato")
+        urls[maquinas.BASE + caminho] = ficha(**fts).replace("DAF XF 530 FTS", "DAF XF105 530")
+        _, (linha,) = coletar_fonte("maquinas", DIA, urls.__getitem__)
+        self.assertEqual(linha["status"], "modelo_ou_ano_divergente")
+
+    def test_pagina_inicial_nao_e_listagem_vazia(self):
+        with self.assertRaisesRegex(ValueError, "Listagem de Máquinas ausente"):
+            extrair("maquinas", bloco(), DIA, self.fail)
+
+    @patch("openpesados.maquinas.REGIONAIS", {})
     def test_ficha_inativa_ou_divergente(self):
         pagina = bloco(veiculos=[ITEM]) + f'<a href="{ROTA}"></a>'
         self.assertEqual(
