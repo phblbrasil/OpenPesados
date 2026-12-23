@@ -22,7 +22,7 @@ A UF vem do endereço público do anúncio nos três marketplaces. Em Máquinas 
 
 ### Fontes acrescentadas
 
-- [Máquinas de Construção](https://www.maquinasdeconstrucao.com.br/venda/caminhao/daf/daf%20xf%20fts%20530/modelo/26656) forneceu 65 anúncios, dos quais 31 passaram na triagem. A rotina lê a primeira página nacional do XF FTS 530 e a primeira página de cada filtro estadual vinculado a essa busca. Para Volvo consultamos também BA, CE, DF, RJ e RN. Para DAF incluímos PE e RO. Exemplos regionais incluem [Ceará](https://www.maquinasdeconstrucao.com.br/venda-em-ce/caminhao/caminhao/volvo/marca/30) e [Rondônia](https://www.maquinasdeconstrucao.com.br/venda-em-ro/caminhao/caminhao/daf/marca/936). A rotina [confere cartões e fichas](openpesados/maquinas.py) e elimina repetições pelo identificador antes de visitar as fichas. Anúncios contraditórios entre listagens interrompem a fonte.
+- [Máquinas de Construção](https://www.maquinasdeconstrucao.com.br/venda/caminhao/daf/daf%20xf%20530%20fts/modelo/24945) forneceu 65 anúncios, dos quais 31 passaram na triagem. A rotina lê a primeira página nacional do XF FTS 530 e a primeira página de cada filtro estadual vinculado a essa busca. Para Volvo consultamos também BA, CE, DF, RJ e RN. Para DAF incluímos PE e RO. Exemplos regionais incluem [Ceará](https://www.maquinasdeconstrucao.com.br/venda-em-ce/caminhao/caminhao/volvo/marca/30) e [Rondônia](https://www.maquinasdeconstrucao.com.br/venda-em-ro/caminhao/caminhao/daf/marca/936). A rotina [confere cartões e fichas](openpesados/maquinas.py) e elimina repetições pelo identificador antes de visitar as fichas. Anúncios contraditórios entre listagens interrompem a fonte.
 - [Rodolatina](https://rodolatinaseminovos.com.br/seminovos/) forneceu seis anúncios candidatos de XF 530. Conferimos configuração, ano, km e valor. Um ano isolado fica como tipo não especificado. A chave local é o trecho final do endereço da oferta.
 - [Luvep](https://www.luvepseminovos.com.br/15/Estoque.aspx) acrescentou três ofertas em revisão por quilometragem ausente ou atípica.
 
@@ -67,7 +67,34 @@ A tabela privada `publicacoes` registra `publicado_em`, `consultado_em` e `valor
 
 O painel [Mercado](MERCADO.md) mostra as distribuições privadas de preços pedidos no estoque de cada frotista. Há um único vendedor observável por grupo. A mediana da rede, os quartis, a quilometragem mediana e a frequência de preços repetidos descrevem a composição do estoque. Mantemos a análise nacional do piloto separada. As duas abas permitem exportar as estatísticas da seleção atual.
 
-## 6. Próxima etapa matemática
+## 6. Quanto cada mediana depende de uma origem?
+
+Em 23/12/2026, a coleta reuniu 1.138 anúncios distintos por fonte e código em 48 fontes. Havia 22 dos 23 modelos no estoque observado. O piloto de preços teve 114 candidatos. Após os filtros de ano e quilometragem, restaram 105 ofertas em 39 grupos de quatro modelos. Em 33 grupos faltou volume e em dois houve concentração. Os outros quatro reuniram 31 ofertas.
+
+O [diagnóstico](openpesados/robustez.py) retira uma origem por vez de cada grupo com mediana. As exclusões por quilometragem repetida permanecem fixas. A cada retirada reaplicamos os critérios da seção 3. A variação é o maior desvio percentual absoluto em relação à mediana original entre as retiradas que ainda permitem calcular uma mediana. Uma origem pode agrupar vários vendedores. O teste mede a dependência dos canais observados e não comprova independência entre eles.
+
+| Modelo | Tração | Ano-modelo | Ofertas | Retiradas com mediana / testadas | Variação máxima |
+|---|---|---:|---:|---:|---:|
+| Volvo FH 460 | 6x2 | 2022 | 6 | 0/3 | Indisponível |
+| Volvo FH 540 | 6x4 | 2020 | 6 | 4/5 | 0,00% |
+| Volvo FH 540 | 6x4 | 2021 | 7 | 4/5 | 2,74% |
+| Volvo FH 540 | 6x4 | 2024 | 12 | 0/4 | Indisponível |
+
+Nenhum grupo manteve os critérios em todas as retiradas. No FH 540 de 2020, a mediana ficou igual nos quatro cenários calculáveis. O quinto perdeu volume suficiente para impedir o cálculo. O resultado descreve preços pedidos em um dia, sem estimar vendas ou depreciação.
+
+### Como orientar a coleta
+
+O [CSV agregado de 23/12](dados/robustez-2026-12-23.csv) indica quantas ofertas faltam no melhor cenário. Mantemos o estoque e supomos que cada oferta adicional seja elegível, tenha quilometragem única e venha de uma origem nova e distinta. Para `n` ofertas, `k` origens e `m` ofertas da maior origem, o mínimo é `max(0, 5 − n, 3 − k, 2m − n)`. Grupos sem candidatos após o filtro inicial ficam fora dessa conta. O campo de variação fica vazio quando nenhuma retirada permite recalcular a mediana.
+
+No DAF XF 530 6x4 de 2023 falta uma oferta. No 6x2 de 2022 faltam duas. No 6x2 de 2025, uma única origem reúne 11 das 12 ofertas. São necessárias pelo menos dez adicionais fora dessa origem, com ao menos uma nova origem, para reduzir essa participação a 50%.
+
+Para reproduzir o diagnóstico, exporte `amostra_localizada` do painel e execute na raiz do projeto com a data de interesse.
+
+```bash
+python -m openpesados.robustez amostra_localizada.csv --dia 2026-12-23 > robustez.csv
+```
+
+## 7. Próxima etapa matemática
 
 A primeira comparação deve usar a mediana do grupo como referência. Quando houver mais datas, anos e vendedores, testar uma regressão para o logaritmo do preço pedido com idade, quilometragem, modelo, tração, região e mês. Medir separadamente o efeito do envelhecimento e o da composição dos estoques. Evitar contar cada dia que uma oferta se repete como uma nova unidade independente.
 
