@@ -10,14 +10,17 @@ from bs4 import BeautifulSoup
 from .normalizacao import modelo_estoque, preco_brl, revisar_atributos, tracao
 
 BASE = "https://www.maquinasdeconstrucao.com.br/"
-FTS = BASE + "venda/caminhao/daf/daf%20xf%20fts%20530/modelo/26656"
+FTS = BASE + "venda/caminhao/daf/daf%20xf%20530%20fts/modelo/24945"
+TITULOS_FTS = {"DAF XF FTS 530", "DAF XF 530 FTS"}
+TITULOS_FTT = {"DAF XF FTT 530", "DAF XF 530 FTT"}
 REGIONAIS = {
     **{uf: "volvo/marca/30" for uf in ("ba", "ce", "df", "rj", "rn")},
     **{uf: "daf/marca/936" for uf in ("ro", "pe")},
 }
 ROTA = re.compile(
     r"/veiculo/[\w-]+/(?P<uf>[a-z]{2})/caminhao/(?:volvo|daf)/"
-    r"(?:volvo-fh-(?:460|500|540)|daf-xf-ft[ts]-530)/\d{4,6}/[\w-]+/"
+    r"(?P<titulo>volvo-fh-(?:460|500|540)|daf-xf-(?:ft[ts]-530|530-ft[ts]))/"
+    r"\d{4,6}/[\w-]+/"
     r"cavalo-mecanico/(?P<loja>[\w.|-]+(?:/[\w-]+)?)/(?P<id>\d+)/?"
 )
 
@@ -34,7 +37,9 @@ def listar(primeira, buscar):
     yield primeira, "", True
     for link in primeira.select('a[href*="venda-em-"]'):
         uf = re.fullmatch(
-            r"/?venda-em-([a-z]{2})/caminhao/daf/caminhao/daf/daf%20xf%20fts%20530/modelo/26656",
+            r"/?venda-em-([a-z]{2})/caminhao/daf/caminhao/daf/"
+            r"(?:daf%20xf%20fts%20530/modelo/26656|"
+            r"daf%20(?:xf105%20530|xf%20530%20fts)/modelo/24945)",
             link["href"],
         )
         if uf:
@@ -49,15 +54,27 @@ def listar(primeira, buscar):
 
 
 def selecionar(pagina, uf, fts):
-    registros = dados(pagina)["veiculos"]
+    registros = dados(pagina).get("veiculos")
+    if not isinstance(registros, list):
+        raise ValueError("Listagem de Máquinas ausente. Verifique a URL do filtro.")
     links = {a["href"].lstrip("/") for a in pagina.select("a[href]")}
     for v in registros:
         titulo = v["modelo"]["dscModelo"]
-        modelo = modelo_estoque(titulo)
+        # O filtro 24945 reúne XF105 e XF 530. Só o segundo entra no piloto.
+        if titulo in TITULOS_FTS:
+            if v["tracao"] != "Cavalo 6x2":
+                continue
+            modelo = "DAF/XF 530"
+        elif fts:
+            continue
+        elif titulo in TITULOS_FTT:
+            if v["tracao"] != "Cavalo 6x4":
+                continue
+            modelo = "DAF/XF 530"
+        else:
+            modelo = modelo_estoque(titulo)
         eixos = tracao(v["tracao"] or "")
         if not modelo or not eixos or v["carroceria"] != "Cavalo Mecânico":
-            continue
-        if fts and (titulo != "DAF XF FTS 530" or v["tracao"] != "Cavalo 6x2"):
             continue
         if modelo not in {"DAF/XF 530", "VOLVO/FH 460", "VOLVO/FH 500", "VOLVO/FH 540"}:
             continue
@@ -66,6 +83,7 @@ def selecionar(pagina, uf, fts):
         if (
             not rota
             or caminho not in links
+            or rota["titulo"] != titulo.lower().replace(" ", "-")
             or rota["id"] != str(v["id"])
             or rota["uf"] != v["siglaEstado"].lower()
             or uf
