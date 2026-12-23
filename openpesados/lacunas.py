@@ -9,6 +9,7 @@ from base64 import b64encode
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from . import renovacao
 from .amostragem import linhas_dia
 from .geografia import REGIOES
 from .locais_anuncios import anteriores, complementar, ibge, localizar
@@ -193,7 +194,13 @@ def cruzar(dia, meses, modelos, matrizes, amostra, refs):
 def gerar(db, dia):
     meses, modelos, matrizes = obter(db)
     amostra = localizar(db, dia, list(linhas_dia(db, dia, "%s")))
-    return cruzar(dia, meses, modelos, matrizes, amostra, referencias(modelos))
+    d = cruzar(dia, meses, modelos, matrizes, amostra, referencias(modelos))
+    detalhe = db.execute(
+        "SELECT detalhe FROM renavam_edicoes WHERE mes=%s", (meses[0],)
+    ).fetchone()[0]
+    return renovacao.incorporar(
+        d, renovacao.perfis(meses[0], modelos, detalhe, matrizes[0])
+    )
 
 
 def compactar(dados):
@@ -259,7 +266,7 @@ def ordenar(d, janela=12):
     )
 
 
-def tabela(d, *, prioridades=False, limite=None, agregado=False):
+def tabela(d, *, prioridades=False, limite=None, agregado=False, idade=False):
     out = io.StringIO()
     w = csv.writer(out, lineterminator="\n")
     w.writerow(
@@ -286,6 +293,7 @@ def tabela(d, *, prioridades=False, limite=None, agregado=False):
             "compradores_com_base_ou_operacao",
             "pistas_locais",
             "compradores_so_uf",
+            *renovacao.COLUNAS,
         ]
     )
     por_local = defaultdict(set)
@@ -298,7 +306,10 @@ def tabela(d, *, prioridades=False, limite=None, agregado=False):
                 for uf in r["ufs"]:
                     por_uf[uf, m].add(r["organizacao"])
     contagem = Counter()
-    for c, i, n, p1, p12, p24, a, baixa in ordenar(d) if prioridades else d["linhas"]:
+    linhas = (
+        renovacao.ordenar(d) if idade else ordenar(d) if prioridades else d["linhas"]
+    )
+    for c, i, n, p1, p12, p24, a, baixa, *perfil in linhas:
         s = d["resumo"][i]
         if (i == 0) != agregado:
             continue
@@ -338,6 +349,7 @@ def tabela(d, *, prioridades=False, limite=None, agregado=False):
                         por_uf[uf, m],
                     )
                 ),
+                *renovacao.valores(n, *perfil),
             ]
         )
     return out.getvalue()
@@ -347,7 +359,15 @@ def exportar():
     bloco = ler_painel()
     d = json.loads(gzip.decompress(bloco))
     PASTA.mkdir(parents=True, exist_ok=True)
+    from .direcionada import simulacao
+
     painel = html(bloco)
+    from .postgres import transacao
+
+    with transacao() as db:
+        empresas = renovacao.empresas(db, d)
+    for nome in ("regioes", "renovacao", "empresas", "simulacao"):
+        painel = painel.replace(f"/api/lacunas?csv={nome}", f"{nome}.csv")
     for nome in ("fila", "buscas", "resultados"):
         painel = painel.replace(
             f"/api/lacunas?csv={nome}", f"../direcionada/{nome}.csv"
@@ -355,6 +375,10 @@ def exportar():
     for nome, valor in [
         ("index.html", painel),
         ("municipios.csv", tabela(d)),
+        ("renovacao.csv", tabela(d, idade=True, limite=10)),
+        ("regioes.csv", renovacao.regionais(d)),
+        ("empresas.csv", empresas),
+        ("simulacao.csv", simulacao(d)),
         ("prioridades.csv", tabela(d, prioridades=True)),
         ("top10_modelo.csv", tabela(d, prioridades=True, limite=10)),
         ("ranking_cidades.csv", tabela(d, prioridades=True, agregado=True)),

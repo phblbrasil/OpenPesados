@@ -13,7 +13,7 @@ from psycopg.types.json import Jsonb
 
 from . import buscas_regionais as br
 from . import fontes_municipais as fontes
-from . import lacunas, regional
+from . import lacunas, regional, renovacao
 from .amostragem import linhas_dia
 from .chromium import navegador
 from .descricoes import ler_ficha
@@ -39,31 +39,54 @@ class Tarefa:
 
 
 def alvos(d):
-    # A mesma classificação do CSV do painel, antes de qualquer nova inclusão.
-    total = Counter()
+    # Intercalar dois rankings por modelo sem repetir município ou perder a cota.
+    from itertools import zip_longest
+
+    grupos = defaultdict(list)
     saida = []
-    for c, i, n, _, p12, _, a, baixa in lacunas.ordenar(d):
-        s = d["resumo"][i]
-        if not i or total[i] >= 10 or (not baixa and s["localizados"]):
-            continue
-        total[i] += 1
-        uf, cidade = d["mapa"][c]
-        saida.append(
-            {
-                "modelo": s["modelo"],
-                "codigo_ibge": c,
-                "municipio": cidade,
-                "uf": uf,
-                "posicao": total[i],
-                "saldo": n - p12,
-                "anuncios": a,
-                "criterio": "pouca_oferta" if baixa else "sem_amostra",
-            }
-        )
+    for tipo, linhas in (
+        ("idade", renovacao.ordenar(d)),
+        ("saldo", lacunas.ordenar(d)),
+    ):
+        for r in linhas:
+            if r[1] and (r[7] or not d["resumo"][r[1]]["localizados"]):
+                grupos[r[1], tipo].append(r)
+    for i, s in enumerate(d["resumo"][1:], 1):
+        vistos = set()
+        for par in zip_longest(grupos[i, "idade"], grupos[i, "saldo"]):
+            for tipo, r in zip(("idade", "saldo"), par, strict=True):
+                if not r or r[0] in vistos:
+                    continue
+                c, _, n, _, p12, _, a, baixa, *perfil = r
+                vistos.add(c)
+                uf, cidade = d["mapa"][c]
+                saida.append(
+                    {
+                        "modelo": s["modelo"],
+                        "codigo_ibge": c,
+                        "municipio": cidade,
+                        "uf": uf,
+                        "posicao": len(vistos),
+                        "saldo": n - p12 if p12 is not None else None,
+                        "anuncios": a,
+                        "criterio": "pouca_oferta" if baixa else "sem_amostra",
+                        "origem": tipo,
+                        "cinco": perfil[2] if perfil else None,
+                        "dez": perfil[3] if perfil else None,
+                    }
+                )
+                if len(vistos) == 10:
+                    break
+            if len(vistos) == 10:
+                break
     return sorted(
         saida,
-        key=lambda x: (x["posicao"], -x["saldo"], x["anuncios"], x["codigo_ibge"]),
+        key=lambda x: (*prioridade(x), x["anuncios"], x["codigo_ibge"]),
     )
+
+
+def prioridade(a):
+    return a["posicao"], -(a["cinco"] if a.get("origem") == "idade" else a["saldo"])
 
 
 def tarefas(lista):
@@ -99,9 +122,7 @@ def tarefas(lista):
                     grupo + [a for a in lista if c and a["codigo_ibge"] != c],
                 )
             )
-    return sorted(
-        saida, key=lambda t: (t.alvos[0]["posicao"], -t.alvos[0]["saldo"], t.id)
-    )
+    return sorted(saida, key=lambda t: (*prioridade(t.alvos[0]), t.id))
 
 
 def preparar(dia):
@@ -361,6 +382,47 @@ def nuvem(dia, **opcoes):
     }
 
 
+def simulacao(d):
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(
+        (
+            "dia_base",
+            "mes",
+            "modelo",
+            "codigo_ibge",
+            "municipio",
+            "uf",
+            "posicao",
+            "ranking",
+            "criterio",
+            "saldo_12m",
+            "cinco_ou_mais",
+            "dez_ou_mais",
+            "anuncios",
+        )
+    )
+    for a in alvos(d):
+        w.writerow(
+            (
+                d["dia"],
+                d["meses"][0],
+                a["modelo"],
+                a["codigo_ibge"],
+                a["municipio"],
+                a["uf"],
+                a["posicao"],
+                a["origem"],
+                a["criterio"],
+                a["saldo"],
+                a["cinco"],
+                a["dez"],
+                a["anuncios"],
+            )
+        )
+    return out.getvalue()
+
+
 def relatorio(db, modo):
     dia, mes, lista = db.execute(
         "SELECT dia,mes,alvos FROM roteiros_municipais ORDER BY dia DESC LIMIT 1"
@@ -390,6 +452,9 @@ def relatorio(db, modo):
                 "novas",
                 "consultas_concluidas",
                 "fontes",
+                "ranking",
+                "cinco_ou_mais",
+                "dez_ou_mais",
             ]
         )
         indices = defaultdict(list)
@@ -419,6 +484,9 @@ def relatorio(db, modo):
                     inclusoes[chave],
                     len(indices[chave]),
                     " | ".join(sorted(set(indices[chave]))),
+                    a.get("origem", "saldo"),
+                    a.get("cinco"),
+                    a.get("dez"),
                 ]
             )
     elif modo == "buscas":

@@ -40,9 +40,9 @@ Para replicar a última análise localmente, execute `.venv/bin/python -m openpe
 
 Em 22/12/2026, a comparação de outubro de 2025 com outubro de 2026 usou 1.134 fichas, das quais 1.084 eram elegíveis. As 957 localizadas representam 88,3% das elegíveis. As 127 pendências incluem 105 sem UF e 22 com UF. Os 19 compradores quantificados cobrem 14 modelos. O Axor 2545 S ficou sem amostra e os demais 22 tiveram ao menos uma ficha localizada.
 
-## Coleta orientada pelo saldo municipal
+## Coleta orientada pelo crescimento e pela idade
 
-A cada dia, o [coletor municipal](openpesados/direcionada.py) lê a análise pronta para aquela data e a competência mais recente no Supabase. Ele congela até dez municípios por modelo, alternando as primeiras posições dos modelos antes de passar às seguintes. Dentro de uma posição, o maior saldo de 12 meses vem primeiro. Para modelos sem amostra, o saldo orienta a primeira busca e a coluna de critério identifica essa exceção.
+A cada dia, o [coletor municipal](openpesados/direcionada.py) lê a análise pronta para aquela data e a competência mais recente no Supabase. Ele congela até dez municípios por modelo, alternando as primeiras posições dos modelos antes de passar às seguintes. Para cada modelo intercalamos a lista por idade e a lista por saldo positivo de 12 meses, começando pela idade. Pulamos pares repetidos e continuamos pela outra lista se uma esgotar. A posição vem antes do volume de cada critério. Nos dois rankings de coleta, priorizamos até um anúncio e densidade abaixo da referência do modelo. Sem amostra nacional localizada, a coluna de critério exibe `sem_amostra` e não inferimos escassez. A coluna `ranking` mostra qual lista selecionou a cidade. A primeira rodada de 22/12 permaneceu congelada com a regra anterior.
 
 A rotina usa o [RENAVAM da Senatran](https://dados.transportes.gov.br/dataset/registro-nacional-de-veiculos-automotores-renavam) e a série de frota por UF, município, marca, modelo e ano. Veja os [82 links iniciais e hashes dos arquivos ZIP](dados/renavam_fontes.csv), de janeiro de 2020 a outubro de 2026.
 
@@ -61,3 +61,22 @@ Aplique as migrações com `.venv/bin/python -m openpesados.postgres migrar`. Pa
 | [Buscas](https://openpesados.vercel.app/api/lacunas?csv=buscas) | Filtros, páginas, cartões, falhas e avisos por fonte. Um cartão pode aparecer em mais de uma vitrine |
 
 Em 22/12/2026 foram selecionadas 230 combinações em 116 municípios de 24 UFs. A rodada concluiu 111 consultas agrupadas, com cinco filtros municipais adicionais indisponíveis. Entraram 56 anúncios de dez modelos em 16 municípios. Uma divergência de tipo excluiu uma ficha do indicador de oferta. As 14 pistas comerciais ficaram em revisão.
+
+## Idade e potencial de renovação
+
+A [rotina de renovação](openpesados/renovacao.py) lê a distribuição de fabricação da última competência do RENAVAM no Supabase. Calculamos a idade aproximada em anos pela diferença entre o ano da competência e o de fabricação no CRV, ponderada pela quantidade em cada linha. O processamento concilia a soma com a matriz municipal de cada modelo e exclui registros sem UF. A idade média e as proporções consideram apenas anos válidos. O recorte adota 2000 como limite inferior de qualidade para estes 23 modelos e descarta anos posteriores à competência. Em outubro de 2026, dos 387.802 veículos localizados, 301 estavam sem ano e um Atego 2429 tinha o ano atípico de 1973. Os 302 permanecem no estoque.
+
+As faixas são 0–4, 5–9 e 10 anos ou mais. Para ordenar os municípios, usamos o número absoluto de veículos de cinco anos ou mais, depois o número com dez anos ou mais, menos anúncios e código IBGE. O grupo de dez anos já está contido no primeiro. A ordenação admite saldo negativo, nulo ou desconhecido. A participação relativa permite comparar concentrações entre regiões de tamanhos diferentes. Os cortes são hipóteses para pesquisa, sem calibração de probabilidade de venda ou de idade ótima de substituição.
+
+O [monitor de compradores](openpesados/compradores.py) consulta a última competência às 14h10 e às 14h40 de Brasília, antes da rodada municipal. Os vínculos com ao menos um veículo de cinco anos ou mais no mesmo município e modelo orientam a ordem dos canais, mesmo com boa oferta. Desempatamos por volume de dez anos ou mais e por compra quantificada. Um canal atende vários vínculos em uma única consulta bem-sucedida por dia. Quando falta canal direto, sobem na fila seis vitrines de leilão e três veículos de imprensa com busca pelo nome da organização. As demais fontes continuam ativas. O monitor respeita restrições de acesso e mantém o histórico de sinais separado da amostra de preços.
+
+O RENAVAM não atribui o estoque municipal às organizações citadas. O relatório distingue compra quantificada, operação, oferta e pista histórica. Uma menção nacional precisa de validação da cidade e do modelo. Um sinal direto também exige conferência. Ausência de canal ou de leitura não equivale a zero ofertas.
+
+| Relatório | Interpretação |
+| --- | --- |
+| [Regiões](https://openpesados.vercel.app/api/lacunas?csv=regioes) | Cinco regiões, total e cada modelo. Evite somar o total aos modelos |
+| [Renovação](https://openpesados.vercel.app/api/lacunas?csv=renovacao) | Até dez municípios com veículos de cinco anos ou mais por modelo, sem filtrar oferta. Modelos sem essas idades permanecem no relatório regional e na busca por crescimento |
+| [Simulação](https://openpesados.vercel.app/api/lacunas?csv=simulacao) | Fila calculada com a amostra atual. Pode mudar antes da próxima rodada |
+| [Empresas](https://openpesados.vercel.app/api/lacunas?csv=empresas) | Vínculos, canais e leituras do dia. A frota municipal pode se repetir entre empresas e não deve ser somada |
+
+Os quatro arquivos também são gerados por `.venv/bin/python -m openpesados.lacunas`. Os relatórios de crescimento anteriores continuam separados.

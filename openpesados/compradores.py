@@ -412,7 +412,31 @@ def pendentes(feitas):
     return [f for f in CANAIS if f not in pular]
 
 
-def coletar(feitas, ler=ler_ficha, janela=145, urls=()):
+def priorizar(db):
+    # O monitor roda antes do painel do dia. Ler a edição mais recente, mesmo
+    # quando ainda não há anúncios ou a competência acabou de mudar.
+    from . import lacunas, renovacao
+
+    mes, modelos, matriz, detalhe = db.execute(
+        "SELECT mes,modelos,matriz,detalhe FROM renavam_edicoes ORDER BY mes DESC LIMIT 1"
+    ).fetchone()
+    totais = lacunas.matriz(mes, matriz, modelos)
+    perfis = renovacao.perfis(mes, modelos, detalhe, totais)
+    refs = lacunas.referencias(modelos)
+    estoques = {
+        (c, modelos[i - 1]): perfil[2:] for (c, i), perfil in perfis.items() if i
+    }
+    ordem = []
+    for fonte, _, _, _ in renovacao.canais(refs, estoques, CANAIS):
+        if fonte:
+            ordem.append(fonte)
+        else:
+            # Sem canal próprio, procurar menções nominais nos leilões e na imprensa.
+            ordem.extend(f for f in lotes.PUBLICACOES if f != "rodomano")
+    return list(dict.fromkeys(ordem))
+
+
+def coletar(feitas, ler=ler_ficha, janela=145, urls=(), prioridades=()):
     limite = monotonic() + janela
 
     def consultar(f):
@@ -432,15 +456,29 @@ def coletar(feitas, ler=ler_ficha, janela=145, urls=()):
         ) as exc:
             return f, {}, type(exc).__name__
 
-    with ThreadPoolExecutor(5) as pool:
-        faltam = pendentes(feitas)
-        visitas = list(pool.map(consultar, [f for f in faltam if f not in PORTAL]))
-    # Mesmo domínio de Máquinas. Respeitar intervalo e eventual restrição de acesso.
-    for fonte in PORTAL:
-        if fonte in faltam:
-            visitas.append(consultar(fonte))
-            if visitas[-1][2] == "AcessoRestrito":
+    # Um único trabalhador por domínio compartilhado. Os canais restantes
+    # continuam na rodada para não perder sinais em frotas mais novas.
+    ordem = {f: i for i, f in enumerate(prioridades)}
+    faltam = sorted(pendentes(feitas), key=lambda f: ordem.get(f, len(ordem)))
+    portal = [f for f in faltam if f in PORTAL]
+
+    def grupo(fontes):
+        respostas = []
+        for f in fontes:
+            if monotonic() >= limite:
                 break
+            respostas.append(consultar(f))
+            if respostas[-1][2] == "AcessoRestrito":
+                break
+        return respostas
+
+    grupos = [
+        portal if f in PORTAL else [f]
+        for f in faltam
+        if f not in PORTAL or f == portal[0]
+    ]
+    with ThreadPoolExecutor(5) as pool:
+        visitas = [v for itens in pool.map(grupo, grupos) for v in itens]
     return visitas
 
 
@@ -478,7 +516,14 @@ def nuvem(dia):
                 )
                 if endereco(u)
             ]
-    visitas = coletar(feitas, urls=urls)
+        if not pendentes(feitas):
+            return {}
+        try:
+            prioridades = priorizar(db)
+        except (ValueError, KeyError, OSError) as exc:
+            print("Revisar prioridade por fabricação", type(exc).__name__)
+            prioridades = []
+    visitas = coletar(feitas, urls=urls, prioridades=prioridades)
     if not visitas:
         return {}
     with transacao() as db:
