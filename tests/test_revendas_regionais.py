@@ -1,3 +1,4 @@
+import json
 import unittest
 from unittest.mock import Mock
 
@@ -138,12 +139,168 @@ class RevendasRegionais(unittest.TestCase):
         r = rev.monitorar("rezende_norte", ALVOS, ler, None, Resultado())
         self.assertEqual(r.pistas[0][0], SCANIA)
 
+    def test_gs_ignora_rodape_e_veiculos_relacionados(self):
+        vitrine = """1 veículo disponível
+        <a href="/veiculo/11"><h3>Axor 2545S</h3></a>"""
+        ficha = """<main><div class="grid"><aside><h1>Axor 2545 S 6x2</h1>
+        </aside></div>Outro caminhão 6x4</main><footer>Direitos reservados</footer>"""
+        r = rev.monitorar(
+            "gs_recife", ALVOS, Mock(side_effect=[vitrine, ficha]), None, Resultado()
+        )
+        self.assertEqual(r.pistas[0][0], AXOR)
+        self.assertFalse(r.ofertas)
+        with self.assertRaises(ValueError):
+            rev.monitorar(
+                "gs_recife",
+                ALVOS,
+                Mock(return_value=vitrine.replace("1 veículo", "2 veículos")),
+                None,
+                Resultado(),
+            )
+
+    def test_novo_mundo_confere_versao_na_ficha(self):
+        vitrine = """<div class="car_product_item"><h3>
+        <a href="usado/12">CONSTELLATION 18-260</a></h3></div>"""
+        for modelo, n in [("18.260", 1), ("17.260", 0)]:
+            ficha = f"""<section class="product_details_area"><div class="product_list_right">
+            <h3>VW {modelo}</h3></div></section>"""
+            r = rev.monitorar(
+                "novo_mundo",
+                ALVOS,
+                Mock(side_effect=[vitrine, ficha]),
+                None,
+                Resultado(),
+            )
+            self.assertEqual(len(r.pistas), n)
+            self.assertTrue(r.paginas[-1].endswith("/usado/12"))
+
+    def test_comtrasil_ignora_placa_e_exige_disponibilidade(self):
+        self.assertIsNone(rev.identificar("Mercedes Accelo PLACA 1117"))
+        vitrine = """<div class="maso-item"><h3><a href="/portfolio/accelo-1117/">
+        MERCEDES BENS ACCELO 1117 PLACA 2545</a></h3></div>"""
+        for status, n in [("Vendido", 0), ("", 1)]:
+            ficha = f"""<div><div class="header-base"><h1>MB Accelo 1117</h1></div>
+            <div class="section-item">{status}</div></div>"""
+            r = rev.monitorar(
+                "comtrasil",
+                ALVOS,
+                Mock(side_effect=[vitrine, ficha]),
+                None,
+                Resultado(),
+            )
+            self.assertEqual(len(r.pistas), n)
+            self.assertFalse(r.ofertas)
+
+    def test_wlm_paginacao_filial_e_total(self):
+        def pagina(local, codigo):
+            return f"""Localizados 2 resultados
+            <div class="vehicles-container"><div class="card">
+            <h3>SCANIA R560 A6X4</h3><p class="text-capitalize">Trukados {local}</p>
+            <a href="/estoque/scania-r560-{codigo}">Mais informações</a></div></div>"""
+
+        sp = pagina("Sumaré (SP)", 1)
+        pa = pagina("Marabá (PA)", 2)
+        ficha = """<div class="vehicle-stock-details"><h1>Scania R 560</h1>
+            <h2>Trukados Marabá (PA)</h2></div>"""
+        r = rev.monitorar(
+            "wlm_trukados", ALVOS, Mock(side_effect=[sp, pa, ficha]), None, Resultado()
+        )
+        self.assertEqual((r.cartoes, len(r.pistas), len(r.paginas)), (2, 1, 3))
+        self.assertTrue(r.paginas[1].endswith("?page=2"))
+        self.assertEqual(r.pistas[0][0], SCANIA)
+        self.assertTrue(r.pistas[0][1].endswith("-2"))
+        for segunda in (sp, pa.replace("2 resultados", "3 resultados")):
+            with self.assertRaises(ValueError):
+                rev.monitorar(
+                    "wlm_trukados",
+                    ALVOS,
+                    Mock(side_effect=[sp, segunda]),
+                    None,
+                    Resultado(),
+                )
+
+    def test_portal_confere_ibge_uf_e_categoria_antes_da_ficha(self):
+        def item(i, cidade, uf, tipo="Caminhão"):
+            return {
+                "id": str(i).zfill(10),
+                "titulo": "Accelo 1117",
+                "tipo": tipo,
+                "cidade": cidade,
+                "uf": uf,
+            }
+
+        primeira = json.dumps(
+            {
+                "itens": [
+                    item(1, "Sumaré", "SP"),
+                    item(2, "Manaus", "PA"),
+                    item(3, "Manaus", "AM", "Carreta"),
+                    item(4, "", None),
+                ],
+                "temMais": True,
+            }
+        )
+        segunda = json.dumps({"itens": [item(5, "Pedreiras", "MA")], "temMais": False})
+        for municipio, n in [
+            ("Pedreiras/MA", 1),
+            ("Teresina/PI", 0),
+            ("São Luís/MA", 0),
+            ("", 0),
+        ]:
+            ficha = f"""<article id="corpo"><h1>MB Accelo 1117</h1>
+            <p>Caminhão 2025 em {municipio}. Preço a combinar.</p></article>"""
+            r = rev.monitorar(
+                "portal_caminhoneiro",
+                ALVOS,
+                Mock(side_effect=[primeira, segunda, ficha]),
+                None,
+                Resultado(),
+            )
+            self.assertEqual((r.cartoes, len(r.pistas)), (5, n))
+            self.assertTrue(r.paginas[1].endswith("pagina=2"))
+            self.assertTrue(r.paginas[-1].endswith("/0000000005"))
+            self.assertFalse(r.ofertas)
+        with self.assertRaises(ValueError):
+            rev.monitorar(
+                "portal_caminhoneiro",
+                ALVOS,
+                Mock(return_value='{"itens":[]}'),
+                None,
+                Resultado(),
+            )
+
+    def test_agroads_percorre_os_dois_estados_e_confronta_local(self):
+        def pagina(codigo, cidade, modelo):
+            return f"""<div class="lista"><ul><li><div class="flexi">
+                <a class="titulo" href="/caminhao_{codigo}.html">{modelo}</a>
+                <div class="adicional">{cidade}</div></div></li></ul></div>Página 1 de 1"""
+
+        ba = pagina(1, "Teodoro Sampaio - Bahia", "VW Saveiro")
+        pa = pagina(2, "Paragominas - Pará (PA)", "VW 18-260")
+        for cidade, n in [("Paragominas", 1), ("Belém", 0)]:
+            ficha = f"""<div id="producto_datos"><h1>VW 18.260</h1>
+                <dl><dt>Localização:</dt><dd>{cidade}, Pará (PA)</dd></dl></div>"""
+            ler = Mock(side_effect=[ba, pa, ficha])
+            r = rev.monitorar("agroads", ALVOS, ler, None, Resultado())
+            self.assertEqual((r.cartoes, len(r.pistas)), (2, n))
+            self.assertTrue(r.paginas[1].endswith("para-(pa)-brasil/"))
+        with self.assertRaises(ValueError):
+            rev.monitorar("agroads", ALVOS, Mock(return_value=pa), None, Resultado())
+
+    def test_portal_distingue_estoque_vazio_e_pagina_incompleta(self):
+        ler = Mock(return_value='{"itens":[],"temMais":false}')
+        r = rev.monitorar("portal_caminhoneiro", ALVOS, ler, None, Resultado())
+        self.assertEqual((r.cartoes, len(r.avisos)), (0, 1))
+        ler.return_value = '{"itens":[],"temMais":true}'
+        with self.assertRaises(ValueError):
+            rev.monitorar("portal_caminhoneiro", ALVOS, ler, None, Resultado())
+
     def test_fila_diaria_retomada_e_restricao(self):
         def novas(feitas):
             return [t for t in dr.fila(ALVOS, feitas, set()) if t.fonte in rev.CANAIS]
 
         tarefas = novas([])
-        self.assertEqual(len(tarefas), 4)
+        self.assertEqual(len(tarefas), len(rev.CANAIS))
         self.assertEqual({t.fonte for t in tarefas}, set(rev.CANAIS))
         self.assertTrue(
             all({a["modelo"] for a in t.alvos} == set(rev.FOCO) for t in tarefas)
@@ -155,6 +312,6 @@ class RevendasRegionais(unittest.TestCase):
             ler=Mock(side_effect=PermissionError),
             render=Mock(side_effect=PermissionError),
         )
-        self.assertEqual(len(visitas), 4)
+        self.assertEqual(len(visitas), len(rev.CANAIS))
         self.assertTrue(all(e == "AcessoRestrito" for _, _, e in visitas))
         self.assertFalse(novas([(*t.id, e) for t, _, e in visitas]))

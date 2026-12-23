@@ -94,8 +94,16 @@ A [triagem regional](openpesados/revendas_regionais.py) procura Mercedes-Benz Ax
 | [Aragão](https://www.aragaocaminhoes.com.br/estoque/) | Fortaleza, CE | 69 | Foram quatro páginas. A contagem inclui somente a categoria de caminhões do site. |
 | [Renatruck](https://renatruckcaminhoes.com/) | RN, PE, PB e CE | 27 | Intermediação regional. O estoque pode misturar veículos de várias UFs. |
 | [Rezende](https://www.rezendecaminhoes.com.br/seminovos) | Manaus, AM e Boa Vista, RR | 0 | A página informou estoque vazio. Ainda não foi possível validar o formato de uma ficha real. |
+| [Novo Mundo](https://www.novomundocaminhoes.com.br/usados) | PE e AL | 10 | O estoque de usados da concessionária Volkswagen também inclui ônibus. |
+| [WLM Trukados](https://www.seminovos.wlmscania.com.br/estoque) | Rede Scania, estoque nacional | 59 | Em cinco páginas, as únicas filiais com veículos foram Sumaré, SP, e Contagem, MG. |
+| [GS Caminhões](https://www.gscaminhoes.com.br/estoque) | Recife, PE | 7 | Conferimos a quantidade de veículos informada pela revenda. |
+| [Comtrasil](https://www.comtrasil.com.br/semi-novos/) | Transportadora com sede na Bahia | 19 | Monitoramos a vitrine de seminovos da empresa. A publicação por si só não comprova o proprietário anterior. |
+| [Portal do Caminhoneiro](https://portaldocaminhoneiro.com.br/classificados) | Classificados nacionais | 11 | Três cartões na região, em Manaus, AM, Pedreiras, MA, e Teresina, PI. |
+| Agroads [Bahia](https://www.agroads.com.br/maquinaria-agricola/caminhoes-usados-em-bahia-brasil/) e [Pará](https://www.agroads.com.br/maquinaria-agricola/caminhoes-usados-em-para-(pa)-brasil/) | Catálogos estaduais | 7 | Seis cartões na Bahia e um no Pará. O portal também classificou uma Saveiro como caminhão. |
 
-Os 141 cartões são registros de vitrine. Nenhum passou pela identificação dos quatro modelos no teste de 23/12. Essa observação vale apenas para as fontes e a data indicadas. Uma falha de carregamento ou de paginação fica registrada como falha da consulta.
+Em 23/12/2026, as dez fontes responderam e a rotina leu 254 cartões em 18 páginas. Esse volume inclui registros de outras regiões, outras categorias e veículos indisponíveis. As três correspondências de modelo eram Scania R 560 da WLM em Sumaré, SP. Nenhum dos quatro modelos gerou pista regional nessa rodada. Uma falha de carregamento ou de paginação fica registrada como falha da consulta.
+
+Na WLM, no Portal do Caminhoneiro e na Agroads, o município e a UF do cartão precisam pertencer ao Norte ou Nordeste e coincidir com a ficha pelo código do IBGE. Na WLM, a localização indica a filial responsável. O Portal informa a próxima página pela lista pública de classificados. A Agroads tem uma única tarefa para os dois estados.
 
 Quando há correspondência, conferimos a ficha, a situação de venda e as trações declaradas. Um Axor 2545 S sem tração explícita exige confirmação do 6x2. Uma tração incompatível elimina o candidato. O endereço comercial da revenda não determina o município do caminhão.
 

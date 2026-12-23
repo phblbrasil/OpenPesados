@@ -10,13 +10,51 @@ from bs4 import BeautifulSoup
 from . import axor2545, ofertas_marcas
 from .fontes import verificar_acesso
 from .fontes_axor import texto
+from .geografia import REGIOES
+from .locais_anuncios import ibge
 from .para import INATIVO
 from .setores import INDISPONIVEL
 from .uso import normalizar
 
 FOCO = (axor2545.MODELO, "M.BENZ/ACCELO 1117", "VW TRUCK E BUS/18.260", "SCANIA/R560")
+AGROADS = {
+    "Bahia": (
+        "BA",
+        "https://www.agroads.com.br/maquinaria-agricola/caminhoes-usados-em-bahia-brasil/",
+    ),
+    "Pará (PA)": (
+        "PA",
+        "https://www.agroads.com.br/maquinaria-agricola/caminhoes-usados-em-para-(pa)-brasil/",
+    ),
+}
 # A região de operação da loja não determina o município do veículo.
 CANAIS = {
+    "agroads": (
+        "Marketplace",
+        "",
+        "",
+        "https://www.agroads.com.br/maquinaria-agricola/caminhoes-usados/",
+    ),
+    "novo_mundo": (
+        "Concessionária",
+        "",
+        "",
+        "https://www.novomundocaminhoes.com.br/usados",
+    ),
+    "wlm_trukados": (
+        "Concessionária",
+        "",
+        "",
+        "https://www.seminovos.wlmscania.com.br/estoque",
+    ),
+    "gs_recife": ("Revenda", "", "", "https://www.gscaminhoes.com.br/estoque"),
+    "comtrasil": ("Frota", "", "", "https://www.comtrasil.com.br/semi-novos/"),
+    "portal_caminhoneiro": (
+        "Marketplace",
+        "",
+        "",
+        "https://portaldocaminhoneiro.com.br/classificados",
+    ),
     "fendaw_to": ("Revenda", "", "", "https://fendawcaminhoes.com.br/estoque"),
     "aragao_ce": ("Revenda", "", "", "https://www.aragaocaminhoes.com.br/estoque/"),
     "renatruck_ne": ("Intermediação", "", "", "https://renatruckcaminhoes.com/"),
@@ -29,6 +67,12 @@ CANAIS = {
 }
 DINAMICOS = {"fendaw_to", "aragao_ce"}
 ROTAS = {
+    "agroads": r"/[a-z0-9-]+_\d+\.html",
+    "novo_mundo": r"/usado/\d+",
+    "wlm_trukados": r"/estoque/[a-z0-9-]+-\d+",
+    "gs_recife": r"/veiculo/\d+",
+    "comtrasil": r"/portfolio/[a-z0-9-]+/",
+    "portal_caminhoneiro": r"/classificados/[a-z0-9]{10}",
     "fendaw_to": r"/veiculo/[a-z0-9-]+-[0-9a-f]{8}",
     "aragao_ce": r"/caminhoes/[a-z0-9-]+/[a-z0-9-]+/\d{4}/\d+/",
     "renatruck_ne": r"/caminhoes/[a-z0-9-]+/",
@@ -69,7 +113,9 @@ def endereco(fonte, href):
 
 
 def identificar(titulo):
-    s = normalizar(titulo.replace("×", "x"))
+    nome = re.split(r"\bplaca\b", titulo, flags=re.IGNORECASE)[0]
+    s = normalizar(nome.replace("×", "x"))
+    s = re.sub(r"^mercedes bens ", "mercedes benz ", s)
     s = re.sub(r"\b(accelo) 11 17\b", r"\1 1117", s)
     s = re.sub(r"^mercedes benz (?:mb |mercedes benz )", "mercedes benz ", s)
     s = re.sub(r"\baccelo1117\b", "accelo 1117", s)
@@ -112,17 +158,135 @@ def conferir_aragao(s, modelo):
     return True
 
 
+def local_wlm(no):
+    m = re.fullmatch(r"Trukados (.+) \(([A-Z]{2})\)", texto(no), re.IGNORECASE)
+    return (m[1], m[2].upper()) if m else ("", "")
+
+
+def local_ficha(fonte, s):
+    if fonte == "wlm_trukados":
+        return local_wlm(s.select_one("h2"))
+    if fonte == "agroads":
+        cidade, _, estado = texto(s.select_one("dl dd")).rpartition(", ")
+        return cidade, AGROADS[estado][0] if estado in AGROADS else ""
+    trecho = texto(s.select_one("p"))
+    m = re.search(r"\bem (.+?)/([A-Z]{2})\b", trecho)
+    return m.groups() if m else ("", "")
+
+
+# A lista pública do Portal informa explicitamente se há mais páginas.
+PORTAL_LISTA = "https://portaldocaminhoneiro.com.br/api/anuncios?q=&tipo=&uf=&marca=&anoMin=&anoMax=&precoMin=&precoMax=&ordem=recentes&pagina="
+# Isolar a oferta de sugestões de outros veículos e de "direitos reservados".
+FICHAS = {
+    "agroads": "#producto_datos",
+    "portal_caminhoneiro": "article#corpo",
+    "wlm_trukados": ".vehicle-stock-details",
+    "gs_recife": "main .grid:has(aside)",
+    "novo_mundo": ".product_details_area",
+    "comtrasil": "div:has(> .header-base):has(> .section-item)",
+}
+
+
+def catalogo_agroads(abrir, resultado):
+    vistos = set()
+    for estado, (uf, base) in AGROADS.items():
+        for numero in range(1, 13):
+            url = base if numero == 1 else base + f"_pag_{numero}"
+            s = abrir(url)
+            resultado.paginas.append(url)
+            pagina = re.search(r"Página (\d+) de (\d+)\b", texto(s))
+            itens = s.select(".lista li .flexi")
+            if (
+                not itens
+                or not pagina
+                or int(pagina[1]) != numero
+                or not numero <= int(pagina[2]) <= 12
+            ):
+                raise ValueError("Catálogo estadual incompleto")
+            for item in itens:
+                a = item.select_one("a.titulo[href]")
+                link = endereco("agroads", a["href"])
+                cidade, _, rotulo = texto(item.select_one(".adicional")).rpartition(
+                    " - "
+                )
+                if rotulo != estado or link in vistos:
+                    raise ValueError("UF divergente ou anúncio repetido na Agroads")
+                vistos.add(link)
+                yield link, texto(a), texto(item.parent), (cidade, uf)
+            if numero == int(pagina[2]):
+                break
+
+
 def cartoes(fonte, s):
-    if fonte == "fendaw_to":
+    """Os catálogos nacionais com filial ou cidade exigem checagem de local."""
+    if fonte == "portal_caminhoneiro":
+        if (
+            not isinstance(s, dict)
+            or not isinstance(s.get("temMais"), bool)
+            or not isinstance(s.get("itens"), list)
+        ):
+            raise ValueError("Paginação do Portal inválida")
+        for item in s["itens"]:
+            nome = item["titulo"]
+            caminhao = item["tipo"] in ("Caminhão", "Cavalo mecânico")
+            yield (
+                "/classificados/" + item["id"],
+                nome if caminhao else "",
+                nome,
+                (item["cidade"] or "", item["uf"] or ""),
+            )
+    elif fonte == "wlm_trukados":
+        for card in s.select(".vehicles-container .card"):
+            links = [
+                a["href"]
+                for a in card.select("a[href]")
+                if texto(a) == "Mais informações"
+            ]
+            if len(links) != 1:
+                raise ValueError("Ficha WLM sem link único")
+            yield (
+                links[0],
+                texto(card.select_one("h3")),
+                texto(card),
+                local_wlm(card.select_one("p.text-capitalize")),
+            )
+    elif fonte == "gs_recife":
+        links = s.select('a[href^="/veiculo/"]')
+        total = re.search(
+            r"\b(\d+) veículos? disponíve(?:is|l)\b", texto(s), re.IGNORECASE
+        )
+        if not total or int(total[1]) != len(links):
+            raise ValueError("Vitrine GS incompleta")
+        for a in links:
+            yield a["href"], texto(a.select_one("h3")), texto(a), None
+    elif fonte == "novo_mundo":
+        for card in s.select(".car_product_item"):
+            a = card.select_one('h3 a[href^="usado/"]')
+            yield a["href"], texto(a), texto(card), None
+    elif fonte == "comtrasil":
+        for card in s.select(".maso-item"):
+            a = card.select_one("h3 a[href]")
+            yield a["href"], texto(a), texto(card), None
+    elif fonte == "fendaw_to":
         total = re.search(r"\bVeículos (\d+) Implementos\b", texto(s))
         links = s.select('a[href^="/veiculo/"]')
         if not total or int(total[1]) != len(links):
             raise ValueError("Vitrine Fendaw incompleta")
         for a in links:
-            yield a["href"], texto(a.parent.select_one("h3")), texto(a.parent.parent)
+            yield (
+                a["href"],
+                texto(a.parent.select_one("h3")),
+                texto(a.parent.parent),
+                None,
+            )
     elif fonte == "aragao_ce":
         for a in s.select('main a.block[href^="/caminhoes/"]'):
-            yield a["href"], titulo_aragao(a.parent.select_one("h3")), texto(a.parent)
+            yield (
+                a["href"],
+                titulo_aragao(a.parent.select_one("h3")),
+                texto(a.parent),
+                None,
+            )
     elif fonte == "renatruck_ne":
         for card in s.select(".jet-listing-grid__item"):
             a = next(
@@ -139,21 +303,34 @@ def cartoes(fonte, s):
                 a["href"],
                 texto(card.select_one(".jet-listing-dynamic-field__content")),
                 texto(card),
+                None,
             )
     else:
         for a in s.select('main a[href^="/seminovos/"]'):
-            yield a["href"], texto(a.select_one("h2,h3") or a), texto(a)
+            yield a["href"], texto(a.select_one("h2,h3") or a), texto(a), None
 
 
 def catalogo(fonte, abrir, resultado):
+    if fonte == "agroads":
+        yield from catalogo_agroads(abrir, resultado)
+        return
     base = CANAIS[fonte][3]
     vistos = set()
+    total = None
+    parametro = "page" if fonte == "wlm_trukados" else "pagina"
     for numero in range(1, 13):
-        url = base if numero == 1 else base + f"?pagina={numero}"
+        url = base if numero == 1 else base + f"?{parametro}={numero}"
+        if fonte == "portal_caminhoneiro":
+            url = PORTAL_LISTA + str(numero)
         s = abrir(url)
         resultado.paginas.append(url)
         itens = list(cartoes(fonte, s))
         if not itens:
+            if fonte == "portal_caminhoneiro":
+                if numero != 1 or s["temMais"]:
+                    raise ValueError("Página vazia na sequência de classificados")
+                resultado.avisos.append("Estoque explicitamente vazio")
+                return
             vazio = s.select_one('main [role="status"]')
             if (
                 fonte == "rezende_norte"
@@ -163,12 +340,28 @@ def catalogo(fonte, abrir, resultado):
                 resultado.avisos.append("Estoque explicitamente vazio")
                 return
             raise ValueError("Vitrine sem cartões reconhecidos")
-        for href, nome, cartao in itens:
+        for href, nome, cartao, local in itens:
             link = endereco(fonte, href)
             if link in vistos:
                 raise ValueError("Ficha repetida na paginação")
             vistos.add(link)
-            yield link, nome, cartao
+            yield link, nome, cartao, local
+        if fonte == "portal_caminhoneiro":
+            if not s["temMais"]:
+                return
+            continue
+        if fonte == "wlm_trukados":
+            m = re.search(r"Localizados? (\d+) resultados?", texto(s), re.IGNORECASE)
+            if (
+                not m
+                or (total is not None and total != int(m[1]))
+                or len(vistos) > int(m[1])
+            ):
+                raise ValueError("Total WLM divergente")
+            total = int(m[1])
+            if len(vistos) == total:
+                return
+            continue
         if fonte != "aragao_ce":
             return
         botoes = s.select("button.stock-pagination-page")
@@ -185,6 +378,8 @@ def catalogo(fonte, abrir, resultado):
 
 def monitorar(fonte, alvos, ler, render, resultado):
     def abrir(url):
+        if url.startswith(PORTAL_LISTA):
+            return json.loads(ler(url))
         if fonte in DINAMICOS:
             return render(url)
         return BeautifulSoup(ler(url), "html.parser")
@@ -192,25 +387,39 @@ def monitorar(fonte, alvos, ler, render, resultado):
     ordem = list(dict.fromkeys(a["modelo"] for a in alvos if a["modelo"] in FOCO))
     pendentes = []
     descartes = Counter()
-    for url, nome, cartao in catalogo(fonte, abrir, resultado):
+    for url, nome, cartao, local in catalogo(fonte, abrir, resultado):
         resultado.cartoes += 1
         if INDISPONIVEL.search(normalizar(cartao)) or INATIVO.search(cartao):
             descartes["indisponíveis ou fora do escopo"] += 1
             continue
         modelo = identificar(nome)
         if modelo in ordem:
-            pendentes.append((ordem.index(modelo), modelo, url, nome))
-    for _, modelo, url, nome in sorted(pendentes):
+            if local is not None:
+                cidade, uf = local
+                if REGIOES.get(uf) not in ("Norte", "Nordeste") or not ibge(uf, cidade):
+                    descartes["candidatos fora da região ou sem município válido"] += 1
+                    continue
+            pendentes.append((ordem.index(modelo), modelo, url, nome, local))
+    for _, modelo, url, nome, local in sorted(pendentes):
         s = abrir(url)
         resultado.paginas.append(url)
-        corpo = texto(s).split("Sugestões para você")[0]
+        ficha = s.select_one(FICHAS[fonte]) if fonte in FICHAS else s
+        corpo = texto(ficha).split("Sugestões para você")[0]
         if INDISPONIVEL.search(normalizar(corpo)) or re.search(
             r"\b(?:sinistrad[oa]|sucata|recuperado de sinistro|zero km|0 km)\b",
             normalizar(corpo),
         ):
             descartes["fichas indisponíveis"] += 1
             continue
-        h = s.select_one("main h1") or s.select_one("h1")
+        if local is not None:
+            cidade, uf = local_ficha(fonte, ficha)
+            origem, estado = local
+            if uf != estado or ibge(uf, cidade) != ibge(estado, origem):
+                descartes["município divergente"] += 1
+                continue
+        h = ficha.select_one("main h1") or ficha.select_one("h1")
+        if fonte == "novo_mundo":
+            h = ficha.select_one(".product_list_right h3")
         titulo = titulo_aragao(h) if fonte == "aragao_ce" else texto(h)
         if identificar(titulo) != modelo or INATIVO.search(titulo):
             descartes["modelo divergente"] += 1
@@ -228,9 +437,9 @@ def monitorar(fonte, alvos, ler, render, resultado):
         if len(eixos) > 1 or (modelo == axor2545.MODELO and eixos and eixos != {"6x2"}):
             descartes["tração divergente"] += 1
             continue
-        motivo = "confirmar município e condições da oferta"
+        motivo = "confirmar município no Norte ou Nordeste e condições da oferta"
         if modelo == axor2545.MODELO and not eixos:
-            motivo = "confirmar tração 6x2 e município"
+            motivo = "confirmar tração 6x2 e município no Norte ou Nordeste"
         resultado.pistas.append([modelo, url, motivo])
     resultado.avisos.extend(f"{n} {motivo}" for motivo, n in descartes.items())
     return resultado
