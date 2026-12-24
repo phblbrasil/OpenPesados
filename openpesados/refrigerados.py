@@ -241,7 +241,7 @@ def paginas(total, dia):
             yield 2 + (inicio + n) % (total - 1)
 
 
-def maquinas(abrir, dia, *, todo=False):
+def maquinas(abrir, dia, *, todo=False, visuais=None):
     primeira = abrir(MAQUINALISTA)
     ultima = next(
         (
@@ -283,7 +283,25 @@ def maquinas(abrir, dia, *, todo=False):
                 if texto(t).startswith("DESCRIÇÃO")
             }
             conferir(len(desc) == 1)
-            yield pista("maquinalista", url, titulo, ano[1], cidade, uf, desc.pop())
+            descricao = desc.pop()
+            evidencia = ano_evidencia(titulo, descricao, ano[1])
+            if visuais is not None and evidencia in (
+                "fabricacao_declarada",
+                "ano_informado",
+            ):
+                # Inclui ofertas sem indicação textual de baú. A rotina de visão valida o endereço da foto.
+                capa = ficha.select_one('img[src*="machinery-images"]')
+                visuais.append(
+                    {
+                        "dia": dia,
+                        "fonte": "maquinalista",
+                        "url": url,
+                        "modelo": versao(titulo),
+                        "ano_evidencia": evidencia,
+                        "foto": urljoin(url, capa["src"]) if capa else "",
+                    }
+                )
+            yield pista("maquinalista", url, titulo, ano[1], cidade, uf, descricao)
 
 
 def mercadolivre(abrir):
@@ -324,12 +342,13 @@ def monitorar(dia, locais=(), ler=ler_ficha, pasta=PASTA):
     def abrir(url):
         return BeautifulSoup(ler(url), "html.parser")
 
+    visuais = []
     fontes = {f"olx_{q}": olx(abrir, q) for m in ALVOS for q in (m.replace(".", ""), m)}
     fontes.update({f"busca_{m}": busca(abrir, m) for m in ALVOS})
     fontes.update(
         vanlex=vanlex(abrir),
         mercadolivre=mercadolivre(abrir),
-        maquinalista=maquinas(abrir, dia),
+        maquinalista=maquinas(abrir, dia, visuais=visuais),
     )
     fontes.update(monaco.fontes(ler, abrir))
     status = []
@@ -352,6 +371,11 @@ def monitorar(dia, locais=(), ler=ler_ficha, pasta=PASTA):
                 f"HTTP {exc.code}" if isinstance(exc, HTTPError) else type(exc).__name__
             )
         status.append({"dia": dia, "fonte": f, "itens": n, "erro": erro})
+    gravar(
+        pasta / "fila_visual.csv",
+        ("dia", "fonte", "url", "modelo", "ano_evidencia", "foto"),
+        visuais,
+    )
     duplicatas(ofertas.values())
     historico(pasta / "refrigerados.csv", CAMPOS, ofertas.values(), dia)
     historico(pasta / "monaco.csv", ("url", "sinal"), rede.values(), dia)

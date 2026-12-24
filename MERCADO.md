@@ -625,3 +625,19 @@ Em 24/12/2026, buscamos VW 24.260, 17.190 e 24.280 fabricados em 2021, versões 
 No [Maquinalista](https://www.maquinalista.com/caminhoes/volkswagen/), as 34 páginas continham 680 cartões. Abrimos 28 fichas dos três modelos com ano indicado de 2021 ou 2022, incluindo cinco do 24.260. Nenhuma descrevia baú refrigerado. No [Busca Acelerada](https://www.buscaacelerada.com.br/anuncio/caminhao/vw-17190-constellation-135896802), o 17.190 refrigerado de São Luís era 2013. Duas consultas nacionais da OLX e algumas fichas individuais tiveram acesso restrito. A cobertura é parcial.
 
 A Mônaco Diesel divulga [estoque de seminovos](https://www.monacodiesel.com.br/blog/concessionariavolkswagen-guiacompletoantesdacompra). Consultamos [Bacabal](https://www.monacodiesel.com.br/monaco-diesel-babacal), [São Luís](https://www.monacodiesel.com.br/monaco-diesel-sao-luis), o mapa do site e os artigos da rede. Não localizamos condições públicas de recompra dos três modelos nem evidência de que tenham sido dados em troca pela Friobom. A venda de seminovos, por si só, não estabelece essa relação.
+
+### Comparação visual com a frota da Friobom
+
+A [revisão de 24/12/2026](dados/visual_friobom.csv) cobre 16 anúncios e três referências. Dois anúncios do Maquinalista traziam 2021 no cartão e 2020/21 na descrição. Mantivemos essas duas exclusões no arquivo. Dos 14 restantes, alguns só informam um ano. As linhas representam anúncios, sem garantia de veículos distintos ou de fabricação documentada.
+
+A referência mais próxima é o [vídeo institucional da Friobom aos 13,35 segundos](https://friobomdistribuidora.com.br/midia/hero.mp4#t=13.35). O VW Constellation tem cabine branca, baú branco com identificação lateral da Friobom e unidade frontal Thermo King. Não conseguimos determinar a versão nem o ano do veículo. Na [foto das docas](https://friobomdistribuidora.com.br/midia/historia.jpg), os Mercedes-Benz Accelo têm cabine vermelha, baú branco, identificação vermelha e refrigeração frontal. A [foto da entrega dos VW em 2025](https://mahoje.com.br/storage/2025/11/IMG_4493.jpeg) permite comparar somente a pintura das cabines.
+
+| Modelo | Anúncios no recorte | Resultado da conferência das imagens |
+|---|---:|---|
+| VW 24.260 | 3 | Dois com caçamba e um com chassi exposto. |
+| VW 17.190 | 1 | Chassi exposto, também visível na foto traseira. |
+| VW 24.280 | 10 | Sete com caçamba, um com sistema roll-on/roll-off e dois com baú refrigerado. |
+
+Nos dois 24.280 anunciados como 21/22, em [Contagem/MG](https://www.trucadao.com.br/caminhao/volkswagen/mg/vw-24280/183494) e [São José/SC](https://www.trucadao.com.br/caminhao/volkswagen/sc/24-280/167617), vimos cabine branca, baú branco liso, porta lateral com perfis metálicos e refrigeração frontal Frigoking. A marca do equipamento difere da leitura no vídeo. A identificação da Friobom não está visível nas laterais examinadas. Ambos os anúncios estão inativos. O anúncio de Contagem do Trucadão informa 82.090 km e é uma referência separada da oferta de 474 mil km da OLX.
+
+As imagens da OLX estavam restritas à coleta automática. Essas ofertas permanecem pendentes. A pintura branca, a posição do refrigerador e a cor do baú são características comuns. Uma troca de implemento ou a retirada de adesivos também pode alterar a aparência. Nenhuma correspondência visual demonstrou propriedade anterior. O [monitor](NUVEM.md#triagem-visual-local) mantém os sinais automáticos separados desta revisão.

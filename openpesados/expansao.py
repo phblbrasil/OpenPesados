@@ -6,7 +6,15 @@ from .historico import FUSO
 
 
 def diaria(dia):
-    from . import compradores, iprf, iprf_v3, marcas, ofertas_friobom, serie_friobom
+    from . import (
+        compradores,
+        fotos_friobom,
+        iprf,
+        iprf_v3,
+        marcas,
+        ofertas_friobom,
+        serie_friobom,
+    )
 
     # Os ZIPs são baixados pelo timer do RENAVAM. Os pesos ficam congelados.
     print(iprf.nuvem(dia), flush=True)
@@ -16,6 +24,7 @@ def diaria(dia):
     serie_friobom.atualizar()
     print("Triagem Friobom", serie_friobom.monitorar(), flush=True)
     print("Ofertas locais Friobom", ofertas_friobom.monitorar(dia), flush=True)
+    print("Triagem visual Friobom", fotos_friobom.monitorar(dia), flush=True)
 
 
 def leiloes():
