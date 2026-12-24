@@ -111,3 +111,7 @@ No FH 540, os três anúncios com quilometragem têm mediana de R$ 290.000 e dif
 A fila inclui a revisão dos eventos já consultados em 2025 e 2026 com as novas grafias. A identidade continua sendo leiloeiro, evento e código. O catálogo passou a incluir o R 420, o R 450, o R 540, o Accelo 817 e os VW 30.320 e 31.320. O ano do leilão é independente do ano-modelo.
 
 No [lote 188 do evento 234](https://gutembergaraujoleiloes.com.br/item/4775/detalhes), de 30/09/2026, um Accelo 817 ano-modelo 2024 de renovação de frota passou de R$ 260.000 para R$ 270.000. A comissão de 5% e as despesas de R$ 3.000 levam o desembolso observado a R$ 286.500. A tração está ausente e as primeiras ofertas da base são de dezembro. O lote fica sem deságio.
+
+Na leitura de 24/12 às 14h36 de Brasília, as seis inclusões somaram 98 lotes históricos. Foram 90 Accelo 817, quatro R 450, três R 420 e um R 540. Os dois Volkswagen ainda não apareceram no arquivo consultado. Há 372 entradas de fila pendentes entre eventos e páginas. Lotes em eventos diferentes podem corresponder ao mesmo veículo.
+
+Além do exemplo de setembro, as vendas de [R$ 250 mil](https://gutembergaraujoleiloes.com.br/item/5695/detalhes) e [R$ 260 mil](https://gutembergaraujoleiloes.com.br/item/5704/detalhes) também ficaram sem tração confirmada. A base total chegou a 286 lotes históricos, dos quais 38 têm venda com valor confirmado. O leitor do Lance Justo aceita a indicação explícita de retirada sem contador de lances e exige consistência com o estado de suspensão publicado no resumo.

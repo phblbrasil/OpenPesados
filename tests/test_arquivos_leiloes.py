@@ -70,6 +70,15 @@ class Arquivos(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.resultado(FICHA.replace("/293/", "/292/"))
 
+    def test_retirado_sem_contador_de_lances(self):
+        tela = RESULTADO.partition("ÚNICO LEILÃO")[0] + "RETIRADO"
+        _, r = self.resultado(FICHA.replace("vendido", "retirado"), tela)
+        self.assertEqual(r.situacao, "suspenso")
+        self.assertIsNone(r.total_lances)
+        self.assertIsNone(r.arrematacao)
+        with self.assertRaises(ValueError):
+            self.resultado(FICHA, tela)
+
     def test_corte_por_data(self):
         for dia in ["30/04/2024", "25/12/2026", "01/01/2027"]:
             abrir = Mock(return_value=html(EVENTO.replace("30/04/2025", dia)))

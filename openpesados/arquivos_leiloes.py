@@ -105,7 +105,8 @@ def renderizar(url):
             # O HTML inicial contém um resumo antes de montar a ficha.
             page.wait_for_function(
                 r"""() => /Leilão \d+\s+Lote \d+\b/.test(document.body.innerText)
-                    && document.body.innerText.includes("Total de lances")""",
+                    && /Total de lances|\bRETIRADO\b/.test(
+                        document.body.innerText.split("Outros lotes deste leilão")[0])""",
                 timeout=15000,
             )
             if page.url.rstrip("/").split("/")[:5] != url.split("/")[:5]:
@@ -140,6 +141,8 @@ def detalhe_justo(lote, rota, dia, s, visivel):
     if not cab or cab[1] != lote.evento or titulo not in t:
         raise ValueError("Identidade da ficha divergente")
     r = l.Leitura(cab[1], cab[2], l.situacao(info["Status"]), dia)
+    if re.search(r"\bRETIRADO\b", t) and r.situacao != "suspenso":
+        raise ValueError("Retirada divergente entre ficha e resumo")
     if total := re.search(r"Total de lances\s+(\d+) lances?\b", t):
         r.total_lances = int(total[1])
     valor = re.fullmatch(r"R\$ (\d+)\.(\d{2})", info.get("Lance atual", ""))
