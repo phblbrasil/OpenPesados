@@ -589,3 +589,24 @@ O [vídeo dos 25 anos da Friobom, aos 23,14 segundos](https://friobomdistribuido
 A [série municipal](dados/municipios_friobom.csv) compara estes quatro modelos em Bacabal, Imperatriz e São Luís desde setembro de 2025. A seleção inclui o modelo procurado, o identificado nas imagens e dois com crescimento no mês seguinte. O [RENAVAM](dados/renavam_fontes.csv) soma veículos de todos os proprietários. Os saldos incluem transferências. Não se pode deduzir o tamanho de um lote pela soma desses saldos. Em Bacabal, considerando todos os anos de fabricação, o estoque do VW 30.320 passou de 21 em novembro para 22 em dezembro de 2025.
 
 Na verificação de 24/12/2026, os coletores processaram dez fichas do VW 30.320 e 22 dos demais modelos com ano informado a partir de 2025. Uma das 32 fichas não trouxe descrição. A triagem dos anúncios, dos 130 cartões estaduais de leilão e das fontes nacionais não identificou desmobilização vinculada à Friobom. Os cartões podem se repetir. O [monitoramento](NUVEM.md#monitoramento-da-friobom) segue ativo para vendas posteriores.
+
+### Caminhões anteriores à renovação da Friobom
+
+A entrega de novembro de 2025 também atendia à expansão da operação. Não há evidência de 77 substituições. Para buscar possíveis saídas, comparamos o estoque do fim de setembro de 2025 ao de janeiro de 2026, dois meses de cada lado do evento, para veículos fabricados até 2024. O [recorte do RENAVAM](dados/variacoes_friobom.csv) contém as quedas líquidas por município, grafia exata do registro e fabricação. Cada linha traz os estoques mensais e os saldos das três cidades para a mesma versão e ano. Incluímos 14 modelos VW além dos 29 do painel, apenas para investigação. A escolha exploratória privilegia versões com recuo observado e não representa a frota inteira.
+
+Em 14 [edições mensais](dados/renavam_fontes.csv) até outubro de 2026, encontramos 63 combinações com queda na janela, 17 em Bacabal, 17 em Imperatriz e 29 em São Luís. Entre elas, 44 eram Volkswagen. Nenhuma era do VW 30.320. Em Bacabal, o 30.320 CRM 8x2 de 2023 tinha quatro registros nas duas pontas e o de 2024 tinha 13. Uma queda pode refletir mudança de endereço, transferência ou baixa. O saldo pode ocultar saídas compensadas por entradas. A base pública não identifica o proprietário.
+
+| Município | Registro | Fabricação | Set/25 | Nov/25 | Jan/26 | Out/26 |
+|---|---|---:|---:|---:|---:|---:|
+| Bacabal | VW 24.260 CRM 6x2 | 2021 | 17 | 9 | 6 | 6 |
+| Bacabal | VW 17.190 CRM 4x2 ROB | 2021 | 20 | 19 | 16 | 8 |
+| Bacabal | VW 24.280 CRM 6x2 | 2021 | 20 | 17 | 17 | 11 |
+| Bacabal | VW 15.190 CRM 4x2 4P | 2018 | 8 | 7 | 6 | 5 |
+| Imperatriz | VW 30.280 CRM 8x2 | 2021 | 5 | 4 | 3 | 2 |
+| São Luís | VW 24.280 CRM 6x2 | 2021 | 13 | 12 | 12 | 10 |
+
+A queda do 24.260 começou antes da cerimônia. Bacabal tinha 14 unidades em outubro e 6 em dezembro. O estoque permaneceu em 6 até outubro de 2026. No caso do 17.190 ROB, Bacabal perdeu três registros de dezembro para janeiro e São Luís ganhou três, de 2 para 5. Os números são compatíveis com transferência entre cidades, mas não permitem ligar os veículos.
+
+Em 24/12/2026, a primeira leitura das vitrines encontrou 50 cartões na OLX do Maranhão, dois no PopAgro e cinco no EU Leilão. As páginas municipais da Leilo não exibiam lotes ativos. O [anúncio de Imperatriz](https://ma.olx.com.br/regiao-de-imperatriz-e-caxias/autos-e-pecas/caminhoes/vende-se-24-250-costellatio-caminhao-todo-revisado-no-ponto-de-trabalhar-1547339006) informava 24 250 e 2008. O estoque do VW 24.250 CNC 6x2 de 2008 caiu de oito para sete. A oferta foi observada depois da janela, sem confirmação do ano de fabricação, dos eixos ou da origem. O [VW 8.160 de São Luís](https://euleilao.com.br/lote/408088-caminhao-vw-8-160-drc-4x2-13-13-sao-luis-ma) indicava 2013. A queda dessa versão e ano ocorreu em Imperatriz.
+
+Também conferimos [cinco referências históricas](dados/referencias_friobom.csv). A Leilo identifica a Norsa Refrigerantes como vendedora dos lotes [229](https://leilo.com.br/lote/4a64b734-72cc-11f0-b593-02420a000005/) e [206](https://leilo.com.br/lote/e721da2b-72cb-11f0-b593-02420a000005/) em Bacabal e [do lote em Imperatriz](https://leilo.com.br/lote/c6365693-9a47-11f0-bc23-02420a000006/). Eram VW 17.190 Worker de 2012, versão distinta da ROB de 2021. O anúncio do 24.280 de 2012 em São Luís e o lote do 11.180 de 2021 em Imperatriz não coincidiram com queda da mesma versão, ano e município. A referência do 11.180 veio de resultado indexado, com ficha já retirada. Nenhuma oferta verificada comprovou saída da Friobom.
