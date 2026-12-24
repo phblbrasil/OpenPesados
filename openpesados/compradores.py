@@ -14,7 +14,16 @@ from urllib.parse import quote, unquote, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
-from . import axor2545, empresas, lotes, maquinas, redes, regional, setores
+from . import (
+    axor2545,
+    compras_vw30,
+    empresas,
+    lotes,
+    maquinas,
+    redes,
+    regional,
+    setores,
+)
 from .descricoes import conferir, ler_ficha
 from .uso import normalizar
 
@@ -57,6 +66,9 @@ CANAIS.update(
         k: Canal(lotes.NACIONAL, url, True)
         for k, (url, _, _) in lotes.PUBLICACOES.items()
     }
+)
+CANAIS.update(
+    {k: Canal(nome, url, True) for k, (nome, url) in compras_vw30.CANAIS.items()}
 )
 PAGINA = "?jsf=jet-engine:filtro-carros&pagenum="
 PREFIXO = "compradores/"
@@ -487,15 +499,39 @@ def mapa_direto(fonte, abrir):
 
 
 def pesquisar(fonte, ler=ler_ficha, limite=float("inf"), urls=()):
-    def abrir(url):
+    def consultar(url):
         if monotonic() >= limite:
             raise TimeoutError
-        html = ler(url)
-        if fonte in lotes.PUBLICACOES or fonte in MAPAS:
+        return ler(url)
+
+    def abrir(url):
+        html = consultar(url)
+        if fonte in lotes.PUBLICACOES or fonte in MAPAS or fonte == "masterboi_mapa":
             html = re.sub(r"^\s*<\?xml[^>]*>", "", html)
         return BeautifulSoup(html, "html.parser")
 
     canal = CANAIS[fonte]
+    if fonte in compras_vw30.PATIOS:
+        from .vw30 import vamos
+
+        _, ofertas = vamos(canal.url, consultar)
+        return {
+            r["codigo"]: Item(
+                r["codigo"],
+                r["modelo"],
+                "possivel_desmobilizacao",
+                r["ano_informado"],
+                r["km"],
+                r["exibido_centavos"],
+                r["url"],
+            )
+            for r in ofertas
+        }
+    if fonte in compras_vw30.CANAIS:
+        return {
+            codigo: Item(codigo, rotulo, sinal, None, None, centavos, canal.url)
+            for codigo, rotulo, sinal, centavos in compras_vw30.sinais(fonte, abrir)
+        }
     if fonte in MAPAS:
         return mapa_direto(fonte, abrir)
     if fonte == "hungaro":
@@ -534,7 +570,16 @@ def pendentes(feitas):
     for filho, (pai, _) in MAPAS.items():
         if any(f in (filho, pai) and e == "AcessoRestrito" for f, _, e in feitas):
             pular.update((filho, pai))
-    return [f for f in CANAIS if f not in pular]
+    restritos = {
+        urlsplit(CANAIS[f].url).hostname
+        for f, _, e in feitas
+        if e == "AcessoRestrito" and f in CANAIS
+    }
+    return [
+        f
+        for f in CANAIS
+        if f not in pular and urlsplit(CANAIS[f].url).hostname not in restritos
+    ]
 
 
 def priorizar(db):
@@ -632,13 +677,18 @@ def salvar(db, dia, visitas, marcador="?"):
     return resultado
 
 
-def nuvem(dia, *, somente_axor=False):
+def nuvem(dia, *, somente_axor=False, reserva=False):
     from .postgres import transacao
 
     with transacao() as db:
         feitas = regional.anteriores(db, dia, "%s")
-        if somente_axor:
-            feitas.extend((f, PREFIXO + f, None) for f in CANAIS if f not in AXOR)
+        if somente_axor or reserva:
+            canais = (
+                AXOR
+                if somente_axor
+                else AXOR.union(compras_vw30.CANAIS, lotes.PUBLICACOES)
+            )
+            feitas.extend((f, PREFIXO + f, None) for f in CANAIS if f not in canais)
         urls = []
         if "botuvera_fichas" in pendentes(feitas):
             urls = [
@@ -653,7 +703,7 @@ def nuvem(dia, *, somente_axor=False):
         if not pendentes(feitas):
             return {}
         try:
-            prioridades = [] if somente_axor else priorizar(db)
+            prioridades = [] if somente_axor or reserva else priorizar(db)
         except (ValueError, KeyError, OSError) as exc:
             print("Revisar prioridade por fabricação", type(exc).__name__)
             prioridades = []
@@ -808,6 +858,26 @@ def relatorio(db, dia=None, marcador="?", *, todos=False):
                             None,
                             None,
                         )
+                elif fonte in compras_vw30.LEILOES:
+                    chave = codigo.partition("-")[0]
+                    empresa = next(
+                        (n for n in lotes.empresas() if lotes.chave(n) == chave), None
+                    )
+                    linha = data, empresa or lotes.NACIONAL, fonte, ultima
+                    rotulo = (
+                        "revisar_lote_empresa"
+                        if empresa
+                        else "revisar_lote_sem_vinculo"
+                    )
+                    campos = codigo, item.modelo, rotulo, None, None
+                elif fonte in compras_vw30.CANAIS and item.sinal == "outro":
+                    campos = (
+                        codigo,
+                        item.modelo,
+                        "revisar_noticia_de_compra",
+                        None,
+                        None,
+                    )
                 elif fonte == "hungaro":
                     campos = (
                         codigo,

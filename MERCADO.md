@@ -22,9 +22,9 @@ Cada linha quantificada exige pelo menos dez unidades do mesmo modelo no negóci
 - **Operador** identifica a EcoOsasco. Há 18 caminhões em operação e o titular da aquisição não foi confirmado.
 - **Sem lote quantificado** indica lacuna de evidência. Os Volvo VM 290 e 360, Scania R 560, Atego 3033, Axor 3344 S, VW 17.210, 25.420, 26.320 e Meteor 29.520 permanecem nas buscas. Os nove Volvo VM da Potencial saem do cálculo por falta de potência. Um Meteor 29.530 não comprova aquisição de 29.520.
 
-O [monitor de frotas](NUVEM.md#monitor-dos-23-modelos) acompanha as 21 organizações do cadastro nacional, inclusive os dois casos fora da soma, e as pistas regionais abaixo. Uma notícia de compra origina uma indicação para revisão. A inclusão no cadastro exige verificar o modelo, o ano, a empresa, o volume e possíveis duplicações.
+O [monitor de frotas](NUVEM.md#monitor-dos-29-modelos) acompanha as 21 organizações do cadastro nacional, inclusive os dois casos fora da soma, e as pistas regionais abaixo. Uma notícia de compra origina uma indicação para revisão. A inclusão no cadastro exige verificar o modelo, o ano, a empresa, o volume e possíveis duplicações.
 
-### Onde procurar os nove modelos sem grandes lotes confirmados
+### Onde procurar modelos sem grandes lotes confirmados
 
 Em 22/12/2026, a [lista de investigação](dados/monitor_regional.csv) reúne 19 vínculos de 18 organizações. Dezesseis organizações têm base ou operação nas três regiões prioritárias. A localização da Canadá Transportes aguarda confirmação e a Enops aparece como pista complementar em SC. Os links de origem permitem revisar cada caso. Publicações em perfis profissionais podem mudar de posição ou exigir login.
 
@@ -32,7 +32,7 @@ Em 22/12/2026, a [lista de investigação](dados/monitor_regional.csv) reúne 19
 - O relato sobre a Canadá Transportes discrimina dez Atego 3033 entre 33 veículos. Falta datar a negociação e confirmar a empresa. Para o Grupo José Alves, o total de 34 veículos inclui sete modelos sem divisão publicada.
 - Em Goiás, as ofertas de Axor 3344 S da Usina Cerradinho e da Usina Vale do Verdão justificam acompanhar a saída de ativos. A simples publicação de um lote não permite concluir que houve venda.
 
-O [roteiro municipal](dados/prioridades_regionais.csv) cruza os nove modelos com Norte, Nordeste e Centro-Oeste. Para reproduzir, execute `python -m openpesados.prioridades` na raiz do projeto. A rotina usa o mesmo arquivo de outubro de 2026 e o mesmo catálogo da frota de Mercado. Exibe os três municípios com mais veículos fabricados em 2025 e 2026 e os três com maior estoque de todos os anos, com desempate alfabético. A UF do registro não revela o proprietário, a data da compra nem onde o veículo circula.
+O [roteiro municipal](dados/prioridades_regionais.csv) cruza dez modelos, incluindo o VW 30.320, com Norte, Nordeste e Centro-Oeste. Para reproduzir, execute `python -m openpesados.prioridades` na raiz do projeto. A rotina usa o mesmo arquivo de outubro de 2026 e o mesmo catálogo da frota de Mercado. Exibe os três municípios com mais veículos fabricados em 2025 e 2026 e os três com maior estoque de todos os anos, com desempate alfabético. A UF do registro não revela o proprietário, a data da compra nem onde o veículo circula.
 
 No recorte, o Axor 3344 S, o VW 25.420 e o Meteor 29.520 não têm registros com fabricação em 2025 ou 2026. Para buscar usados, priorizar também os polos de frota antiga, como Parauapebas/PA para o Axor, Castanhal/PA para o 25.420 e Manaus/AM para o Meteor.
 
@@ -507,3 +507,26 @@ Os volumes por portal são cartões examinados nesta ampliação. A [frota do RE
 - Na [OLX](https://www.olx.com.br/autos-e-pecas/caminhoes/estado-df?q=bitruck), o filtro estadual de bitruck encontrou um ágio no DF, excluído da amostra. Uma busca exploratória adicional por 30320 recebeu HTTP 403 e foi interrompida. Os quatro filtros do [Mercado Caminhões](https://www.mercadocaminhoes.com.br/buscar?state_id=52) completam a cobertura estadual anterior.
 - A [Vamos](https://vamos.com.br/caminhoes-usados) conta como uma origem nos cinco catálogos de Goiânia, Cuiabá, Primavera do Leste, Recife e Parauapebas. A cidade da ficha pode diferir do nome do catálogo. Goiânia inclui Aparecida de Goiânia e Recife inclui Jaboatão dos Guararapes. A venda por uma locadora não comprova o antigo proprietário nem a aplicação do caminhão.
 - [Belcar](https://www.belcarcaminhoes.com.br/estoque), [Granfer](https://www.granfercaminhoes.com.br/seminovos/) e [Rezende](https://www.rezendecaminhoes.com.br/seminovos) geram alertas para conferir manualmente quando o modelo aparecer. A Belcar exibiu preços sob consulta. Granfer e Rezende informaram estoque vazio. Mantemos os alertas fora da amostra. A VolksConfia também reconhece o cartão sem marca quando a ficha confirma a Volkswagen.
+
+## Compradores do VW 30.320 em BA, PE, MT e MA
+
+Em 24/12/2026, nenhum negócio divulgado permitia confirmar ao mesmo tempo a empresa, um lote de dez ou mais VW 30.320, a UF de destino e o ano de 2025 ou 2026. O [monitor regional](dados/monitor_regional.csv) separa oito organizações em investigação das [compras quantificadas](dados/compras_frotas.csv). Cada referência traz a fonte e o limite da evidência. A Vamos aparece em dois estados.
+
+| UF | Dez/2024 | Dez/2025 | Out/2026 | Saldo em 2025 | Saldo em 2026 até outubro | Maior alta municipal em 2026 |
+|---|---:|---:|---:|---:|---:|---|
+| BA | 113 | 184 | 244 | +71 | +60 | Mata de São João (+11) |
+| PE | 35 | 78 | 119 | +43 | +41 | Recife (+15) |
+| MT | 41 | 67 | 95 | +26 | +28 | Cuiabá (+9) |
+| MA | 30 | 56 | 86 | +26 | +30 | Bacabal (+9) |
+| Total | 219 | 385 | 544 | +166 | +159 | |
+
+O [roteiro de 180 municípios](dados/vw30320_municipios.csv) inclui os municípios com pelo menos um veículo em alguma das 23 competências entre dezembro de 2024 e outubro de 2026. Em Mata de São João, o saldo foi de oito em agosto e três em setembro de 2026. Dos 11 veículos em outubro, dez são de fabricação 2026. Os dados agregados permitem priorizar a investigação. Transferências, baixas e registros novos alteram o saldo. A quantidade de proprietários e a data da compra permanecem desconhecidas.
+
+### Evidências e canais para conferir
+
+- **Mato Grosso.** O [relato da operação do Grupo Rio Branco](https://pt.linkedin.com/posts/claytongreik_log%C3%ADstica-gest%C3%A3odetransportes-gest%C3%A3odefrotas-activity-7517190721871867904-8_s6) menciona a entrada de 20 novos VW 30.320 e distingue 35 bitrucks preexistentes. A [apresentação da empresa](https://gruporiobranco.vagas.solides.com.br/) menciona atuação no estado. Falta localizar o lote. A [Transoeste](https://transoeste.com.br/) divulga venda direta na renovação anual da frota em Rondonópolis. É um canal de venda a acompanhar, sem identificação do 30.320.
+- **Bahia.** A [entrega de cinco unidades à Transbahia](https://www.linkedin.com/posts/marcos-de-rosa-8b914871_a-transbahia-transportes-continua-ampliando-activity-7104909972584439810-N9wJ) é anterior a 2025 e inferior ao corte. Não conseguimos validar o site da transportadora. O acompanhamento depende das menções em leilões e publicações. A [LM Seminovos](https://lmmobilidade.com.br/lmseminovos/quem-somos) vende veículos de frota, com loja em Salvador.
+- **Pernambuco.** A [Masterboi](https://www.masterboi.com.br/institucional) divulga frota refrigerada própria e operação no Recife. O tamanho da frota nacional não informa a distribuição por modelo. A Vamos oferece [venda direta em PE](https://vamos.com.br/caminhoes-usados/recife-pe) e mantém vitrines em [Cuiabá](https://vamos.com.br/caminhoes-usados/cuiaba-mt) e [Primavera do Leste](https://vamos.com.br/caminhoes-usados/primavera-do-leste-mt).
+- **Maranhão.** A [Friobom](https://friobomdistribuidora.com.br/) cita mais de 140 caminhões em 2025 e unidades em Bacabal, Imperatriz e São Luís, sem discriminar o modelo. O [anúncio de locação da Mônaco](https://www.mfrural.com.br/detalhe/944239/caminhao-volkswagen-30-320-8x2-para-locacao) citava 30.320 no título e 26.320 na descrição indexada. O endereço retornou 404 na coleta. Ficou fora dos preços e das compras.
+
+A primeira leitura de 18 canais encontrou um sinal genérico de venda na Transoeste. Nenhum dos 130 cartões de leilão identificou uma oferta do modelo ligada às empresas pesquisadas. Os cartões podem se repetir entre sites. A base de dez anúncios do 30.320 também não trazia vínculo confirmado com esses frotistas. Veja o [funcionamento da rotina](NUVEM.md#canais-de-frotistas-do-vw-30320).

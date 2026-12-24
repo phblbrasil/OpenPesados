@@ -229,6 +229,12 @@ NACIONAL = "Busca nacional"
 
 # Nomes completos e variações comerciais. Uma menção só abre revisão.
 ALIAS = {
+    "Grupo Rio Branco": ("rio branco energias",),
+    "Transbahia Transportes": ("transbahia",),
+    "Friobom Distribuidora": ("friobom", "friobom transportes"),
+    "Grupo Mônaco": ("monaco locacoes", "monaco diesel", "monaco caminhoes"),
+    "Transoeste Logística": ("transoeste",),
+    "LM Seminovos": ("lm mobilidade", "lm frotas"),
     "Município de Xinguara": (
         "prefeitura de xinguara",
         "prefeitura municipal de xinguara",

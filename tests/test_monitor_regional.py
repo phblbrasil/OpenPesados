@@ -46,7 +46,7 @@ class MonitorRegional(unittest.TestCase):
                 for g in ("Norte", "Nordeste", "Centro-Oeste")
             },
         )
-        self.assertEqual(len(dados), 27)
+        self.assertEqual(len(dados), 30)
         for r in dados:
             chave = r["modelo"], r["regiao"]
             self.assertEqual(int(r["frota"]), frota[chave])

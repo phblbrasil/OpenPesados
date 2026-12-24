@@ -214,7 +214,7 @@ O painel privado e a exportação do SQLite oferecem sete relatórios.
 |---|---|
 | `mapa_compradores` | Os 29 modelos com volumes por ano e lacunas explícitas. Uma célula em branco indica ausência de volume confirmado. |
 | `compras_frotas` | Compradores, operadores, fontes, ano de referência e critério de inclusão. |
-| `monitor_regional` | Vínculos a investigar para os nove modelos, com fonte e canal direto quando disponível. |
+| `monitor_regional` | Vínculos a investigar para dez modelos, com fonte e canal direto quando disponível. |
 | `prioridades_regionais` | Frota por região e municípios prioritários para coleta. |
 | `frota_polos` | Estoque por modelo e município em três edições do RENAVAM, com saldo líquido e recorte 6x4. |
 | `canais_polos` | Evidências e páginas para as buscas de VM 360, R 560 e Axor 3344 S nos sete municípios. |
@@ -224,11 +224,11 @@ Em 22/12/2026 são 55 consultas diárias, com seis consultas de vitrines ou fich
 
 Nos sites institucionais, a rotina identifica sinais de venda, leilões, desfazimento e renovação. Em [JE Leilões](https://www.jeleiloes.com.br/) e [Mega Leilões](https://www.megaleiloes.com.br/veiculos/caminhoes), avalia cada cartão da página consultada isoladamente. Nos feeds de Agência Transporta Brasil, Blog do Caminhoneiro e Caminhões e Carretas, confere cada notícia separadamente. O monitor cobre o conteúdo disponível nessas páginas e feeds, sem garantia de capturar todos os editais ou ofertas do país.
 
-A [lista regional](dados/monitor_regional.csv) acrescenta 18 nomes às buscas compartilhadas. Quatorze também têm página própria na rotina. Quando `canal_direto` está vazio, a cobertura depende de menções nos canais compartilhados. Os links de evidência são referências para conferência manual. A rotina não acessa perfis profissionais nem segue os links dos leiloeiros encontrados nas páginas.
+A [lista regional](dados/monitor_regional.csv) reúne 26 organizações nas buscas compartilhadas. Dessas, 21 têm ao menos um canal próprio na rotina. Quando `canal_direto` está vazio, a cobertura depende de menções nos canais compartilhados. Os links de evidência são referências para conferência manual. A rotina não acessa perfis profissionais nem segue os links dos leiloeiros encontrados nas páginas.
 
 A Rodojunior sinaliza modelos na vitrine quando a mensagem de estoque vazio desaparece. A AMAGGI sinaliza links de leilão ou balcão de vendas, descartando prazos vencidos pela data de São Paulo. Costa Rica e Aracati exigem evidência no próprio edital. As demais páginas institucionais são verificadas por menção a venda ou renovação da frota.
 
-Em [Lance Leilões](https://www.lanceleiloes.com.br/lotes/veiculo), JE e Mega, um dos nove modelos sem organização reconhecida gera `revisar_lote_sem_vinculo`. Na [Rodomano](https://www.rodomano.com.br/15/Satisfacao.aspx), o mesmo depoimento deve conter o modelo e uma única organização reconhecida para gerar `revisar_entrega`. A rotina guarda um identificador derivado do conteúdo, sem copiar o depoimento. Conferir versão, volume e data. O dia da leitura pode ser posterior à entrega.
+Em [Lance Leilões](https://www.lanceleiloes.com.br/lotes/veiculo), JE e Mega, um dos dez modelos sem organização reconhecida gera `revisar_lote_sem_vinculo`. Na [Rodomano](https://www.rodomano.com.br/15/Satisfacao.aspx), o mesmo depoimento deve conter o modelo e uma única organização reconhecida para gerar `revisar_entrega`. A rotina guarda um identificador derivado do conteúdo, sem copiar o depoimento. Conferir versão, volume e data. O dia da leitura pode ser posterior à entrega.
 
 O [cadastro dos sete polos](dados/canais_polos.csv) usa `modelo_procurado` para delimitar cada busca. A rotina de compradores verifica também Reche, Prefeitura de Caetité, Comber, Transpanorama, notícias da Vale, Vamos Parauapebas e GC Transportes. Faz a leitura da página configurada de Gutemberg Araújo, Leilões Judiciais e Casa de Leilões. A cobertura se limita aos cartões e notícias visíveis em cada endereço. O monitor de Parauapebas usa o identificador original da Vamos para detectar alterações e não reinsere o anúncio na amostra de preços.
 
@@ -346,3 +346,13 @@ A reserva das 14h35 de Brasília usa as mesmas chaves por dia, fonte e consulta 
 O cron de marcas e a reserva das 14h35 compartilham 52 consultas com prefixo `marcas/vw30/`. O [plano por UF](openpesados/vw30.py) ordena as buscas de cada fonte pelo número de origens comerciais e pela frota. Truck Radar percorre até 12 páginas por UF e Vamos até oito por catálogo. Paginação incompleta gera erro. OLX e Mercado Caminhões usam a primeira página estadual. Uma restrição de acesso interrompe o canal no dia. As consultas concluídas são reutilizadas. A reserva também retoma as visitas pendentes da Bravo, Reche e Cavalheiro.
 
 No relatório privado `ampliacao_marcas.csv`, `vw_30320` conta inclusões após a deduplicação. Para as consultas `marcas/vw30/alertas`, confira a coluna `alertas_vw_30320` e abra o catálogo se houver sinal. Essas três consultas registram em `buscas_regionais.cartoes` apenas os títulos correspondentes e deixam a coluna geral de cartões em branco no relatório. Consulte os [limites e resultados da rodada](MERCADO.md#vw-30320-no-norte-nordeste-e-centro-oeste-em-24122026).
+
+### Canais de frotistas do VW 30.320
+
+A [triagem](openpesados/compras_vw30.py) usa as consultas diárias de `/api/compradores` às 14h10 e 14h40 de Brasília após a publicação. A reserva local das 14h35 retoma os canais pendentes do modelo, do Axor e das fontes compartilhadas. Cada canal concluído recebe uma chave por dia no Supabase. Uma restrição de acesso suspende o domínio no dia. O histórico compara apenas consultas concluídas do mesmo canal.
+
+Os dez canais de empresas são três vitrines da Vamos, uma da LM, duas páginas do Grupo Rio Branco, o mapa de páginas da Masterboi e os sites de Friobom, Mônaco Diesel e Transoeste. A LM usa os cartões visíveis na primeira página com localização em Salvador. A Vamos reaproveita a validação da ficha. Os demais canais sinalizam publicações ou pontos de venda a conferir. O monitor da Transoeste observa a presença do link comercial no site e não lê o Instagram. A cobertura da Transbahia depende de menções públicas.
+
+Os oito filtros de leilões consultam BA, PE, MT e MA no [EU Leilão](https://euleilao.com.br/leiloes/caminhoes/ba) e no [HBX](https://hbxleiloes.com.br/leiloes-de-caminhoes/mt). A rotina lê até 24 cartões públicos por UF no primeiro e até oito páginas no segundo. O alerta exige a empresa e o modelo no mesmo cartão para associá-los. Uma menção isolada à empresa indica revisão, sem atribuir o modelo. Uma versão sem empresa identificável gera `revisar_lote_sem_vinculo`. A rotina não grava títulos, placas ou contatos. A saída de uma oferta da página não comprova venda. O relatório `compradores_23` mantém o nome histórico e abrange os 29 modelos.
+
+Para reproduzir o [recorte municipal](dados/vw30320_municipios.csv), com as edições mensais do RENAVAM já processadas em `.local/renavam29`, execute `python -m openpesados.polos_vw30`. O arquivo usa a última competência de 2026 disponível na estação e verifica o total do modelo por município contra o detalhamento por ano de fabricação. Consulte as [fontes mensais](dados/renavam_fontes.csv) e os [critérios do mapeamento](MERCADO.md#compradores-do-vw-30320-em-ba-pe-mt-e-ma).
