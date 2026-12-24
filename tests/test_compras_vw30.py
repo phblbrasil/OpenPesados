@@ -20,7 +20,7 @@ class ComprasVW30(unittest.TestCase):
         self.assertFalse(any(r["compra"] or r["lote"] for r in refs))
         (rio,) = [r for r in refs if r["organizacao"] == "Grupo Rio Branco"]
         self.assertFalse(rio["codigo"])
-        self.assertEqual(len(v.CANAIS), 24)
+        self.assertEqual(len(v.CANAIS), 26)
 
     def test_setores_e_municipios(self):
         pistas = {

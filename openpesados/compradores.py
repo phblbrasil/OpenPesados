@@ -18,6 +18,7 @@ from . import (
     axor2545,
     compras_vw30,
     empresas,
+    friobom,
     lotes,
     maquinas,
     redes,
@@ -511,6 +512,13 @@ def pesquisar(fonte, ler=ler_ficha, limite=float("inf"), urls=()):
         return BeautifulSoup(html, "html.parser")
 
     canal = CANAIS[fonte]
+    if fonte in friobom.CANAIS:
+        return {
+            codigo: Item(codigo, rotulo, sinal, None, None, None, pagina)
+            for codigo, rotulo, sinal, pagina in friobom.noticias(
+                fonte, abrir(canal.url), lotes.padroes(), lotes.chave
+            )
+        }
     if fonte in compras_vw30.PATIOS:
         from .vw30 import vamos
 
@@ -827,7 +835,13 @@ def relatorio(db, dia=None, marcador="?", *, todos=False):
                 item = atual or anterior
                 campos = item[:5]
                 linha = base
-                if fonte in lotes.PUBLICACOES:
+                if codigo.startswith("fr-") and (
+                    fonte in lotes.PUBLICACOES or fonte in compras_vw30.CANAIS
+                ):
+                    _, empresa, acao, _ = codigo.split("-", 3)
+                    linha = data, friobom.EMPRESAS[empresa], fonte, ultima
+                    campos = codigo, item.modelo, friobom.ROTULOS[acao], None, None
+                elif fonte in lotes.PUBLICACOES:
                     if item.sinal == "possivel_desmobilizacao":
                         linha = data, item.modelo, fonte, ultima
                         campos = codigo, None, item.sinal, None, None

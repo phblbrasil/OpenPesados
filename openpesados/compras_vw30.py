@@ -3,7 +3,7 @@
 import re
 from urllib.parse import urlsplit
 
-from . import lotes, redes, vw30
+from . import friobom, lotes, redes, vw30
 from .fontes_axor import texto, valor
 from .geografia import ESTADOS
 from .redes import conferir
@@ -38,6 +38,7 @@ SETORIAIS = {
     ),
 }
 CANAIS = {
+    **{k: (lotes.NACIONAL, url) for k, url in friobom.CANAIS.items()},
     **{k: (lotes.NACIONAL, u) for k, (_, u) in LEILOES.items()},
     **{
         k: ("Vamos Seminovos", vw30.CONSULTAS["vamos"][vw30.PREFIXO + c])
@@ -94,15 +95,26 @@ def leiloes(fonte, abrir):
     nomes = {r["organizacao"] for r in lotes.regionais() if r["modelo"] == redes.VW_30}
     for a in cartoes(fonte, abrir):
         s = normalizar(texto(a))
-        orgs = [n for n in nomes if lotes.empresas()[n].search(s)]
+        ident = lotes.chave(a["href"] + " " + s.split(" lance minimo ")[0])
+        orgs = [
+            n
+            for n in nomes
+            if n != friobom.EMPRESAS["d"] and lotes.empresas()[n].search(s)
+        ]
+        if friobom.identidade(s) and orgs:
+            # Mais de uma organização no lote. Não selecionar um único vendedor.
+            orgs.append(friobom.EMPRESAS["d"])
+        if friobom.identidade(s) and not orgs:
+            item = friobom.sinal(s, ident, lotes.padroes(), leilao=True)
+            if item:
+                yield *item, None
+            continue
         vw = lotes.vw30320(s)
         if not vw and not orgs:
             continue
         empresa = lotes.chave(orgs[0]) if len(orgs) == 1 else "sem"
         # O HBX repete a URL do edital em vários lotes.
-        codigo = (
-            empresa + "-" + lotes.chave(a["href"] + " " + s.split(" lance minimo ")[0])
-        )
+        codigo = empresa + "-" + ident
         yield codigo, redes.VW_30 if vw else REVISAR, SINAL, None
 
 
@@ -194,6 +206,12 @@ def sinais(fonte, abrir):
         yield from lm(p)
         return
     for ident, s in institucional(fonte, p):
+        if fonte == "friobom_ma":
+            if item := friobom.sinal(
+                s, lotes.chave(ident), lotes.padroes(), proprio=True
+            ):
+                yield *item, None
+            continue
         # Termos como "usados" e "venda direta" também descrevem alimentos e insumos.
         venda = VENDA.search(s) and (
             fonte not in SETORIAIS

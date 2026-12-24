@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
 
-from . import aplicacoes, redes
+from . import aplicacoes, friobom, redes
 from .descricoes import conferir
 from .fontes_axor import texto
 from .uso import normalizar
@@ -562,7 +562,23 @@ def publicacoes(fonte, p):
         modelos = [m for m, ex in padroes().items() if ex.search(s)]
         if not modelos and not VEICULO.search(s):
             continue
-        nomes = [nome for nome, ex in empresas().items() if ex.search(s)]
+        nomes = [
+            nome
+            for nome, ex in empresas().items()
+            if nome != friobom.EMPRESAS["d"] and ex.search(s)
+        ]
+        # Não vincular o modelo da manchete a empresas em chamadas relacionadas.
+        trecho = normalizar(texto(titulo)) if feed else s
+        if friobom.identidade(trecho) and (
+            not nomes or (feed and nomes == ["Grupo Mônaco"])
+        ):
+            item = friobom.sinal(trecho, identificador, padroes(), leilao=leilao)
+            if item:
+                yield *item, pagina
+                continue
+        if friobom.identidade(trecho) and nomes:
+            # Preservar a versão sem atribuição se houver duas empresas no lote.
+            nomes = []
         if fonte == "rodomano":
             # Só identificar pessoas jurídicas já cadastradas. Nunca copiar depoimentos.
             if len(nomes) == 1:

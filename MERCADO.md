@@ -570,3 +570,22 @@ A primeira coleta direta da ANTT ficou indisponível. As [sete fichas complement
 - **Mata de São João.** A Hiper Mata Gás aparece com registro local. A identificação da TMC que atende a cidade continua pendente. O registro de duas hipóteses da mesma raiz de CNPJ não comprova operação local.
 
 Consulte a [rotina de atualização](NUVEM.md#rntrc-e-frota-municipal). Nenhuma pista muda automaticamente o mapa de compras confirmadas.
+
+## Entrega de 77 Volkswagen à Friobom
+
+O [Grupo Mônaco](https://pt.linkedin.com/posts/grupomonaco_o-grupo-m%C3%B4naco-teve-a-satisfa%C3%A7%C3%A3o-de-participar-activity-7399580049999532032-joUI) descreve a entrega simbólica de 77 caminhões em Bacabal. A [reportagem do Maranhão Hoje](https://mahoje.com.br/grupo-monaco-celebra-25-anos-da-friobom-com-entrega-de-77-caminhoes-volkswagen/) situa o evento em 25/11/2025. Ambas as publicações tratam do mesmo lote.
+
+O [vídeo dos 25 anos da Friobom, aos 23,14 segundos](https://friobomdistribuidora.com.br/midia/25anos.mp4#t=23.14) mostra a identificação **17.210** em uma cabine. A [fotografia da entrega](https://mahoje.com.br/storage/2025/11/IMG_4493.jpeg) mostra caminhões Constellation. A [ficha da Mônaco](https://www.monacodiesel.com.br/caminhoes/man-volkswagen-caminhoes-constellation-17210-4x2) identifica o Constellation 17.210 4x2. Isso permite identificar o modelo exposto. Continuam desconhecidos o número de unidades por versão e a participação do 30.320.
+
+### Frota registrada em Bacabal com fabricação em 2025
+
+| Modelo | Outubro | Novembro | Dezembro | Saldo de novembro para dezembro |
+|---|---:|---:|---:|---:|
+| VW 30.320 | 4 | 4 | 4 | 0 |
+| VW 17.210 | 18 | 24 | 64 | +40 |
+| VW 11.180 | 13 | 16 | 29 | +13 |
+| VW 26.260 | 24 | 26 | 32 | +6 |
+
+A [série municipal](dados/municipios_friobom.csv) compara estes quatro modelos em Bacabal, Imperatriz e São Luís desde setembro de 2025. A seleção inclui o modelo procurado, o identificado nas imagens e dois com crescimento no mês seguinte. O [RENAVAM](dados/renavam_fontes.csv) soma veículos de todos os proprietários. Os saldos incluem transferências. Não se pode deduzir o tamanho de um lote pela soma desses saldos. Em Bacabal, considerando todos os anos de fabricação, o estoque do VW 30.320 passou de 21 em novembro para 22 em dezembro de 2025.
+
+Na verificação de 24/12/2026, os coletores processaram dez fichas do VW 30.320 e 22 dos demais modelos com ano informado a partir de 2025. Uma das 32 fichas não trouxe descrição. A triagem dos anúncios, dos 130 cartões estaduais de leilão e das fontes nacionais não identificou desmobilização vinculada à Friobom. Os cartões podem se repetir. O [monitoramento](NUVEM.md#monitoramento-da-friobom) segue ativo para vendas posteriores.

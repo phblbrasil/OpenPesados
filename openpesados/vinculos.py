@@ -4,7 +4,7 @@ import re
 from typing import NamedTuple
 from urllib.parse import urljoin
 
-from . import maquinas, setores
+from . import friobom, maquinas, setores
 from .empresas import FONTES
 from .uso import normalizar
 
@@ -96,6 +96,7 @@ def canal(r, pagina):
 def identificar(texto, loja=""):
     """Distinguir declaração sobre o veículo, origem institucional e venda."""
     anteriores = set()
+    marca_friobom = False
     original = False
     anuncio = normalizar(texto or "")
     frota = baixa = empresa = conflito = False
@@ -103,7 +104,23 @@ def identificar(texto, loja=""):
         t = normalizar(frase)
         if NEGAR.search(t):
             continue
+        for trecho in re.finditer(
+            r"\b(?:(?:renovacao|desmobilizacao|venda) (?:de|da)|ex) frota (?:da |do )?(?:empresa )?",
+            t,
+        ):
+            referencia = t[trecho.end() :]
+            if (
+                friobom.MARCA.match(referencia)
+                or friobom.DISTRIBUIDORA.match(referencia)
+                or friobom.TRANSPORTADORA.match(referencia)
+            ):
+                marca_friobom = True
         for m in ANTERIOR.finditer(t):
+            dono = t[m.end() :]
+            if friobom.DISTRIBUIDORA.match(dono):
+                anteriores.add("friobom")
+            elif friobom.MARCA.match(dono) or friobom.TRANSPORTADORA.match(dono):
+                marca_friobom = True
             for chave, ref in FONTES.items():
                 if re.match(re.escape(normalizar(ref.nome)) + r"\b", t[m.end() :]):
                     anteriores.add(chave)
@@ -145,6 +162,12 @@ def identificar(texto, loja=""):
             anteriores.pop(),
             "Antigo proprietário citado na ficha",
             int(baixa),
+        )
+    if marca_friobom:
+        return Vinculo(
+            "frota_sem_nome",
+            evidencia="Friobom citada, empresa a conferir",
+            desmobilizacao=int(baixa),
         )
     if frota or baixa:
         motivo = "Renovação ou saída de frota" if baixa else "Frota própria declarada"
