@@ -7,7 +7,15 @@ from xml.etree import ElementTree
 
 from bs4 import BeautifulSoup
 
-from . import axor2545, buscas_regionais, ofertas_marcas, portais_regionais, vitrines
+from . import (
+    axor2545,
+    buscas_regionais,
+    frotas_regionais,
+    ofertas_marcas,
+    portais_regionais,
+    revendas_regionais,
+    vitrines,
+)
 from .estoques import proxima, sessao
 from .fontes_axor import texto, valor
 from .locais_anuncios import cidade_trucadao, ibge, via_url
@@ -20,6 +28,8 @@ from .uso import normalizar
 NAP = "https://napista.com.br/busca/pesados/pesados/"
 # Referências comerciais de prospecção. Não atribuir a cidade do vendedor ao veículo.
 CANAIS = {
+    **frotas_regionais.CANAIS,
+    **revendas_regionais.CANAIS,
     "macponta": (
         "Concessionária",
         "Ponta Grossa",

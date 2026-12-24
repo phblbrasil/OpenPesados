@@ -11,7 +11,15 @@ from time import monotonic
 
 from psycopg.types.json import Jsonb
 
-from . import alocacao, iprf_painel, lacunas, regional, renovacao
+from . import (
+    alocacao,
+    frotas_regionais,
+    iprf_painel,
+    lacunas,
+    regional,
+    renovacao,
+    revendas_regionais,
+)
 from . import buscas_regionais as br
 from . import fontes_municipais as fontes
 from .amostragem import linhas_dia
@@ -121,6 +129,16 @@ def tarefas(lista):
             if grupo:
                 saida.append(Tarefa("trucadao", b["busca"], grupo, b))
     for f, (_, cidade, uf, _) in fontes.CANAIS.items():
+        if f in revendas_regionais.CANAIS or f in frotas_regionais.CANAIS:
+            foco = (
+                frotas_regionais.FOCO
+                if f in frotas_regionais.CANAIS
+                else revendas_regionais.FOCO
+            )
+            grupo = [a for a in lista if a["modelo"] in foco]
+            if grupo:
+                saida.append(Tarefa(f, "estoque", grupo))
+            continue
         c = ibge(uf, cidade) if uf else None
         grupo = [a for a in lista if not c or a["codigo_ibge"] == c]
         if grupo:
@@ -247,6 +265,8 @@ def coletar(
             if aba is None:
                 browser = stack.enter_context(navegador(empacotado=empacotado))
                 aba = browser.new_page()
+            if t.fonte in revendas_regionais.DINAMICOS:
+                return revendas_regionais.renderizar(aba, link)
             s = renderizar(aba, link)
             if aba.url != link:
                 raise ValueError("Redirecionamento de ficha")
@@ -271,6 +291,14 @@ def coletar(
                         res = scv(t.alvos, baixar, ids, abrir)
                     elif f == "trucadao":
                         res = fontes.axor(t.filtro, t.alvos, baixar, ids)
+                    elif f in frotas_regionais.CANAIS:
+                        res = frotas_regionais.monitorar(
+                            f, t.alvos, baixar, fontes.Resultado()
+                        )
+                    elif f in revendas_regionais.CANAIS:
+                        res = revendas_regionais.monitorar(
+                            f, t.alvos, baixar, abrir, fontes.Resultado()
+                        )
                     else:
                         res = fontes.direto(f, t.alvos, baixar)
                 except Prazo:
