@@ -313,6 +313,14 @@ def migrar(local):
                 )
             )
         if not remoto.execute(
+            "SELECT to_regclass('openpesados.leilao_arquivos')"
+        ).fetchone()[0]:
+            remoto.execute(
+                MIGRACAO.with_name("20261224000200_arquivos_leiloes.sql").read_text(
+                    encoding="utf-8"
+                )
+            )
+        if not remoto.execute(
             "SELECT to_regclass('openpesados.roteiros_municipais')"
         ).fetchone()[0]:
             remoto.execute(

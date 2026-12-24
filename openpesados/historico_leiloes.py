@@ -16,9 +16,7 @@ from .descricoes import ler_ficha
 from .historico import FUSO
 from .postgres import transacao
 
-CAMPOS = (
-    "situacao,data_evento,inicial,atual,arrematacao,comissao_pct,comissao_fixa,despesas"
-)
+CAMPOS = "situacao,data_evento,inicial,atual,arrematacao,comissao_pct,comissao_fixa,despesas,total_lances"
 FONTES = ("gutemberg", "leilo")
 
 
@@ -76,7 +74,7 @@ def armazenar(db, lote, r, agora):
     if anterior != estado:
         db.execute(
             f"""INSERT INTO leilao_observacoes (fonte,evento,codigo,observado_em,{CAMPOS})
-        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
             (*chave, agora, *estado),
         )
     for instante, valor in sorted(r.lances):
@@ -231,6 +229,12 @@ def consulta(modo):
         return f"""SELECT {IDENTIDADE}, ocorrido_em, (valor*0.01)::numeric(16,2) AS lance_brl,
                    observado_em FROM leilao_lances JOIN leilao_lotes USING(fonte,evento,codigo)
                    ORDER BY fonte,evento,codigo,ocorrido_em,valor"""
+    if modo == "arrematacoes":
+        return f"""SELECT * FROM ({consulta("lotes")}) AS lotes
+            WHERE situacao='vendido' AND arrematacao_brl IS NOT NULL
+              AND data_evento >= DATE '2025-01-01' AND data_evento < DATE '2027-01-01'
+              AND data_evento <= (now() AT TIME ZONE 'America/Sao_Paulo')::date
+            ORDER BY data_evento,fonte,evento,codigo"""
     if modo not in ("lotes", "historico"):
         raise ValueError("Relatório desconhecido")
     atual = modo == "lotes"
@@ -249,7 +253,7 @@ def consulta(modo):
       arrematacao*0.01 AS arrematacao_brl, {taxa} AS comissao_pct,
       {fixa}*0.01 AS comissao_fixa_brl,
       CASE WHEN {fixa} IS NULL THEN round(arrematacao*{taxa}/10000,2) END AS comissao_calculada_brl,
-      {despesas}*0.01 AS despesas_brl
+      {despesas}*0.01 AS despesas_brl, total_lances AS total_lances_publicado
     FROM historico {"WHERE pos=1" if atual else ""}
     ORDER BY fonte,evento,codigo,observado_em"""
     )

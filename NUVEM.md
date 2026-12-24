@@ -274,7 +274,7 @@ Consulte o [relatório de triagem](https://openpesados.vercel.app/api/painel?csv
 
 ### Histórico de leilões dos 23 modelos
 
-A [rotina de leilões](LEILOES.md) usa tabelas privadas no Supabase, separadas das séries de anúncios. Aplique a [migração](supabase/migrations/20261224000100_leiloes.sql) pelo comando de migração do projeto antes de ativar o cron. A coleta e os três relatórios exigem autenticação. A réplica SQLite de anúncios não inclui estas tabelas.
+A [rotina de leilões](LEILOES.md) usa tabelas privadas no Supabase, separadas das séries de anúncios. Aplique as migrações de [lotes](supabase/migrations/20261224000100_leiloes.sql) e [arquivos](supabase/migrations/20261224000200_arquivos_leiloes.sql) pelo comando de migração do projeto antes de ativar os crons. A coleta ao vivo roda a cada 15 minutos. A fila de arquivos roda a cada hora em `/api/coletas/arquivos_leiloes` e usa o Chromium do build para o Lance Justo. As duas rotinas e os quatro relatórios exigem autenticação. A réplica SQLite de anúncios não inclui estas tabelas.
 
 ### Busca nacional por Axor 2545 S 6x2
 

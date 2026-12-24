@@ -10,6 +10,7 @@ As observações de leilões ficam separadas da amostra de anúncios, dos índic
 | --- | --- |
 | `lotes` | Situação mais recente de cada lote, data do evento, valores, encargos, momento da última mudança observada e última leitura bem-sucedida. |
 | `historico` | Primeira observação e alterações de situação, preço, data ou encargos. Uma releitura idêntica atualiza apenas a última consulta do lote. |
+| `arrematacoes` | Última situação por lote com venda e preço confirmados em eventos de 2025 e 2026, até a data da consulta. |
 | `lances` | Lances com horário e valor divulgados pela fonte, deduplicados dentro de cada lote. O horário do lance e a data de consulta são campos distintos. |
 
 Os CSV usam separador vírgula, ponto decimal, valores em reais e horários com fuso. A rotina interpreta horários locais da Gutemberg em horário de Brasília. O número do lote é texto e pode começar com zero. Os campos vazios indicam ausência de evidência. A rotina não registra nomes, contatos ou identificadores de licitantes.
@@ -19,9 +20,19 @@ Os CSV usam separador vírgula, ponto decimal, valores em reais e horários com 
 - **Comissão.** A taxa percentual e a comissão fixa têm colunas próprias. Quando houver taxa e venda com valor confirmado, a comissão calculada corresponde ao preço de arrematação multiplicado pela taxa e dividido por 100, arredondado para centavos. O cálculo não comprova pagamento. Uma comissão fixa informada impede o cálculo automático cumulativo. Despesas adicionais ficam em outra coluna.
 - **Dados anteriores.** O resumo conserva o lance inicial e os encargos mais recentes que a fonte informou, mesmo quando forem omitidos na página de encerramento. O histórico de mudanças mantém os dados disponíveis em cada leitura.
 
+## Arquivos nacionais de 2025 e 2026
+
+A [rotina de arquivos](openpesados/arquivos_leiloes.py) pesquisa os mesmos 23 modelos sem filtro regional nos catálogos de [João Emílio](https://www.joaoemilio.com.br/leiloes/encerrados), [Ferronato](https://www.ferronatoleiloes.com.br/leiloes/encerrados), [SN](https://www.snleiloes.com.br/leiloes/encerrados), [Lance Leilões](https://www.lanceleiloes.com.br/leiloes/encerrados) e [Lance Justo](https://lancejusto.com.br/encerrados). A data de referência é a do evento, de 01/01/2025 a 31/12/2026, limitada ao dia da coleta. Ano do caminhão e ano do evento são variáveis distintas.
+
+A rotina consulta diariamente as agendas públicas e percorre até 30 páginas por agenda e 20 por evento. No Lance Justo usa a vitrine disponível e verifica o número de lotes de cada evento. A lista `FIXOS` mantém links públicos que já saíram das vitrines do Lance Justo e da Gutemberg. Para acrescentar um evento antigo, confira a origem, o endereço público e o conteúdo do catálogo antes de incluir o identificador. Os arquivos disponíveis podem estar incompletos.
+
+No Lance Justo, a rotina confirma a arrematação em etapa única quando a ficha renderizada mostra o lote vendido, o leilão encerrado e o maior lance coincide com o valor exibido no resumo do mesmo lote. A coluna `total_lances_publicado` guarda a contagem divulgada. O relatório de lances individuais exige data e valor de cada lance. Um lote com 145 lances informados pode ter zero lances individuais disponíveis.
+
+O cron privado `/api/coletas/arquivos_leiloes` roda no minuto 39 de cada hora, em fila separada do acompanhamento ao vivo. Processa até seis eventos por fonte, com prioridade para caminhões e frotas. A tabela `leilao_arquivos` registra a última consulta, o número de fichas, vendas com preço e eventuais falhas. Eventos com fichas dos últimos 14 dias voltam à fila em um dia. Os demais voltam em 30 dias. Falhas são revistas após 12 horas e preservam a última leitura válida. O registro de janelas está em `leilao_coletas`, com o prefixo `arquivo_`.
+
 ## Coleta e revisão
 
-A [migração](supabase/migrations/20261224000100_leiloes.sql) cria quatro tabelas no esquema privado do Supabase. Aplique pelo procedimento de [migração do projeto](NUVEM.md) antes do primeiro uso em uma nova instalação.
+A [migração](supabase/migrations/20261224000100_leiloes.sql) cria quatro tabelas no esquema privado do Supabase. A [segunda migração](supabase/migrations/20261224000200_arquivos_leiloes.sql) inclui as fontes, a fila de eventos e o total de lances publicado. Aplique ambas pelo procedimento de [migração do projeto](NUVEM.md) antes do primeiro uso em uma nova instalação.
 
 O [cron da Vercel](vercel.json) chama `/api/coleta_leiloes` nos minutos 02, 17, 32 e 47 de cada hora. A mesma fonte tem uma reserva por janela de 15 minutos. O [coletor](openpesados/historico_leiloes.py) consulta os catálogos ativos a cada duas horas e o arquivo de encerrados na primeira varredura do dia. As fichas abertas entram na fila a cada duas horas e a cada 15 minutos na data do evento. As janelas são metas de consulta, sujeitas à disponibilidade das fontes e ao tempo de execução.
 
@@ -29,12 +40,23 @@ Após uma venda ou resultado sem licitante, a rotina volta no dia seguinte para 
 
 O [leitor](openpesados/leiloes.py) confere os totais das páginas. Na Leilo, a descoberta usa os lotes da listagem inicial e ignora o estoque de pátio. Se parte dos lotes ficar fora da página inicial, a execução registra catálogo incompleto. A Gutemberg tem limite de 20 páginas por evento. Lotes conhecidos continuam na fila independentemente da listagem.
 
-Para executar uma revisão local com o ambiente do projeto configurado, use `python -m openpesados.historico_leiloes`. A execução respeita os prazos de revisão, grava no Supabase configurado e mantém as tentativas anteriores. Para testar sem acesso à rede, use `python -m unittest discover -s tests -p test_leiloes.py`.
+Para executar uma revisão local com o ambiente do projeto configurado, use `python -m openpesados.historico_leiloes`. A execução respeita os prazos de revisão, grava no Supabase configurado e mantém as tentativas anteriores. Para testar sem acesso à rede, use `python -m unittest discover -s tests -p 'test*leiloes.py'`.
 
 ## Acesso
 
-As rotas de coleta e de consulta exigem o cabeçalho `Authorization: Bearer <CRON_SECRET>`. Use esse segredo somente no servidor. O [endpoint privado](api/leiloes.py) aceita `/api/leiloes?csv=lotes`, `/api/leiloes?csv=historico` e `/api/leiloes?csv=lances`. Não versione as exportações individuais.
+As rotas de coleta e de consulta exigem o cabeçalho `Authorization: Bearer <CRON_SECRET>`. Use esse segredo somente no servidor. O [endpoint privado](api/leiloes.py) aceita `/api/leiloes?csv=lotes`, `/api/leiloes?csv=historico`, `/api/leiloes?csv=lances` e `/api/leiloes?csv=arrematacoes`. Não versione as exportações individuais.
 
 ## Primeira leitura em 24/12/2026
 
 Foram identificados 37 lotes. Os 33 VW Delivery 11.180 incluíam 16 abertos, oito sem licitante e nove vendidos. Também havia três DAF XF 530 e um Volvo VM 360 abertos. As nove fichas vendidas exibiam um único lance datado cada. Esse recorte ainda não permite estimar a competição entre compradores nem generalizar o resultado para os demais modelos.
+
+## Ampliação em 24/12/2026
+
+O corte dos eventos de 2025 até 24/12/2026 reuniu 147 lotes de cinco modelos. Houve 87 sem venda, 28 encerrados sem resultado publicado e 32 vendas com preço confirmado. Estes totais já incluem as nove vendas da primeira leitura. Os 20 lotes abertos com data posterior ao corte ficam de fora.
+
+| Ano do leilão | Lotes | Vendas com preço | Modelo com preço confirmado |
+| --- | ---: | ---: | --- |
+| 2025 | 14 | 1 | Volvo FH 540 |
+| 2026 até 24/12 | 133 | 31 | VW Delivery 11.180 |
+
+As 31 vendas do Delivery vêm de eventos da mesma locadora na Gutemberg. O [FH 540](https://lancejusto.com.br/lote/293) pertence a um leilão de veículos apreendidos. A concentração por modelo, origem e modalidade limita as comparações. A ausência de resultados para um modelo significa que a pesquisa ainda não encontrou vendas confirmadas nos catálogos consultados.

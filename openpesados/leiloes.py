@@ -15,6 +15,14 @@ from .uso import normalizar
 
 GUT = "https://gutembergaraujoleiloes.com.br/"
 LEILO = "https://leilo.com.br/"
+BASES = {
+    "gutemberg": GUT,
+    "joao_emilio": "https://www.joaoemilio.com.br/",
+    "ferronato": "https://www.ferronatoleiloes.com.br/",
+    "sn": "https://www.snleiloes.com.br/",
+    "lance": "https://www.lanceleiloes.com.br/",
+}
+JUSTO = "https://lancejusto.com.br/"
 UUID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
 DINHEIRO = r"R\$\s*(\d{1,3}(?:\.\d{3})+|\d+),(\d{2})"
 
@@ -26,6 +34,8 @@ def catalogo():
 
 def identificar(titulo):
     nome = normalizar(titulo)
+    if re.search(r"\b(?:onibus|microonibus|micro onibus|comil|marcopolo)\b", nome):
+        return None
     # A potência vem depois da versão na nomenclatura do registro.
     nome = re.sub(r"^daf xf (?:fts|ftt) (480|530)\b", r"daf xf \1", nome)
     nome = re.sub(r"^volvo vm (290|360) r\b", r"volvo vm \1", nome)
@@ -44,8 +54,11 @@ class Lote:
 
     @property
     def url(self):
-        if self.fonte == "gutemberg" and re.fullmatch(r"\d+", self.codigo):
-            return GUT + f"item/{self.codigo}/detalhes"
+        if re.fullmatch(r"[0-9]+", self.codigo):
+            if self.fonte == "lance_justo":
+                return JUSTO + f"lote/{self.codigo}"
+            if self.fonte in BASES:
+                return BASES[self.fonte] + f"item/{self.codigo}/detalhes"
         if self.fonte == "leilo" and re.fullmatch(UUID, self.codigo):
             return LEILO + f"lote/{self.codigo}/"
         raise ValueError("Fonte ou código inválido")
@@ -63,6 +76,7 @@ class Leitura:
     comissao_pct: Decimal | None = None
     comissao_fixa: int | None = None
     despesas: int | None = None
+    total_lances: int | None = None
     lances: set = field(default_factory=set)
 
 
@@ -129,7 +143,10 @@ def gutemberg(lote, s):
     if not s.find(id="lote_" + lote.codigo):
         raise ValueError("Código do lote divergente")
     retorno = s.find(
-        "a", href=re.compile(re.escape(GUT) + r"leilao/\d+/lotes(?:\?page=\d+)?$")
+        "a",
+        href=re.compile(
+            re.escape(BASES[lote.fonte]) + r"leilao/\d+/lotes(?:\?page=\d+)?$"
+        ),
     )
     if not retorno:
         raise ValueError("Evento ausente")
@@ -138,12 +155,19 @@ def gutemberg(lote, s):
     r = Leitura(
         evento,
         re.fullmatch(r"LOTE (\d+)", numero)[1],
-        situacao(texto(s.select_one("#status_lote"))),
+        situacao(
+            texto(
+                s.select_one("#status_lote")
+                or s.select_one(".detalhes-lote .btn-block strong")
+            )
+        ),
     )
     for h in s.select("h6"):
         campo = texto(h)
         if campo.startswith("Lance Inicial:"):
             r.inicial = reais(campo.split(":", 1)[1])
+        if campo.startswith("Data do Leilão:") and not r.data_evento:
+            r.data_evento = datetime.strptime(campo.split()[3], "%d/%m/%Y").date()
         if campo.startswith("Encerramento:"):
             r.data_evento = datetime.strptime(campo.split()[1], "%d/%m/%Y").date()
     if obs := s.select_one("#obs_lance"):
@@ -235,30 +259,53 @@ def descobrir_gutemberg(abrir, encerrados=False):
         )
         if not match:
             raise ValueError("Link de evento inválido")
-        base = match[0]
-        vistos = set()
-        total = None
-        for pagina in range(1, 21):
-            s = abrir(base if pagina == 1 else base + f"?page={pagina}")
-            m = re.search(r"\bTotal (\d+) Lotes?\b", texto(s))
-            if not m or total not in (None, int(m[1])):
-                raise ValueError("Total do evento divergente")
-            total = int(m[1])
-            for item in s.select('.card-body:has(a[href*="/item/"])'):
-                h = item.select_one("a[href] h5")
-                nome = identificar(texto(h))
-                rota = re.fullmatch(
-                    re.escape(GUT) + r"item/(\d+)/detalhes(?:\?page=\d+)?",
-                    urljoin(GUT, h.find_parent("a")["href"]),
-                )
-                if not rota or rota[1] in vistos:
-                    raise ValueError("Lote inválido ou repetido")
-                vistos.add(rota[1])
-                if nome:
-                    yield Lote("gutemberg", rota[1], nome, match[1])
-            if len(vistos) == total:
-                break
-            if not s.find("a", href=base + f"?page={pagina + 1}"):
-                raise ValueError("Evento incompleto")
-        else:
-            raise ValueError("Limite de páginas")
+        yield from catalogo_evento("gutemberg", match[1], abrir)
+
+
+def catalogo_evento(fonte, evento, abrir):
+    if not re.fullmatch(r"[0-9]+", evento):
+        raise ValueError("Evento inválido")
+    raiz = BASES[fonte]
+    base = raiz + f"leilao/{evento}/lotes"
+    vistos = set()
+    total = None
+    for pagina in range(1, 21):
+        s = abrir(base if pagina == 1 else base + f"?page={pagina}")
+        m = re.search(r"\bTotal (\d+) Lotes?\b", texto(s))
+        if (
+            pagina == 1
+            and not m
+            and "NENHUM LOTE ENCONTRADO NO MOMENTO" in texto(s)
+            and not s.select_one('a[href*="/item/"]')
+        ):
+            return
+        if not m or total not in (None, int(m[1])):
+            raise ValueError("Total do evento divergente")
+        total = int(m[1])
+        for item in s.select(".card-body"):
+            if not item.select_one('a[href*="/item/"]'):
+                # Cartões desativados também entram no total da página.
+                if fonte == "joao_emilio" and (
+                    titulo := item.select_one('a[href="#"] h5')
+                ):
+                    codigo = re.fullmatch(r"Lote (\d+)", texto(item.select_one("h4")))
+                    if codigo and not identificar(texto(titulo)):
+                        vistos.add("desativado-" + codigo[1])
+                continue
+            h = item.select_one("a[href] h5")
+            nome = identificar(texto(h))
+            rota = re.fullmatch(
+                re.escape(raiz) + r"item/(\d+)/detalhes(?:\?page=\d+)?",
+                urljoin(raiz, h.find_parent("a")["href"]),
+            )
+            if not rota or rota[1] in vistos:
+                raise ValueError("Lote inválido ou repetido")
+            vistos.add(rota[1])
+            if nome:
+                yield Lote(fonte, rota[1], nome, evento)
+        if len(vistos) == total:
+            break
+        if not s.find("a", href=base + f"?page={pagina + 1}"):
+            raise ValueError("Evento incompleto")
+    else:
+        raise ValueError("Limite de páginas")
