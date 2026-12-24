@@ -11,6 +11,10 @@ def vendedor(r):
     fonte = r["fonte"]
     u = urlsplit(r.get("url") or "")
     partes = u.path.strip("/").split("/")
+    if fonte in ("olx", "mercadolivre"):
+        from .ofertas_uf import vendedor as loja_publica
+
+        return loja_publica(r)
     if fonte == "maquinalista":
         from .nacional import loja as loja_maquinalista
 

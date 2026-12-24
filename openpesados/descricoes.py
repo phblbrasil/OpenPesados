@@ -14,6 +14,7 @@ from . import (
     marketplaces,
     nacional,
     ofertas_marcas,
+    ofertas_uf,
     redes,
     setores,
     venda_direta,
@@ -84,6 +85,8 @@ SELETORES = {
 
 def validar_url(r):
     f, u = r["fonte"], urlsplit(r["url"])
+    if f in ofertas_uf.FONTES:
+        return ofertas_uf.validar(r)
     if f in nacional.ROTAS:
         return nacional.validar(r)
     if f in redes.ROTAS:
@@ -139,6 +142,8 @@ def conferir(ok):
 
 def extrair(r, pagina):
     f, codigo, url = r["fonte"], r["codigo"], r["url"]
+    if f in ofertas_uf.FONTES:
+        return ofertas_uf.descricao(r, pagina)
     if f in nacional.ROTAS:
         return nacional.descricao(r, pagina)
     if f in axor_brasil.FONTES:

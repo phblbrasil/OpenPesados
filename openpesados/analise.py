@@ -37,7 +37,12 @@ def origem(r):
         caminho := ROTA.fullmatch(urlsplit(r["url"]).path)
     ):
         return "maquinas/" + caminho["loja"]
-    if r.get("codigo") and r["fonte"] in ("maquinas", "maquinalista"):
+    if r.get("codigo") and r["fonte"] in (
+        "maquinas",
+        "maquinalista",
+        "mercadolivre",
+        "olx",
+    ):
         from .alocacao import vendedor
 
         return vendedor(r)
@@ -113,6 +118,7 @@ def preparar(dados):
     from .fontes_axor import FONTES
     from .nacional import FONTES as NACIONAIS
     from .ofertas_marcas import FONTES as MARCAS
+    from .ofertas_uf import FONTES as VITRINES
     from .portais_regionais import FONTES as REGIONAIS
     from .redes import FONTES as REDES
     from .setores import FONTES as TRANSPORTADORAS
@@ -120,7 +126,7 @@ def preparar(dados):
 
     fontes = dados.setdefault("fontes", {})
     for chave, (nome, canal) in (
-        REGIONAIS | MARCAS | REDES | NORTE | DIRETAS | BRASIL | NACIONAIS
+        REGIONAIS | MARCAS | REDES | NORTE | DIRETAS | BRASIL | NACIONAIS | VITRINES
     ).items():
         fontes[chave] = {"nome": nome, "canal": canal, "exclusiva_regional": True}
     for chave, ref in TRANSPORTADORAS.items():

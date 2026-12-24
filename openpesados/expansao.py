@@ -6,10 +6,11 @@ from .historico import FUSO
 
 
 def diaria(dia):
-    from . import iprf, iprf_v3, marcas
+    from . import compradores, iprf, iprf_v3, marcas
 
     # Os ZIPs são baixados pelo timer do RENAVAM. Os pesos ficam congelados.
     print(iprf.nuvem(dia), flush=True)
+    print(compradores.nuvem(dia, somente_axor=True), flush=True)
     print(marcas.nuvem(dia, janela=600, somente_expansao=True), flush=True)
     print(iprf_v3.rotina_mercado(dia), flush=True)
 

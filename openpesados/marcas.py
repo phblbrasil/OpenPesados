@@ -20,6 +20,7 @@ from . import (
     desmobilizacoes,
     nacional,
     norte_nordeste,
+    ofertas_uf,
     portais_regionais,
     redes,
     regional,
@@ -32,6 +33,7 @@ from .amostragem import linhas_dia
 from .chromium import navegador
 from .descricoes import ler_ficha
 from .fontes import verificar_acesso
+from .geografia import REGIOES
 from .ranking import EXPANSAO, segmentos_mercado
 
 MODELOS = frozenset(
@@ -140,6 +142,16 @@ FILTROS["go/volkswagen"] = "volkswagen em GO"
 FILTROS["pr/volkswagen"] = "volkswagen em PR"
 FILTROS.update(axor_brasil.TERMOS)
 COMPLEMENTOS.update(dict.fromkeys(axor_brasil.TERMOS, (ofertas.AXOR,)))
+# Reaproveitar as consultas de marca existentes em GO e PR e as chaves da nuvem.
+ROTAS_UF = {"pesados/2024": "pesados 2024", "pesados/2025": "pesados 2025"}
+for uf in sorted(REGIOES):
+    ROTAS_UF[uf.lower() + "/volkswagen"] = "volkswagen em " + uf
+    ROTAS_UF["pesados/" + uf.lower() + "/mercedes-benz-accelo"] = (
+        "pesados mercedes benz accelo em " + uf
+    )
+for rota, termo in ROTAS_UF.items():
+    FILTROS[rota] = termo
+    COMPLEMENTOS.setdefault(rota, ofertas_uf.ALVOS)
 CONSULTAS = {f: {"marcas/estoque": url} for f, url in CATALOGOS.items()}
 CONSULTAS["carrosp"].update(
     {
@@ -155,6 +167,10 @@ for fonte, filtros in canais_norte.CONSULTAS.items():
     CONSULTAS.setdefault(fonte, {}).update(filtros)
 for fonte, filtros in nacional.CONSULTAS.items():
     CONSULTAS.setdefault(fonte, {}).update(filtros)
+CONSULTAS.update(ofertas_uf.CONSULTAS)
+PLANO_UF = ofertas_uf.CONSULTAS | {
+    "napista": {"marcas/" + k: CONSULTAS["napista"]["marcas/" + k] for k in ROTAS_UF}
+}
 NAVEGADOR = Lock()
 JANELA = 200
 
@@ -237,6 +253,11 @@ def pesquisar(
         visita.paginas[url] = html
         return html
 
+    if fonte in ofertas_uf.FONTES:
+        html = detalhe(base)
+        visita.cartoes, visita.itens = ofertas_uf.pesquisar(fonte, base, html, detalhe)
+        visita.paginas = {r["url"]: visita.paginas[r["url"]] for r in visita.itens}
+        return visita
     if busca.startswith(nacional.PREFIXO) and fonte != "denigris":
         html = render(base) if fonte in ("maggi", "querotruck") else ler(base)
         visita.cartoes, visita.itens = nacional.pesquisar(fonte, busca, html, detalhe)
@@ -389,7 +410,9 @@ def coletar(
 
 
 def repetida(fonte, r, atuais):
-    if fonte == "maquinalista" and any(a.get("url") == r["url"] for a in atuais):
+    if fonte in ("maquinalista", *ofertas_uf.FONTES) and any(
+        a.get("url") == r["url"] for a in atuais
+    ):
         return True
     if fonte in ("denigris", "maquinas", "rodorental", "maquinalista"):
         loja = vendedor(dict(r, fonte=fonte))
@@ -519,7 +542,9 @@ def salvar(db, dia, visitas, marcador="?"):
         else:
             prontas.add((v.fonte, v.busca))
             resultado[chave] = len(aceitas) + len(adicionais)
-        if marcador == "%s" and v.busca.startswith(nacional.PREFIXO):
+        if marcador == "%s" and (
+            v.busca.startswith(nacional.PREFIXO) or v.busca in PLANO_UF.get(v.fonte, {})
+        ):
             from .locais_anuncios import ibge
 
             locais.extend(
@@ -549,7 +574,11 @@ def nuvem(dia, janela=JANELA, *, somente_expansao=False):
             "UNION ALL SELECT fonte,codigo FROM scania_regionais WHERE dia=%s AND fonte='napista'",
             (dia, dia),
         ).fetchall()
-    opcoes = {"plano": nacional.CONSULTAS | expansao()} if somente_expansao else {}
+    opcoes = {}
+    if somente_expansao:
+        plano = nacional.CONSULTAS | PLANO_UF
+        plano["napista"] = expansao()["napista"] | PLANO_UF["napista"]
+        opcoes["plano"] = plano
     visitas = coletar(feitas, janela=janela, existentes=existentes, **opcoes)
     if not visitas:
         return {}

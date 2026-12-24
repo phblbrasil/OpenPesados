@@ -475,3 +475,18 @@ Dos 63 anúncios ao fim da busca, 58 têm UF e 23 têm ano-modelo e quilometrage
 - [Máquinas de Construção](https://www.maquinasdeconstrucao.com.br/venda/caminhao/volkswagen/vw%2030320/modelo/26459), [Maquinalista](https://www.maquinalista.com/caminhoes/volkswagen/) e [QueroTruck](https://querotruck.com.br/anuncios?page=1&titleContains=817) exigem conferência das fichas. Um 30.320 anunciado como 26.320 no texto ficou fora. O Axor precisa de identificação da versão S e tração 6x2. Equipamentos com horas de trabalho no campo de km não entram como leituras de odômetro.
 - [Maggi Mobility](https://maggimobility.com.br/seminovos) e [Rodorental](https://rodorental.com.br/categoria-produto/movimentacao-e-transporte/caminhao/) são canais de venda de locadoras. A oferta agrupada de quatro caminhões da Rodorental conta uma vez pelo preço unitário. O canal, por si só, não comprova desmobilização nem operação anterior.
 - Além da deduplicação por anúncio e por modelo, ano e quilometragem a partir de 10 mil km, comparamos canais da mesma loja. Na De Nigris, mesmo modelo, ano e preço, com diferença de até 100 km, sinalizam provável republicação. Na Rodorental, comparamos modelo, ano, preço e UF quando faltam os dois odômetros. São regras conservadoras que podem juntar caminhões distintos do mesmo lote.
+
+## Frotistas do Axor e cobertura estadual em 24/12/2026
+
+Na rodada seguinte, o [monitor de compradores](openpesados/compradores.py) conferiu 31 fichas da [4K](https://4kcaminhoes.com.br/), 14 da [K Log](https://klogcaminhoes.com.br/), quatro classificados da [Botuverá](https://botuvera.com/seminovos/) e quatro fichas da mesma empresa no Máquinas de Construção. As 45 fichas das lojas do Grupo Kothe coincidiram por código com os cartões já monitorados. As nove publicações do [blog da GTS](https://www.gtstransportes.com.br/blog) não trouxeram sinal textual de venda de frota. Nenhum desses canais confirmou uma oferta do Axor 2545 S 6x2. A compra de caminhões pela transportadora não demonstra que ela esteja vendendo essas unidades.
+
+As buscas estaduais e nacionais examinaram 518 cartões adicionais em 59 consultas concluídas. Outras duas consultas da NaPista, em GO e PR, já estavam registradas no dia. Contamos sete anúncios novos após conferir fichas e duplicidade. O total diário passou de 995 para 1.002 anúncios, com município identificado em 836.
+
+| Modelo | Anúncios antes e depois | Origens antes e depois | UFs antes e depois | Distribuição das inclusões |
+| --- | ---: | ---: | ---: | --- |
+| Accelo 817 | 7 → 10 | 4 → 7 | 3 → 5 | Contagem (MG), Fortaleza (CE) e Timbaúba (PE) |
+| VW 30.320 | 6 → 10 | 5 → 7 | 3 → 3 | Catanduva e São Paulo (SP), São José dos Pinhais (PR) |
+
+SP concentra cinco dos dez VW 30.320. Dois VW e três Accelo continuam sem UF confirmada. Das vinte ofertas, 14 têm ano-modelo e quilometragem. A amostra ainda é pequena para comparar preços entre estados. Há 13 origens comerciais estimadas no conjunto. Uma origem pode aparecer nos dois modelos, e um portal sem identificador de loja pode representar vários vendedores.
+
+O [coletor de marketplaces](openpesados/ofertas_uf.py) confere preço, localidade e identificação do veículo. Na OLX, a leitura de 100 km de um Accelo usado ficou sem quilometragem aproveitável. Ofertas de ágio, preços diferentes por configuração e anúncios pausados ou finalizados ficaram fora. O ano isolado permanece como informado.

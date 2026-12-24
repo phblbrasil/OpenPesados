@@ -218,6 +218,8 @@ def napista(
             a["mileage"],
             str(a["price"]),
         )
+        if nacional:
+            r["cidade"] = a["location"]["city"]
         aceitas.append(dict(r, modelo=modelo, tipo_ano="modelo"))
     return len(cards), aceitas
 
