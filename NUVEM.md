@@ -272,6 +272,10 @@ As dez consultas com prefixo `marcas/direta/` usam os mesmos horários da busca 
 
 Consulte o [relatório de triagem](https://openpesados.vercel.app/api/painel?csv=triagem_direta) com `&dia=AAAA-MM-DD`. O campo `exibido_centavos` guarda preços de venda direta em centavos. Os lotes bancários ficam sem preço. A triagem contém também as inclusões, então não some as suas linhas às de `ofertas_regionais`. Para distinguir uma busca vazia de uma falha, confira `ampliacao_marcas.csv` pelo mesmo dia, fonte e busca. A [metodologia](MERCADO.md#venda-direta-e-lotes-de-bancos-no-brasil) explica os critérios e os limites de cobertura.
 
+### Histórico de leilões dos 23 modelos
+
+A [rotina de leilões](LEILOES.md) usa tabelas privadas no Supabase, separadas das séries de anúncios. Aplique a [migração](supabase/migrations/20261224000100_leiloes.sql) pelo comando de migração do projeto antes de ativar o cron. A coleta e os três relatórios exigem autenticação. A réplica SQLite de anúncios não inclui estas tabelas.
+
 ### Busca nacional por Axor 2545 S 6x2
 
 Os [dez catálogos e cinco termos adicionais](openpesados/axor_brasil.py) rodam na fila diária de marcas. No [CSV privado de buscas](https://openpesados.vercel.app/api/painel?csv=ampliacao_marcas), filtre pelo prefixo `marcas/axor-br/` para as vitrines e pelos cinco caminhos de `TERMOS` precedidos de `marcas/` para o NaPista. O portal pode alterar a ordem das palavras ao redirecionar. Conferimos o termo da página final. A loja GTS usa a chave da fonte MF Rural para evitar repetir um anúncio do mesmo portal. A coluna `axor_2545s` conta inclusões após a verificação da versão e a deduplicação. Um catálogo vazio precisa informar essa condição. Uma falha de leitura fica na coluna `erro`.

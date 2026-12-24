@@ -27,6 +27,7 @@
     {"source": "/painel", "destination": "/api/painel"}
   ],
   "crons": [
+    {"path": "/api/coleta_leiloes", "schedule": "2,17,32,47 * * * *"},
     {"path": "/api/coletas/municipios", "schedule": "0,10,20,30,40,50 20 * * *"},
     {"path": "/api/atualizar_iprf", "schedule": "45 10,13 * * *"},
     {"path": "/api/atualizar_renavam", "schedule": "15 9 * * *"},
