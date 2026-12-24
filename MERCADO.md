@@ -510,7 +510,7 @@ Os volumes por portal são cartões examinados nesta ampliação. A [frota do RE
 
 ## Compradores do VW 30.320 em BA, PE, MT e MA
 
-Em 24/12/2026, nenhum negócio divulgado permitia confirmar ao mesmo tempo a empresa, um lote de dez ou mais VW 30.320, a UF de destino e o ano de 2025 ou 2026. O [monitor regional](dados/monitor_regional.csv) separa oito organizações em investigação das [compras quantificadas](dados/compras_frotas.csv). Cada referência traz a fonte e o limite da evidência. A Vamos aparece em dois estados.
+Em 24/12/2026, nenhum negócio divulgado permitia confirmar ao mesmo tempo a empresa, um lote de dez ou mais VW 30.320, a UF de destino e o ano de 2025 ou 2026. Com a busca setorial, o [monitor regional](dados/monitor_regional.csv) separa 16 organizações em investigação das [compras quantificadas](dados/compras_frotas.csv). Cada referência traz a fonte e o limite da evidência. A Vamos aparece em dois estados.
 
 | UF | Dez/2024 | Dez/2025 | Out/2026 | Saldo em 2025 | Saldo em 2026 até outubro | Maior alta municipal em 2026 |
 |---|---:|---:|---:|---:|---:|---|
@@ -530,3 +530,23 @@ O [roteiro de 180 municípios](dados/vw30320_municipios.csv) inclui os municípi
 - **Maranhão.** A [Friobom](https://friobomdistribuidora.com.br/) cita mais de 140 caminhões em 2025 e unidades em Bacabal, Imperatriz e São Luís, sem discriminar o modelo. O [anúncio de locação da Mônaco](https://www.mfrural.com.br/detalhe/944239/caminhao-volkswagen-30-320-8x2-para-locacao) citava 30.320 no título e 26.320 na descrição indexada. O endereço retornou 404 na coleta. Ficou fora dos preços e das compras.
 
 A primeira leitura de 18 canais encontrou um sinal genérico de venda na Transoeste. Nenhum dos 130 cartões de leilão identificou uma oferta do modelo ligada às empresas pesquisadas. Os cartões podem se repetir entre sites. A base de dez anúncios do 30.320 também não trazia vínculo confirmado com esses frotistas. Veja o [funcionamento da rotina](NUVEM.md#canais-de-frotistas-do-vw-30320).
+
+## VW 30.320 em Mata de São João, Recife e Bacabal
+
+Em 24/12/2026, a pesquisa encontrou oito novas empresas para acompanhar. Somadas à Masterboi e à Friobom, são dez pistas. Nenhuma fonte confirmou compra do modelo nessas cidades em 2025 ou 2026.
+
+| Município | Dez/24 | Dez/25 | Out/26 | Maior saldo mensal em 2026 até outubro | Empresas acompanhadas |
+|---|---:|---:|---:|---|---:|
+| Mata de São João (BA) | 0 | 0 | 11 | +8 em agosto | 2 |
+| Recife (PE) | 4 | 7 | 22 | +4 em julho | 5 |
+| Bacabal (MA) | 16 | 22 | 31 | +5 em outubro | 3 |
+
+O [estoque municipal](dados/vw30320_municipios.csv) do [RENAVAM](https://dados.transportes.gov.br/dataset/registro-nacional-de-veiculos-automotores-renavam/resource/453f37c0-f01a-4193-b7ac-7b0c38901be7) orienta a busca por datas. Saldos incluem movimentações de registro. A coluna `segmento` do [monitor regional](dados/monitor_regional.csv) descreve a atividade pesquisada. A [relação com o município](dados/locais_frotas.csv) distingue matriz, filial, escritório, armazenagem e atendimento.
+
+- **Mata de São João.** O estoque passou de zero em julho para oito em agosto e onze em setembro. Dez dos onze veículos de outubro foram fabricados em 2026. A [Friato](https://friato.com.br/onde-comprar/ba/mata-de-sao-joao) identifica a TMC Distribuidora de Alimentos como representante que atende a cidade. Falta identificar quem realiza as entregas. A [Hiper Mata Gás](https://guiadotrc.com.br/transportadora/35507015000125) é uma pista cadastral de GLP.
+- **Recife.** Priorizar a [A&B](https://aebalimentosebebidas.com.br/sobre-nos/) e a [Petronac](https://petronac.com.br/servicos/entrega-nota-10/), que descrevem frotas próprias. A Petronac informa um [escritório central](https://petronac.com.br/contato/) na cidade. Na cadeia de frio, além da Masterboi, a [Deolog](https://deologtransportes.com.br/) indica filial e a [Rodar](https://www.rodarlog.com.br/armazenagem) cita armazenagem da Arfrio. A [frota refrigerada da Rodar](https://www.rodarlog.com.br/frota) não está discriminada por base.
+- **Bacabal.** A [Medeiros Distribuidora](https://www.medeirosdistribuidora.com.br/) informa matriz no município e 111 caminhões no conjunto da operação. Como na Friobom, é preciso confirmar o modelo e a alocação por unidade. A [G Lacerda & Cia](https://guiadotrc.com.br/transportadora/03387506000193) entra como pista de combustíveis.
+
+Hiper Mata Gás e G Lacerda têm referências públicas de registro de transportador e atividade secundária de produtos perigosos. Esses cadastros não comprovam a carga efetiva nem o porte da frota. As duas dependem das buscas compartilhadas.
+
+A [rotina diária](NUVEM.md#canais-de-frotistas-do-vw-30320) passou de 18 para 24 consultas específicas. As seis novas páginas não trouxeram anúncios ou notícias de compra do modelo na primeira leitura. A nova conferência dos canais compartilhados e dos filtros estaduais também não encontrou vínculo entre o 30.320 e essas empresas.

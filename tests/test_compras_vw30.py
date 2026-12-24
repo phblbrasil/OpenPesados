@@ -13,14 +13,102 @@ from openpesados.aplicacoes import modelos
 class ComprasVW30(unittest.TestCase):
     def test_pistas_fora_das_compras(self):
         pistas = [r for r in lotes.regionais() if r["modelo"] == redes.VW_30]
-        self.assertEqual(len({x["organizacao"] for x in pistas}), 8)
+        self.assertEqual(len({x["organizacao"] for x in pistas}), 16)
         self.assertEqual(set(v.UFS), {x["base_ou_operacao"] for x in pistas})
         refs = [r for r in lacunas.referencias(modelos()) if r["modelo"] == redes.VW_30]
         self.assertTrue(refs)
         self.assertFalse(any(r["compra"] or r["lote"] for r in refs))
         (rio,) = [r for r in refs if r["organizacao"] == "Grupo Rio Branco"]
         self.assertFalse(rio["codigo"])
-        self.assertEqual(len(v.CANAIS), 18)
+        self.assertEqual(len(v.CANAIS), 24)
+
+    def test_setores_e_municipios(self):
+        pistas = {
+            r["organizacao"]: r
+            for r in lotes.regionais()
+            if r["modelo"] == redes.VW_30 and r["segmento"]
+        }
+        self.assertEqual(
+            {r["segmento"] for r in pistas.values()},
+            {"alimentos", "frigorificado", "combustiveis"},
+        )
+        refs = [
+            r
+            for r in lacunas.referencias(modelos())
+            if r["modelo"] == redes.VW_30 and r["organizacao"] in pistas
+        ]
+        for codigo, n in (("2921005", 2), ("2611606", 5), ("2101202", 3)):
+            local = [r for r in refs if r["codigo"] == codigo]
+            self.assertEqual(len(local), n)
+            self.assertTrue(
+                all(
+                    r["relacao"] and r["fonte_local"] and not r["compra"] for r in local
+                )
+            )
+        self.assertEqual(
+            pistas["TMC Distribuidora de Alimentos"]["situacao"], "atendimento"
+        )
+        for canal, (empresa, _) in v.SETORIAIS.items():
+            self.assertIn(empresa, pistas)
+            self.assertEqual(c.CANAIS[canal].empresa, empresa)
+
+    def test_distribuidor_apenas_no_cartao_de_mata(self):
+        html = """<title>Onde comprar Friato em Mata de São João</title>
+        <article class="ocx-contact"><p class="ocx-contact__name">TMC Distribuidora de Alimentos</p>
+        Atende Mata de São João</article>
+        <article class="ocx-contact">Outro distribuidor vende frota de VW 30.320</article>"""
+        self.assertFalse(c.pesquisar("tmc_friato", lambda _: html))
+        for trecho in ("TMC", "Atende Mata de São João"):
+            with self.assertRaises(ValueError):
+                c.pesquisar("tmc_friato", lambda _, t=trecho: html.replace(t, "Outra"))
+
+    def test_setorial_separa_produtos_noticias_e_seminovos(self):
+        html = (
+            """<title>Medeiros Distribuidora</title>
+        <a href="/venda-direta">Venda direta de congelados</a>
+        <a href="/seminovos">Caminhões seminovos</a>
+        <p>Distribuidora recebe VW 30.320 8x2</p>
+        <p>Distribuidora recebe VW 31.320</p>"""
+            + "Alimentos " * 35
+        )
+        ler = Mock(return_value=html)
+        itens = c.pesquisar("medeiros_ma", ler)
+        self.assertEqual(
+            {(x.modelo, x.sinal, x.centavos) for x in itens.values()},
+            {(redes.VW_30, "outro", None), (v.REVISAR, v.SINAL, None)},
+        )
+        ler.assert_called_once()
+        with self.assertRaises(ValueError):
+            c.pesquisar("petronac_pe", ler)
+
+    def test_noticia_e_lote_nacionais_com_identidade(self):
+        rss = """<rss><channel><title>Transporta Brasil</title>
+          <item><title>Distribuidora Medeiros recebe VW 30.320</title></item>
+          <item><title>Empresa compra VW 30320</title><description>Leia também sobre a Petronac</description></item>
+          <item><title>Deolog Transportes e Petronac anunciam compra de VW 30-320</title></item>
+        </channel></rss>"""
+        html = """JE Leilões<div class="leilao-item-ajax">Hiper Mata Gás VW TRUCK E BUS/30.320</div>
+        <div class="leilao-item-ajax">G Lacerda e Cia Ltda VW 30.320 e VW 31.320</div>"""
+        db = historico.conectar(Path(":memory:"))
+        self.addCleanup(db.close)
+        visitas = [
+            (f, c.pesquisar(f, lambda _, s=s: s), None)
+            for f, s in (("transporta_brasil", rss), ("je_leiloes", html))
+        ]
+        c.salvar(db, "2026-12-24", visitas)
+        linhas = list(csv.DictReader(io.StringIO(c.relatorio(db, todos=True))))
+        pares = [
+            (r["empresa"], r["sinal"]) for r in linhas if r["modelo"] == redes.VW_30
+        ]
+        self.assertCountEqual(
+            pares,
+            [
+                ("Medeiros Distribuidora", "revisar_noticia_de_compra"),
+                ("Hiper Mata Gás", "revisar_lote_empresa"),
+                (lotes.NACIONAL, "revisar_noticia_de_compra"),
+                (lotes.NACIONAL, "revisar_noticia_de_compra"),
+            ],
+        )
 
     def test_conferencia_municipal(self):
         with Path("dados/vw30320_municipios.csv").open(encoding="utf-8") as f:

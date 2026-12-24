@@ -23,12 +23,27 @@ LEILOES = {
     )
     for uf in UFS
 }
+SETORIAIS = {
+    "tmc_friato": (
+        "TMC Distribuidora de Alimentos",
+        "https://friato.com.br/onde-comprar/ba/mata-de-sao-joao",
+    ),
+    "aeb_recife": ("A&B Alimentos e Bebidas", "https://aebalimentosebebidas.com.br/"),
+    "deolog_pe": ("Deolog Transportes", "https://deologtransportes.com.br/"),
+    "rodar_frota": ("Rodar Rodoviário Arfrio", "https://www.rodarlog.com.br/frota"),
+    "petronac_pe": ("Petronac Combustíveis", "https://petronac.com.br/"),
+    "medeiros_ma": (
+        "Medeiros Distribuidora",
+        "https://www.medeirosdistribuidora.com.br/",
+    ),
+}
 CANAIS = {
     **{k: (lotes.NACIONAL, u) for k, (_, u) in LEILOES.items()},
     **{
         k: ("Vamos Seminovos", vw30.CONSULTAS["vamos"][vw30.PREFIXO + c])
         for k, c in PATIOS.items()
     },
+    **SETORIAIS,
     "rio_branco_blog": ("Grupo Rio Branco", "https://gruporiobranco.com/blog/"),
     "rio_branco_frota": (
         "Grupo Rio Branco",
@@ -45,12 +60,6 @@ VENDA = re.compile(
 )
 SINAL = "possivel_desmobilizacao"
 REVISAR = "Revisar página"
-
-
-def modelo(s):
-    return lotes.padroes()[redes.VW_30].search(s) and not re.search(
-        r"\b(?:(?:26|31) ?320|30 ?280|30 ?330)\b", s
-    )
 
 
 def cartoes(fonte, abrir):
@@ -86,7 +95,7 @@ def leiloes(fonte, abrir):
     for a in cartoes(fonte, abrir):
         s = normalizar(texto(a))
         orgs = [n for n in nomes if lotes.empresas()[n].search(s)]
-        vw = modelo(s)
+        vw = lotes.vw30320(s)
         if not vw and not orgs:
             continue
         empresa = lotes.chave(orgs[0]) if len(orgs) == 1 else "sem"
@@ -127,14 +136,36 @@ def institucional(fonte, p):
         for a in noticias:
             yield a["href"], normalizar(texto(a))
         return
+    if fonte == "tmc_friato":
+        # A Friato também divulga outros distribuidores. Só ler o cartão local.
+        nome = normalizar(CANAIS[fonte][0])
+        cartoes = [
+            x
+            for x in p.select("article.ocx-contact")
+            if x.select_one(".ocx-contact__name")
+            and normalizar(texto(x.select_one(".ocx-contact__name"))) == nome
+            and "atende mata de sao joao" in normalizar(texto(x))
+        ]
+        conferir(
+            len(cartoes) == 1
+            and "friato em mata de sao joao" in normalizar(texto(p.title))
+        )
+        # Identificador fixo para não usar os contatos do representante.
+        yield fonte, normalizar(texto(cartoes[0]))
+        return
     identidade = {
         "friobom_ma": "friobom",
         "rio_branco_frota": "grupo rio branco",
         "transoeste_mt": "transoeste logistica",
         "monaco_rede": "monaco diesel",
-    }[fonte]
+    }.get(fonte, normalizar(CANAIS[fonte][0]))
+    # A Deolog não publica <title>. Validar a apresentação e a filial.
+    cabecalho = p.title
+    if fonte == "deolog_pe":
+        cabecalho = p.select_one("p.hero-subtitle")
+        conferir("filial recife pe" in normalizar(texto(p)))
     conferir(
-        identidade in normalizar(texto(p.title))
+        identidade in normalizar(texto(cabecalho))
         and len(texto(p)) > 300
         and p.select_one("a[href]")
     )
@@ -150,7 +181,7 @@ def institucional(fonte, p):
             yield rota, normalizar(texto(a) + " " + rota)
     for bloco in p.select("article, h2, h3, p"):
         s = normalizar(texto(bloco))
-        if lotes.VEICULO.search(s) or modelo(s):
+        if lotes.VEICULO.search(s) or lotes.vw30320(s):
             yield s, s
 
 
@@ -163,7 +194,21 @@ def sinais(fonte, abrir):
         yield from lm(p)
         return
     for ident, s in institucional(fonte, p):
-        if VENDA.search(s) or lotes.ALIENACAO.search(s):
-            yield lotes.chave(ident), redes.VW_30 if modelo(s) else REVISAR, SINAL, None
-        elif modelo(s) and lotes.COMPRA.search(s):
+        # Termos como "usados" e "venda direta" também descrevem alimentos e insumos.
+        venda = VENDA.search(s) and (
+            fonte not in SETORIAIS
+            or lotes.VEICULO.search(s)
+            or lotes.vw30320(s)
+            or re.search(
+                r"\b(?:seminovos?|desmobiliza\w*|leilao|leiloes|veiculos?|ativos)\b", s
+            )
+        )
+        if venda or lotes.ALIENACAO.search(s):
+            yield (
+                lotes.chave(ident),
+                redes.VW_30 if lotes.vw30320(s) else REVISAR,
+                SINAL,
+                None,
+            )
+        elif lotes.vw30320(s) and lotes.COMPRA.search(s):
             yield lotes.chave(ident), redes.VW_30, "outro", None

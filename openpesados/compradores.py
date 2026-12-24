@@ -831,7 +831,7 @@ def relatorio(db, dia=None, marcador="?", *, todos=False):
                     if item.sinal == "possivel_desmobilizacao":
                         linha = data, item.modelo, fonte, ultima
                         campos = codigo, None, item.sinal, None, None
-                    elif codigo.startswith("e-"):
+                    elif codigo.startswith(("e-", "n-", "v-")):
                         empresa = next(
                             (
                                 n
@@ -841,7 +841,12 @@ def relatorio(db, dia=None, marcador="?", *, todos=False):
                             lotes.NACIONAL,
                         )
                         linha = data, empresa, fonte, ultima
-                        campos = codigo, item.modelo, "revisar_entrega", None, None
+                        rotulo = {
+                            "e": "revisar_entrega",
+                            "n": "revisar_noticia_de_compra",
+                            "v": "revisar_lote_empresa",
+                        }[codigo[0]]
+                        campos = codigo, item.modelo, rotulo, None, None
                     elif codigo.startswith("l-"):
                         campos = (
                             codigo,

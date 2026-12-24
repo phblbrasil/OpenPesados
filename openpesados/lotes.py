@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
 
-from . import aplicacoes
+from . import aplicacoes, redes
 from .descricoes import conferir
 from .fontes_axor import texto
 from .uso import normalizar
@@ -229,6 +229,11 @@ NACIONAL = "Busca nacional"
 
 # Nomes completos e variações comerciais. Uma menção só abre revisão.
 ALIAS = {
+    "Medeiros Distribuidora": ("distribuidora medeiros", "medeiros frios e congelados"),
+    "G Lacerda & Cia Ltda": ("g lacerda e cia ltda",),
+    "Rodar Rodoviário Arfrio": ("rodar arfrio", "rodoviario arfrio"),
+    "A&B Alimentos e Bebidas": ("a e b alimentos e bebidas",),
+    "Petronac Combustíveis": ("petronac", "tdc distribuidora de combustiveis"),
     "Grupo Rio Branco": ("rio branco energias",),
     "Transbahia Transportes": ("transbahia",),
     "Friobom Distribuidora": ("friobom", "friobom transportes"),
@@ -375,6 +380,8 @@ def padroes():
                 else "constellation"
             )
             padrao = rf"(?:{familia}|(?:vw|volkswagen)(?: {familia})?) {codigo[1]} ?{codigo[2]}"
+            if modelo == redes.VW_30:
+                padrao = rf"(?:{padrao}|vw truck (?:e )?bus 30 ?320)"
         elif marca == "SCANIA":
             codigo = re.search(r"\d+", versao)[0]
             padrao = rf"(?:r ?{codigo}|{codigo} r)"
@@ -518,6 +525,12 @@ def artigo(fonte, bloco):
     return base
 
 
+def vw30320(s):
+    return padroes()[redes.VW_30].search(s) and not re.search(
+        r"\b(?:(?:26|31) ?320|30 ?280|30 ?330)\b", s
+    )
+
+
 def publicacoes(fonte, p):
     """Analisar por notícia ou lote, sem juntar trechos de vendedores diferentes."""
     _, seletor, identidade = PUBLICACOES[fonte]
@@ -566,7 +579,29 @@ def publicacoes(fonte, p):
                         pagina,
                     )
             continue
+        # Um único nome e uma única versão. Em feeds, exigir ambos no título
+        # para não atribuir ao comprador outra notícia sugerida no resumo.
+        associar = (
+            modelos == [redes.VW_30]
+            and len(nomes) == 1
+            and vw30320(s)
+            and any(
+                r["organizacao"] == nomes[0] and r["modelo"] == redes.VW_30
+                for r in regionais()
+            )
+        )
+        manchete = normalizar(texto(titulo)) if feed else s
+        if associar and feed:
+            associar = vw30320(manchete) and empresas()[nomes[0]].search(manchete)
         if leilao or ALIENACAO.search(s):
+            if associar and (leilao or ALIENACAO.search(manchete)):
+                yield (
+                    "v-" + chave(nomes[0]) + "-" + identificador,
+                    redes.VW_30,
+                    "outro",
+                    pagina,
+                )
+                continue
             for empresa in nomes:
                 yield (
                     chave(empresa) + "-" + identificador,
@@ -584,6 +619,14 @@ def publicacoes(fonte, p):
                             pagina,
                         )
         if not leilao and COMPRA.search(s):
+            if associar and COMPRA.search(manchete):
+                yield (
+                    "n-" + chave(nomes[0]) + "-" + identificador,
+                    redes.VW_30,
+                    "outro",
+                    pagina,
+                )
+                continue
             for modelo in modelos:
                 yield (
                     "p-" + identificador + "-" + chave(modelo),
