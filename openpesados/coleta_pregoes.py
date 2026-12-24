@@ -9,7 +9,7 @@ from urllib.error import HTTPError
 
 from . import arquivos_leiloes as a
 from . import pregoes as p
-from .chromium import navegador
+from .chromium import DRIVER, navegador
 from .descricoes import ler_ficha, verificar_acesso
 from .historico import FUSO
 from .postgres import transacao
@@ -25,7 +25,7 @@ ACESSO = {
 @contextmanager
 def pagina(url):
     verificar_acesso(url)
-    with navegador(empacotado=url.startswith(p.FREITAS)) as b:
+    with navegador(empacotado=url.startswith(p.FREITAS) and DRIVER.is_file()) as b:
         from playwright.sync_api import Error
 
         try:

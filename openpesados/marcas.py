@@ -29,10 +29,11 @@ from .amostragem import linhas_dia
 from .chromium import navegador
 from .descricoes import ler_ficha
 from .fontes import verificar_acesso
-from .ranking import ranking
+from .ranking import EXPANSAO, segmentos_mercado
 
 MODELOS = frozenset(
     {
+        *EXPANSAO,
         ofertas.AXOR,
         "M.BENZ/ACCELO 1117",
         "M.BENZ/ATEGO 3033",
@@ -90,6 +91,8 @@ FILTROS["pesados/mercedes-benz-atego-1719"] = "pesados mercedes benz atego 1719"
 CONSTELLATION = (
     "VW TRUCK E BUS/17.210",
     redes.VW,
+    "VW TRUCK E BUS/31.320",
+    "VW TRUCK E BUS/30.320",
     complementares.CONSTELLATION,
     "VW TRUCK E BUS/26.260",
     "VW TRUCK E BUS/26.320",
@@ -102,7 +105,7 @@ VOLKSWAGEN = (
 )
 COMPLEMENTOS = {
     "pesados/mercedes-benz-axor-2545-6x2": (ofertas.AXOR,),
-    "pesados/mercedes-benz-accelo": (redes.ACCELO,),
+    "pesados/mercedes-benz-accelo": (redes.ACCELO, "M.BENZ/ACCELO 817"),
     "1117/mercedes-benz": (redes.ACCELO,),
     "volkswagen/constellation-18-260": (redes.VW,),
     "pesados/2025/mercedes-benz": tuple(m for m in MODELOS if m.startswith("M.BENZ/")),
@@ -111,6 +114,14 @@ COMPLEMENTOS = {
     "pesados/sp/mercedes-benz-axor": (ofertas.AXOR, complementares.AXOR),
     "go/volkswagen": VOLKSWAGEN,
     "pr/volkswagen": VOLKSWAGEN,
+    **{
+        f"scania/r{sep}{pot}": (f"SCANIA/R {pot}",)
+        for pot in (420, 450, 540)
+        for sep in ("", "-")
+    },
+    "volkswagen/31-320": ("VW TRUCK E BUS/31.320",),
+    "volkswagen/30-320": ("VW TRUCK E BUS/30.320",),
+    "pesados/mercedes-benz-accelo-817": ("M.BENZ/ACCELO 817",),
     "scania/r-460": ("SCANIA/R 460",),
     "scania/r-560": ("SCANIA/R560",),
     "scania/2024": ("SCANIA/R 460", "SCANIA/R560"),
@@ -287,17 +298,34 @@ def pesquisar(
     return visita
 
 
+def expansao():
+    return {
+        "napista": {
+            "marcas/" + rota: CONSULTAS["napista"]["marcas/" + rota]
+            for rota, alvos in COMPLEMENTOS.items()
+            if len(alvos) == 1 and alvos[0] in EXPANSAO
+        }
+    }
+
+
 def coletar(
-    feitas, ler=ler_publica, render=estoque_dinamico, janela=JANELA, *, existentes=()
+    feitas,
+    ler=ler_publica,
+    render=estoque_dinamico,
+    janela=JANELA,
+    *,
+    existentes=(),
+    plano=None,
 ):
     limite = monotonic() + janela
+    plano = CONSULTAS if plano is None else plano
     prontas = {(f, b) for f, b, e in feitas if e is None}
     bloqueadas = {f for f, _, e in feitas if e == "AcessoRestrito"}
 
     def consultar(fonte):
         visitas = []
         vistos = set(existentes) if fonte == "napista" else set()
-        for busca in CONSULTAS[fonte]:
+        for busca in plano[fonte]:
             if monotonic() >= limite:
                 break
             if (fonte, busca) in prontas:
@@ -336,8 +364,8 @@ def coletar(
         return visitas
 
     # Requisições em série por domínio. Os catálogos diretos precedem o marketplace.
-    with ThreadPoolExecutor(len(CONSULTAS)) as pool:
-        grupos = pool.map(consultar, [f for f in CONSULTAS if f not in bloqueadas])
+    with ThreadPoolExecutor(len(plano)) as pool:
+        grupos = pool.map(consultar, [f for f in plano if f not in bloqueadas])
         return [v for grupo in grupos for v in grupo]
 
 
@@ -364,8 +392,7 @@ def salvar(db, dia, visitas, marcador="?"):
         {"fonte": f, "codigo": c, "modelo": m, "ano_informado": ano, "km": km}
         for f, c, m, ano, km in anteriores
     )
-    segmentos = {r["modelo"]: r["segmento"] for r in ranking()}
-    segmentos.update(dict.fromkeys(complementares.MODELOS, "Pesado"))
+    segmentos = dict.fromkeys(complementares.MODELOS, "Pesado") | segmentos_mercado()
     prontas = {
         (f, b) for f, b, erro in regional.anteriores(db, dia, marcador) if erro is None
     }
@@ -444,7 +471,7 @@ def salvar(db, dia, visitas, marcador="?"):
     return resultado
 
 
-def nuvem(dia, janela=JANELA):
+def nuvem(dia, janela=JANELA, *, somente_expansao=False):
     from .postgres import transacao
 
     with transacao() as db:
@@ -454,7 +481,8 @@ def nuvem(dia, janela=JANELA):
             "UNION ALL SELECT fonte,codigo FROM scania_regionais WHERE dia=%s AND fonte='napista'",
             (dia, dia),
         ).fetchall()
-    visitas = coletar(feitas, janela=janela, existentes=existentes)
+    opcoes = {"plano": expansao()} if somente_expansao else {}
+    visitas = coletar(feitas, janela=janela, existentes=existentes, **opcoes)
     if not visitas:
         return {}
     with transacao() as db:

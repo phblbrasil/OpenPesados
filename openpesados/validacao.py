@@ -271,7 +271,7 @@ def pendentes(db):
     ):
         raise ValueError("Série IPRF incompleta")
     modelos = rows[0][2]
-    if len(modelos) != 23 or any(
+    if len(modelos) != 29 or any(
         x[2] != modelos or (x[0] >= CORTE and x[1]) for x in rows
     ):
         raise ValueError("Revisar série ou competência repetida")

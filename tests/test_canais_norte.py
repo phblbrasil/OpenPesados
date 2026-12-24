@@ -24,7 +24,7 @@ def ler_fonte(fonte, base, fichas):
     return marcas.pesquisar(fonte, chave, set(), ler, ler)
 
 
-def anuncio(nome="SCANIA R450", quilometragem="125000", cidade="Mossoró"):
+def anuncio(nome="SCANIA R440", quilometragem="125000", cidade="Mossoró"):
     base = next(iter(norte.CONSULTAS["daniel_rn"].values()))
     url = "https://www.danielcaminhoes.com.br/15/DetalhesVeiculo.aspx?&veiculo=880"
     topo = f'<h1 class="search__params">Localizado 1 veículo</h1><a href="{base}&amp;marca=24">SCANIA 1</a>'
@@ -77,6 +77,12 @@ class Canais(unittest.TestCase):
                 "VW 18.260",
                 "Scania R460 A 6x2",
                 "Scania R560 A 6x4",
+                "Scania R420",
+                "Scania R450",
+                "Scania R540",
+                "VW 31.320",
+                "VW 30.320",
+                "Mercedes Benz Accelo 817",
             ],
             norte.PRINCIPAIS,
             strict=True,
@@ -256,7 +262,7 @@ class Canais(unittest.TestCase):
         self.assertEqual(marcas.salvar(db, DIA, [v]), {})
         self.assertEqual(
             db.execute("SELECT modelo,km,situacao_km FROM scania_regionais").fetchone(),
-            ("SCANIA/R 450", 900, "revisar"),
+            ("SCANIA/R 440", 900, "revisar"),
         )
         self.assertEqual(
             db.execute("SELECT count(*) FROM amostra_vinculos").fetchone(), (1,)

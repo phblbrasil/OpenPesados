@@ -18,7 +18,7 @@ from .serie_renavam import geografia
 
 RAIZ = Path(__file__).resolve().parents[1]
 PASTA = RAIZ / ".local" / "lacunas"
-TOTAL = "Todos os 23 modelos"
+TOTAL = "Todos os 29 modelos"
 FORA = {
     "tipo_divergente",
     "modelo_divergente",
@@ -125,7 +125,7 @@ def obter(db):
             (meses,),
         )
     }
-    if len(edicoes) != 4 or len(modelos) != 23:
+    if len(edicoes) != 4 or len(modelos) != 29:
         raise ValueError("Série incompleta")
     if len({v[1] for v in edicoes.values()}) != len(edicoes):
         raise ValueError("Revisar edição repetida")

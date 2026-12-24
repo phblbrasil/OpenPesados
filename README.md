@@ -5,7 +5,7 @@
 
 [Conheça o projeto](https://openpesados.pedrobrasil.com.br/) · [Abra o painel público](https://openpesados.pedrobrasil.com.br/painel) · [Consulte as fontes](https://openpesados.pedrobrasil.com.br/#fontes) · [Como contribuir](#como-contribuir)
 
-O OpenPesados é uma pesquisa independente e colaborativa sobre o mercado brasileiro de caminhões usados. Comparamos anúncios de **23 modelos** com dados de frota para estudar preços pedidos, diferenças regionais e sinais de renovação.
+O OpenPesados é uma pesquisa independente e colaborativa sobre o mercado brasileiro de caminhões usados. Comparamos anúncios de **29 modelos** com dados de frota para estudar preços pedidos, diferenças regionais e sinais de renovação.
 
 **O preço anunciado é uma oferta do vendedor.** O valor final da negociação pode ser diferente. O projeto ainda não produz uma tabela de preços de venda nem uma avaliação individual de veículos.
 
@@ -81,13 +81,15 @@ Abra [a home local](http://127.0.0.1:8000/). Os links para o painel nessa versã
 
 Os resultados abaixo registram as datas de cada levantamento. Para consultar a coleta mais recente, use o painel.
 
-A [consulta de frota](https://openpesados.pedrobrasil.com.br/#frota) permite explorar os 23 modelos por região, UF, tração e ano de fabricação. O [CSV do Renavam agregado](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/frota_mercado.csv) soma 395.892 veículos mapeados em outubro de 2026. Para gerar a home estática com os agregados publicados, execute `python -m openpesados.home` e abra `.local/home/index.html`.
+A [consulta de frota](https://openpesados.pedrobrasil.com.br/#frota) permite explorar os 29 modelos por região, UF, tração e ano de fabricação. O [CSV do Renavam agregado](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/frota_mercado.csv) soma 468.147 veículos mapeados em outubro de 2026. Para gerar a home estática com os agregados publicados, execute `python -m openpesados.home` e abra `.local/home/index.html`.
 
 A [pesquisa sobre o Axor 3344 S 6x4](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/AXOR.md) registra 21 anúncios adicionais em sete fontes. A primeira curva explora a associação entre preço pedido, idade, quilometragem e região em uma única rede. A [metodologia](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/MERCADO.md) explica as restrições e os critérios de seleção.
 
-### Mercado e estatísticas de 23 modelos
+### Mercado e estatísticas de 29 modelos
 
-O painel combina os vinte modelos selecionados por emplacamentos com o Axor 3344 S, o Volkswagen 25.420 e o Meteor 29.520. Em 21/12/2026 foram verificadas 200 fichas adicionais, com **189 anúncios confirmados em 12 UFs**. Consulte os [critérios de análise](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/MERCADO.md), a [triagem dos três modelos](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/cobertura_complementares.csv) e a [série mensal de novos](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/serie_top20.csv).
+O painel mantém o Top 20 por emplacamentos e acompanha nove modelos adicionais de usados. Em 24/12/2026, somamos os Scania R 420, R 450 e R 540, o Mercedes-Benz Accelo 817 e os Volkswagen 30.320 e 31.320 ao Axor 3344 S, ao Volkswagen 25.420 e ao Meteor 29.520. Os seis adicionam 72.255 veículos ao [RENAVAM de outubro](RENAVAM.md). A [validação do IPRF](IPRF_V3.md) e a [coleta de leilões](LEILOES.md) usam o mesmo catálogo.
+
+No recorte anterior, em 21/12/2026 foram verificadas 200 fichas adicionais, com **189 anúncios confirmados em 12 UFs**. Consulte os [critérios de análise](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/MERCADO.md), a [triagem dos três modelos](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/cobertura_complementares.csv) e a [série mensal de novos](https://github.com/phblbrasil/OpenPesados/blob/codex/home-axor/dados/serie_top20.csv).
 
 ### Estoque de frotistas
 

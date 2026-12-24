@@ -13,7 +13,7 @@ from . import axor2545
 from .analise import REGIOES
 from .marketplaces import texto
 from .normalizacao import preco_brl, tracao
-from .ranking import ranking
+from .ranking import segmentos_mercado
 
 UNIDAS = "https://seminovospesados.unidas.com.br/estoque"
 VAMOS = "https://vamos.com.br/seminovos-vamos"
@@ -56,7 +56,7 @@ def identificar(marca, titulo, segmentos):
         codigos = {
             f"{a} {b}{s}"
             for a, b, s in re.findall(
-                r"\b(ATEGO|ACCELO|AXOR|ATRON|ACTROS)[ -]*(\d{4})(?:[ -]*(S)\b)?\b",
+                r"\b(ATEGO|ACCELO|AXOR|ATRON|ACTROS)[ -]*(\d{4}|817)(?:[ -]*(S)\b)?\b",
                 texto,
             )
         }
@@ -417,7 +417,7 @@ def coletar(fonte, ler):
         len({r[k] for r in itens}) != len(itens) for k in ("codigo", "url")
     ):
         raise ValueError("Paginação vazia ou anúncio repetido no estoque")
-    segmentos = {r["modelo"]: r["segmento"] for r in ranking()}
+    segmentos = segmentos_mercado()
     for r in itens:
         conferir(r, segmentos, ler, parser)
     marcar_repeticoes(itens)

@@ -1,4 +1,4 @@
-"""Busca diária dos 23 modelos em estoques de transportadoras, por setor."""
+"""Busca diária dos 29 modelos em estoques de transportadoras, por setor."""
 
 import csv
 import io
@@ -15,7 +15,7 @@ from bs4 import BeautifulSoup
 from . import aplicacoes, norte_nordeste, regional, setores
 from .amostragem import linhas_dia
 from .descricoes import ler_ficha, validar_url
-from .ranking import ranking
+from .ranking import segmentos_mercado
 
 BUSCA = "setores/23"
 
@@ -98,7 +98,7 @@ def salvar(db, dia, visitas, marcador="?"):
     ofertas = list(linhas_dia(db, dia, marcador))
     if not ofertas:
         raise ValueError("Execute a coleta diária antes das desmobilizações")
-    segmentos = {r["modelo"]: r["segmento"] for r in ranking()}
+    segmentos = segmentos_mercado()
     resultado = {}
     paginas = {}
     for visita in visitas:

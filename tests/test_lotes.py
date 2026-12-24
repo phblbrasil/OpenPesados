@@ -15,7 +15,7 @@ def linhas(s):
 class Mapa(unittest.TestCase):
     def test_cadastro(self):
         registros = lotes.registros()
-        self.assertEqual(len(lotes.padroes()), 23)
+        self.assertEqual(len(lotes.padroes()), 29)
         self.assertEqual(
             ({v.empresa for v in compradores.CANAIS.values()} - {lotes.NACIONAL})
             | {

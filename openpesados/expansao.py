@@ -1,0 +1,35 @@
+"""Reserva da estação para o catálogo ampliado. Mesmas chaves de visita da nuvem."""
+
+from datetime import datetime
+
+from .historico import FUSO
+
+
+def diaria(dia):
+    from . import iprf, iprf_v3, marcas
+
+    # Os ZIPs são baixados pelo timer do RENAVAM. Os pesos ficam congelados.
+    print(iprf.nuvem(dia), flush=True)
+    print(marcas.nuvem(dia, janela=600, somente_expansao=True), flush=True)
+    print(iprf_v3.rotina_mercado(dia), flush=True)
+
+
+def leiloes():
+    from . import arquivos_leiloes, coleta_pregoes, historico_leiloes
+
+    for coleta in (historico_leiloes, arquivos_leiloes, coleta_pregoes):
+        print(coleta.__name__, coleta.nuvem(), flush=True)
+
+
+if __name__ == "__main__":
+    import argparse
+
+    from dotenv import load_dotenv
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("rotina", choices=["diaria", "leiloes"])
+    load_dotenv(".env.local", interpolate=False)
+    if parser.parse_args().rotina == "diaria":
+        diaria(datetime.now(FUSO).date().isoformat())
+    else:
+        leiloes()

@@ -11,7 +11,7 @@ from bs4 import BeautifulSoup
 
 from . import historico_leiloes as h
 from . import leiloes as l
-from .chromium import navegador
+from .chromium import DRIVER, navegador
 from .descricoes import ler_ficha, verificar_acesso
 from .historico import FUSO
 from .postgres import transacao
@@ -96,7 +96,7 @@ def agenda(fonte, abrir, hoje):
 
 def renderizar(url):
     verificar_acesso(url)
-    with navegador(empacotado=True) as browser:
+    with navegador(empacotado=DRIVER.is_file()) as browser:
         from playwright.sync_api import Error
 
         try:

@@ -18,7 +18,7 @@ from .fontes_axor import texto, valor
 from .geografia import REGIOES
 from .normalizacao import tracao
 from .portais_regionais import identificar
-from .ranking import ranking
+from .ranking import segmentos_mercado
 from .vitrines import CAVALO, INDEFINIDO, RIGIDO
 
 QT = "https://querotruck.com.br/"
@@ -51,9 +51,15 @@ TERMOS = (
     "18-260",
     "3033",
     "Axor",
+    "R 420",
+    "R 450",
+    "R 540",
+    "31-320",
+    "30-320",
+    "Accelo 817",
 )
 ALVO = re.compile(
-    r"FH|VM|XF|11[-.]?180|17[-.]?210|26[-.]?(260|320)|25[-.]?420|29[-.]?520|9[-.]?180|18[-.]?260|ATEGO|ACCELO|AXOR|R[ -]?(460|560)|METEOR|3344|2545|1719|3033|2429|1117",
+    r"FH|VM|XF|11[-.]?180|17[-.]?210|26[-.]?(260|320)|25[-.]?420|29[-.]?520|9[-.]?180|18[-.]?260|ATEGO|ACCELO|AXOR|R[ -]?(420|450|460|540|560)|3[01][-.]?320|817|METEOR|3344|2545|1719|3033|2429|1117",
     re.IGNORECASE,
 )
 
@@ -86,7 +92,7 @@ def modelo_qt(titulo, descricao):
         familias = re.findall(r"\b(ATEGO|ACCELO|AXOR)\b", marca)
         numeros = set(
             re.findall(
-                r"\b(?:ATEGO|ACCELO|AXOR)[ -]*(\d{4}(?: ?S\b)?)", descricao.upper()
+                r"\b(?:ATEGO|ACCELO|AXOR)[ -]*(\d{4}|817(?: ?S\b)?)", descricao.upper()
             )
         )
         if len(familias) == 1 and len(numeros) == 1:
@@ -537,7 +543,7 @@ def importar(db, dia, coletas, marcador="?"):
     if not ofertas:
         raise ValueError("Execute a coleta diária antes da ampliação regional")
     feitas = {(f, b) for f, b, e in regional.anteriores(db, dia, marcador) if not e}
-    segmentos = {r["modelo"]: r["segmento"] for r in ranking()}
+    segmentos = segmentos_mercado()
     catalogo = {m for m, _ in base_frota()}
     resultado = {}
     for fonte, busca, n, itens in coletas:

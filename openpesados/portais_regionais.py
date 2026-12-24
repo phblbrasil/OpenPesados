@@ -70,10 +70,10 @@ def identificar(titulo):
         return f"VOLVO/{m[1]} {m[2]}"
     if m := re.match(r"DAF XF (?:FTT |FTS )?(480|530)\b", s):
         return "DAF/XF " + m[1]
-    if m := re.match(r"SCANIA R ?(460|560)\b", s):
-        return "SCANIA/R560" if m[1] == "560" else "SCANIA/R 460"
+    if m := re.match(r"SCANIA R[ -]?(420|450|460|540|560)\b", s):
+        return "SCANIA/R560" if m[1] == "560" else "SCANIA/R " + m[1]
     if m := re.match(
-        r"VOLKSWAGEN (?:DELIVERY |CONSTELLATION )?(11\.180|9\.180|17\.210|18\.260|26\.260|26\.320|25\.420|29\.520)\b",
+        r"VOLKSWAGEN (?:DELIVERY |CONSTELLATION )?(11\.180|9\.180|17\.210|18\.260|26\.260|26\.320|30\.320|31\.320|25\.420|29\.520)\b",
         s,
     ):
         if m[1] == "29.520":
@@ -82,7 +82,7 @@ def identificar(titulo):
             return "VW TRUCK E BUS/" + m[1]
     if s.startswith("MERCEDES-BENZ "):
         for familia, numeros in (
-            ("ACCELO", ("1117",)),
+            ("ACCELO", ("1117", "817")),
             ("ATEGO", ("1719", "2429", "3033")),
             ("AXOR", ("3344S",)),
         ):

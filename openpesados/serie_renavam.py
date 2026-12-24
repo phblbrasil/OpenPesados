@@ -235,7 +235,7 @@ def exportar(pasta=PASTA):
                                 p.name,
                                 e.modelos[i],
                                 n,
-                                grupos.get(("NI", "", "Sem Informação"), [0] * 23)[i],
+                                grupos.get(("NI", "", "Sem Informação"), [0] * len(e.modelos))[i],
                             )
                         )
                 elif nome:

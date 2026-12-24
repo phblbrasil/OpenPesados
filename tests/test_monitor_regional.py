@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 from openpesados import compradores, historico, lotes, servidor
+from openpesados.ranking import EXPANSAO
 
 
 def ler(relatorio):
@@ -16,8 +17,8 @@ class MonitorRegional(unittest.TestCase):
         pistas = ler(servidor.relatorio(None, "monitor_regional"))
         mapa = ler(lotes.mapa())
         lacunas = {x["modelo"] for x in mapa if not x["total_mapeado"]}
-        self.assertEqual(len(lacunas), 9)
-        self.assertEqual(lacunas, {x["modelo"] for x in pistas})
+        self.assertEqual(len(lacunas), 15)
+        self.assertEqual(lacunas, {x["modelo"] for x in pistas} | set(EXPANSAO))
         self.assertEqual(sum(int(x["total_mapeado"] or 0) for x in mapa), 1166)
         for r in pistas:
             self.assertTrue(r["fonte"].startswith("https://"))

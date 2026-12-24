@@ -60,14 +60,14 @@ class Serie(unittest.TestCase):
             with ZipFile(p, "w") as z:
                 z.writestr("dados.txt", "\n".join(linhas))
             e = r.processar("2026-10", "origem", p)
-            self.assertEqual(len(e.modelos), 23)
+            self.assertEqual(len(e.modelos), 29)
             self.assertEqual(sum(e.locais["AM", "MANAUS"]), 5)
-            self.assertEqual(sum(e.locais["GO", "RIO VERDE"]), 0)
+            self.assertEqual(sum(e.locais["GO", "RIO VERDE"]), 2)
             self.assertEqual(e.resumo()["sem_uf"], 1)
-            self.assertEqual(e.resumo()["frota"], 6)
+            self.assertEqual(e.resumo()["frota"], 8)
             self.assertEqual(
                 len(list(csv.reader(io.StringIO(gzip.decompress(e.detalhe).decode())))),
-                4,
+                5,
             )
             r.validar(e)
             r.gravar(e, base)

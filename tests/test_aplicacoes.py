@@ -191,7 +191,7 @@ class Historico(unittest.TestCase):
         )
         for dia in (None, ANTERIOR, DIA):
             resumo = list(csv.DictReader(io.StringIO(app.relatorio(db, dia))))
-            self.assertEqual(len(resumo), 23)
+            self.assertEqual(len(resumo), 29)
             self.assertEqual(sum(int(x["anuncios"]) for x in resumo), 1)
             linha = next(x for x in resumo if x["modelo"] == para.XF)
             self.assertEqual(linha["declarada - " + uso.MINERACAO], "1")

@@ -36,14 +36,14 @@ MESES = [
 ]
 NOME = "i_frota_por_uf_municipio_marca_e_modelo_ano_"
 RAIZ = Path(__file__).resolve().parents[1]
-PASTA = RAIZ / ".local" / "renavam"
+CACHE = RAIZ / ".local" / "renavam"
+PASTA = CACHE.parent / "renavam29"
 CAMPOS = ("mes", "uf", "municipio", "modelo", "tracao", "ano_fabricacao", "frota")
 
 
 def catalogo():
-    modelos = frota.mercado(frota.catalogo())
-    recorte = {r: v for r, v in modelos.items() if v[0] != "SCANIA/R420"}
-    if len({m for m, t in recorte.values()}) != 23:
+    recorte = frota.mercado(frota.catalogo())
+    if len({m for m, t in recorte.values()}) != 29:
         raise ValueError("Catálogo de Mercado divergente")
     return recorte
 
@@ -268,8 +268,8 @@ def publicar(edicao):
             for _, uf, cidade, q in consolidar(edicao)
         ]
         db.execute(
-            """INSERT INTO renavam_locais (mes,uf,municipio,quantidades)
-                      SELECT %s,uf,municipio,quantidades FROM jsonb_to_recordset(%s::jsonb)
+            """INSERT INTO renavam_vetores (mes,uf,municipio,quantidades)
+                      SELECT %s,uf,municipio,array_replace(quantidades,0,NULL::integer) FROM jsonb_to_recordset(%s::jsonb)
                       AS registro(uf text,municipio text,quantidades integer[])""",
             (edicao.mes, json.dumps(linhas, separators=(",", ":"))),
         )
@@ -350,7 +350,7 @@ def atualizar(pasta=PASTA, *, enviar=False):
                 continue
             edicao = carregar(mes, pasta)
         else:
-            arq = pasta / "zips" / f"{mes}.zip"
+            arq = (CACHE if pasta == PASTA else pasta) / "zips" / f"{mes}.zip"
             with TemporaryDirectory() as tmp:
                 if not arq.is_file():
                     arq = baixar(url, Path(tmp))

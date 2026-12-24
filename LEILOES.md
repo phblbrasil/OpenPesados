@@ -1,6 +1,6 @@
 # Histórico de leilões
 
-O OpenPesados acompanha os [23 modelos do cadastro](openpesados/aplicacoes.py) nos catálogos nacionais de pesados da [Leilo](https://leilo.com.br/leilao/pesados/) e nos eventos da [Gutemberg Araújo](https://gutembergaraujoleiloes.com.br/), inclusive no [arquivo de encerrados](https://gutembergaraujoleiloes.com.br/leiloes/encerrados). A cobertura depende das páginas públicas disponíveis. O mesmo caminhão pode voltar em outro evento. A unidade de análise é o lote dentro de um evento e de uma fonte.
+O OpenPesados acompanha os [29 modelos do cadastro](openpesados/aplicacoes.py) nos catálogos nacionais de pesados da [Leilo](https://leilo.com.br/leilao/pesados/) e nos eventos da [Gutemberg Araújo](https://gutembergaraujoleiloes.com.br/), inclusive no [arquivo de encerrados](https://gutembergaraujoleiloes.com.br/leiloes/encerrados). A cobertura depende das páginas públicas disponíveis. O mesmo caminhão pode voltar em outro evento. A unidade de análise é o lote dentro de um evento e de uma fonte.
 
 As observações de leilões ficam separadas da amostra de anúncios, dos índices de preços e do IPRF. A coleta é nacional e inclui lotes de diferentes procedências. Antes de comparar uma arrematação com um preço pedido, confira a condição do bem, a origem, o edital, a data e a configuração do veículo.
 
@@ -22,7 +22,7 @@ Os CSV usam separador vírgula, ponto decimal, valores em reais e horários com 
 
 ## Arquivos nacionais de 2025 e 2026
 
-A [rotina de arquivos](openpesados/arquivos_leiloes.py) pesquisa os mesmos 23 modelos sem filtro regional nos catálogos de [João Emílio](https://www.joaoemilio.com.br/leiloes/encerrados), [Ferronato](https://www.ferronatoleiloes.com.br/leiloes/encerrados), [SN](https://www.snleiloes.com.br/leiloes/encerrados), [Lance Leilões](https://www.lanceleiloes.com.br/leiloes/encerrados) e [Lance Justo](https://lancejusto.com.br/encerrados). A data de referência é a do evento, de 01/01/2025 a 31/12/2026, limitada ao dia da coleta. Ano do caminhão e ano do evento são variáveis distintas.
+A [rotina de arquivos](openpesados/arquivos_leiloes.py) pesquisa os mesmos 29 modelos sem filtro regional nos catálogos de [João Emílio](https://www.joaoemilio.com.br/leiloes/encerrados), [Ferronato](https://www.ferronatoleiloes.com.br/leiloes/encerrados), [SN](https://www.snleiloes.com.br/leiloes/encerrados), [Lance Leilões](https://www.lanceleiloes.com.br/leiloes/encerrados) e [Lance Justo](https://lancejusto.com.br/encerrados). A data de referência é a do evento, de 01/01/2025 a 31/12/2026, limitada ao dia da coleta. Ano do caminhão e ano do evento são variáveis distintas.
 
 A rotina consulta diariamente as agendas públicas e percorre até 30 páginas por agenda e 20 por evento. No Lance Justo usa a vitrine disponível e verifica o número de lotes de cada evento. A lista `FIXOS` mantém links públicos que já saíram das vitrines do Lance Justo e da Gutemberg. Para acrescentar um evento antigo, confira a origem, o endereço público e o conteúdo do catálogo antes de incluir o identificador. Os arquivos disponíveis podem estar incompletos.
 
@@ -63,7 +63,7 @@ As 31 vendas do Delivery vêm de eventos da mesma locadora na Gutemberg. O [FH 5
 
 ## Resultados e origem dos lotes
 
-Na ampliação de 24/12/2026, a pesquisa dos 23 modelos chegou a 188 lotes de 14 modelos no período iniciado em janeiro de 2025. São 35 vendas com preço confirmado, 95 sem venda, uma condicional, 28 encerrados sem resultado e 29 presentes apenas no catálogo. Outros 20 lotes têm data futura. Os resultados representam lotes, e um mesmo veículo pode participar de mais de um leilão.
+Antes da expansão para 29, em 24/12/2026 a pesquisa dos 23 modelos chegou a 188 lotes de 14 modelos no período iniciado em janeiro de 2025. São 35 vendas com preço confirmado, 95 sem venda, uma condicional, 28 encerrados sem resultado e 29 presentes apenas no catálogo. Outros 20 lotes têm data futura. Os resultados representam lotes, e um mesmo veículo pode participar de mais de um leilão.
 
 | Fonte | Recorte inicial | Tratamento |
 | --- | --- | --- |
@@ -105,3 +105,9 @@ A amostra de anúncios começa em 19/12/2026. Nenhuma das 35 arrematações alca
 | [FH 540 6x4, 2014, lote 0004](https://www.sodresantoro.com.br/leilao/29430/lotes-encerrados) | R$ 101.800 | 8 | R$ 307.500 | 66,89% |
 
 No FH 540, os três anúncios com quilometragem têm mediana de R$ 290.000 e diferença de 64,90%. Os valores descrevem duas vendas individuais. Não há evidência para extrapolar um desconto típico por marca ou por origem.
+
+## Ampliação para 29 modelos em 24/12/2026
+
+A fila inclui a revisão dos eventos já consultados em 2025 e 2026 com as novas grafias. A identidade continua sendo leiloeiro, evento e código. O catálogo passou a incluir o R 420, o R 450, o R 540, o Accelo 817 e os VW 30.320 e 31.320. O ano do leilão é independente do ano-modelo.
+
+No [lote 188 do evento 234](https://gutembergaraujoleiloes.com.br/item/4775/detalhes), de 30/09/2026, um Accelo 817 ano-modelo 2024 de renovação de frota passou de R$ 260.000 para R$ 270.000. A comissão de 5% e as despesas de R$ 3.000 levam o desembolso observado a R$ 286.500. A tração está ausente e as primeiras ofertas da base são de dezembro. O lote fica sem deságio.

@@ -20,7 +20,7 @@ from .descricoes import ler_ficha
 from .locais_anuncios import ibge
 from .norte_nordeste import renderizar, repetida
 from .postgres import transacao
-from .ranking import ranking
+from .ranking import segmentos_mercado
 
 PREFIXO = "municipal/"
 PASTA = lacunas.RAIZ / ".local" / "direcionada"
@@ -339,7 +339,7 @@ def salvar(db, dia, visitas):
             (dia,),
         )
     }
-    segmentos = {x["modelo"]: x["segmento"] for x in ranking()}
+    segmentos = segmentos_mercado()
     total = 0
     for t, res, erro in visitas:
         if t.id in feitas:

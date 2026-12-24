@@ -21,6 +21,21 @@ DADOS = Path(__file__).resolve().parents[1] / "dados"
 ARQUIVO = DADOS / "top20.csv"
 
 
+# Extensão da amostra de usados. Preserva as posições do Top 20 de novos.
+EXPANSAO = {
+    "SCANIA/R 420": "Pesado",
+    "SCANIA/R 450": "Pesado",
+    "SCANIA/R 540": "Pesado",
+    "VW TRUCK E BUS/31.320": "Semi-Pesado",
+    "VW TRUCK E BUS/30.320": "Semi-Pesado",
+    "M.BENZ/ACCELO 817": "Leve",
+}
+
+
+def segmentos_mercado():
+    return {r["modelo"]: r["segmento"] for r in ranking()} | EXPANSAO
+
+
 def ranking():
     with ARQUIVO.open(encoding="utf-8") as arquivo:
         return list(csv.DictReader(arquivo))

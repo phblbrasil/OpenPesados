@@ -204,15 +204,15 @@ A [gravação](openpesados/desmobilizacoes.py) usa a mesma trava transacional do
 
 No painel privado, `/api/painel?csv=desmobilizacoes` resume cada tentativa. `/api/painel?csv=triagem_setorial` identifica as fichas e o motivo da decisão. As duas rotas aceitam `&dia=AAAA-MM-DD`. Consulte a [interpretação dos campos](MERCADO.md#catálogos-de-transportadoras-por-setor). Para atualizar a réplica e os relatórios, execute os comandos habituais de sincronização e conferência.
 
-## Monitor dos 23 modelos
+## Monitor dos 29 modelos
 
-O mesmo cron de compradores atende aos 23 modelos. O [cadastro com as fontes](dados/compras_frotas.csv) é distribuído com os demais CSVs do projeto. A [triagem nacional](openpesados/lotes.py) usa a lista de modelos de mercado e procura nomes e variações comerciais das organizações no cadastro.
+O mesmo cron de compradores atende aos 29 modelos. O [cadastro com as fontes](dados/compras_frotas.csv) é distribuído com os demais CSVs do projeto. A [triagem nacional](openpesados/lotes.py) usa a lista de modelos de mercado e procura nomes e variações comerciais das organizações no cadastro.
 
 O painel privado e a exportação do SQLite oferecem sete relatórios.
 
 | CSV no painel | Conteúdo |
 |---|---|
-| `mapa_compradores` | Os 23 modelos com volumes por ano e lacunas explícitas. Uma célula em branco indica ausência de volume confirmado. |
+| `mapa_compradores` | Os 29 modelos com volumes por ano e lacunas explícitas. Uma célula em branco indica ausência de volume confirmado. |
 | `compras_frotas` | Compradores, operadores, fontes, ano de referência e critério de inclusão. |
 | `monitor_regional` | Vínculos a investigar para os nove modelos, com fonte e canal direto quando disponível. |
 | `prioridades_regionais` | Frota por região e municípios prioritários para coleta. |
@@ -241,7 +241,7 @@ Leia o campo `sinal` antes de contar os anúncios. Uma possível desmobilizaçã
 A [migração do monitor](supabase/migrations/20261222000700_monitor_frotas.sql) guarda as leituras em `monitor_frotas` no esquema privado. A [rotina autenticada](api/compradores.py) roda às 14h10 de Brasília. Às 14h40 retoma apenas canais pendentes, respeitando bloqueios. A [lista de lotes](dados/compradores_axor.csv) é revisada manualmente. Para incluir outra empresa, verifique o vínculo da vitrine, acrescente o canal em [compradores.py](openpesados/compradores.py) e teste o leitor.
 
 - [4K](https://4kcaminhoes.com.br/vender/) e [K Log](https://klogcaminhoes.com.br/vender/) identificam a Kothe como origem. Conferimos a declaração e percorremos os catálogos até a última página. O identificador é o do anúncio em cada portal. Os links apontam à vitrine para evitar placas no endereço das fichas.
-- A loja Seminovos Botuverá no Máquinas de Construção exige o código 9752, veículo ativo, publicado e à venda. A vitrine (`maquinas`) pode estar incompleta. A consulta `botuvera_fichas` verifica diretamente as fichas encontradas na pesquisa inicial e na coleta dos 23 modelos, inclusive em leituras anteriores. Para contar anúncios da empresa, deduplique esses dois canais pelo código do portal. O monitor também procura indicações de venda no [site da empresa](https://botuvera.com/seminovos/).
+- A loja Seminovos Botuverá no Máquinas de Construção exige o código 9752, veículo ativo, publicado e à venda. A vitrine (`maquinas`) pode estar incompleta. A consulta `botuvera_fichas` verifica diretamente as fichas encontradas na pesquisa inicial e na coleta dos 29 modelos, inclusive em leituras anteriores. Para contar anúncios da empresa, deduplique esses dois canais pelo código do portal. O monitor também procura indicações de venda no [site da empresa](https://botuvera.com/seminovos/).
 - Para a [GTS de Betim](https://www.gtstransportes.com.br/), consultamos a página inicial e o [índice do blog](https://www.gtstransportes.com.br/blog). Menções a renovação, venda, leilão ou desmobilização e links para seminovos geram sinais para revisão. Até haver um canal de estoque verificado, a disponibilidade é desconhecida.
 
 O painel oferece `/api/painel?csv=compradores_axor`, com filtro opcional `&dia=AAAA-MM-DD`. Cada linha compara a oferta com a última leitura válida do mesmo canal. O relatório indica primeira leitura, entrada, mudança, reaparecimento e ausência. Falhas ficam explícitas e preservam a referência anterior. Uma ausência não comprova venda. O sinal de Axor exige versão S e tração 6x2 explícitas no cartão. Grafias incompletas vão para revisão. Os preços estão em centavos e os cartões podem aparecer em outros portais. O monitor não grava ofertas na amostra de preços.
@@ -254,7 +254,7 @@ Das [164 consultas](openpesados/marcas.py), 85 fazem parte da [ampliação no No
 
 A De Nigris publica várias páginas e a Savar carrega mais veículos durante a rolagem. A rotina confere os totais antes da seleção. Savar, Rodoeverton, Peres Diesel, VolksConfia e a rede Scania compartilham o limite de um navegador por vez. A consulta `marcas/botuvera` identifica a loja no portal Máquinas de Construção e conserva o código do portal para comparação com a coleta nacional. Na VUC, a âncora identifica o bloco individual do veículo na página do catálogo.
 
-O relatório privado `ampliacao_marcas.csv` mostra cada tentativa, o endereço consultado, os cartões examinados e os anúncios incluídos. A coluna `incluidas` conta as inclusões nos 23 modelos. A coluna `scania_fora_recorte` soma as ofertas registradas separadamente. As colunas `axor_2545s`, `accelo_1117` e `vw_18260` contam inclusões após deduplicação. A coluna `revisao_km` conta leituras acima de 3 milhões de km ou abaixo de 10 mil km em veículos com dois anos-modelo ou mais. Confira a coluna `erro` antes de interpretar um zero. Para localizar as fichas, filtre o campo `busca` pelo prefixo `marcas/` em `ofertas_regionais.csv`. Os dados usam as tabelas existentes. A [metodologia](MERCADO.md#ampliação-de-mercedes-benz-scania-e-volkswagen) detalha o recorte e suas limitações.
+O relatório privado `ampliacao_marcas.csv` mostra cada tentativa, o endereço consultado, os cartões examinados e os anúncios incluídos. A coluna `incluidas` conta as inclusões nos 29 modelos. A coluna `scania_fora_recorte` soma as ofertas registradas separadamente. As colunas `axor_2545s`, `accelo_1117` e `vw_18260` contam inclusões após deduplicação. A coluna `revisao_km` conta leituras acima de 3 milhões de km ou abaixo de 10 mil km em veículos com dois anos-modelo ou mais. Confira a coluna `erro` antes de interpretar um zero. Para localizar as fichas, filtre o campo `busca` pelo prefixo `marcas/` em `ofertas_regionais.csv`. Os dados usam as tabelas existentes. A [metodologia](MERCADO.md#ampliação-de-mercedes-benz-scania-e-volkswagen) detalha o recorte e suas limitações.
 
 ### Canais do Norte e Nordeste
 
@@ -262,7 +262,7 @@ Aplique a [migração da tabela complementar da Scania](supabase/migrations/2026
 
 Os filtros com prefixo `marcas/norte/` rodam na fila de cada domínio. O [catálogo da Scania](openpesados/seminovos_scania.py) usa o Chromium incluído na função. O processo abre as páginas públicas em sequência, aceita apenas cookies técnicos e verifica o total exibido. A aplicação lê as fichas individuais fora da transação.
 
-O relatório privado [Scania no Norte e Nordeste](https://openpesados.vercel.app/api/painel?csv=scania_regionais) aceita `&dia=AAAA-MM-DD`. A sincronização também gera `scania_regionais.csv`. O preço exibido está em centavos. As ofertas desse arquivo não entram nas estatísticas dos 23 modelos. A [metodologia](MERCADO.md#ofertas-no-norte-e-nordeste) explica os critérios de localização e de revisão.
+O relatório privado [Scania no Norte e Nordeste](https://openpesados.vercel.app/api/painel?csv=scania_regionais) aceita `&dia=AAAA-MM-DD`. A sincronização também gera `scania_regionais.csv`. O preço exibido está em centavos. O arquivo preserva a triagem antiga. R 420, R 450 e R 540 passaram ao mercado após deduplicação. Não some a triagem à amostra. A [metodologia](MERCADO.md#ofertas-no-norte-e-nordeste) explica os critérios de localização e de revisão.
 
 ### Venda direta nacional e bancos
 
@@ -272,7 +272,7 @@ As dez consultas com prefixo `marcas/direta/` usam os mesmos horários da busca 
 
 Consulte o [relatório de triagem](https://openpesados.vercel.app/api/painel?csv=triagem_direta) com `&dia=AAAA-MM-DD`. O campo `exibido_centavos` guarda preços de venda direta em centavos. Os lotes bancários ficam sem preço. A triagem contém também as inclusões, então não some as suas linhas às de `ofertas_regionais`. Para distinguir uma busca vazia de uma falha, confira `ampliacao_marcas.csv` pelo mesmo dia, fonte e busca. A [metodologia](MERCADO.md#venda-direta-e-lotes-de-bancos-no-brasil) explica os critérios e os limites de cobertura.
 
-### Histórico de leilões dos 23 modelos
+### Histórico de leilões dos 29 modelos
 
 A [rotina de leilões](LEILOES.md) usa tabelas privadas no Supabase, separadas das séries de anúncios. Aplique as migrações de [lotes](supabase/migrations/20261224000100_leiloes.sql) e [arquivos](supabase/migrations/20261224000200_arquivos_leiloes.sql) pelo comando de migração do projeto antes de ativar os crons. A coleta ao vivo roda a cada 15 minutos. A fila de arquivos roda a cada hora em `/api/coletas/arquivos_leiloes` e usa o Chromium do build para o Lance Justo. As duas rotinas e os quatro relatórios exigem autenticação. A réplica SQLite de anúncios não inclui estas tabelas.
 
@@ -304,3 +304,23 @@ O [endpoint autenticado](api/leiloes.py) aceita quatro opções adicionais. Cada
 | `csv=cobertura_desagios` | Todos os modelos do cadastro, incluindo os que não têm vendas ou anúncios elegíveis |
 
 A estação de coleta usa o timer de usuário `openpesados-desagio.timer` às 23h56 de Brasília. O comando `python -m openpesados.desagio` lê o ambiente em `.env.local` e executa o cálculo se ainda não houver uma atualização daquele dia a partir das 23h45. Consulte a [metodologia e os limites das janelas](LEILOES.md#deságio-em-relação-ao-preço-anunciado).
+
+## Catálogo de 29 modelos
+
+O catálogo ampliado tem um esquema privado próprio, `mercado29`. O primeiro esquema no caminho de busca contém a série municipal, os treinos, os testes, as taxas, as fotografias e as filas municipais. Os índices de modelo nos dados compactados dependem da ordem de cada catálogo. A série anterior fica disponível em `openpesados`. Anúncios e leilões continuam compartilhados por identificador textual. A [migração da série](supabase/migrations/20261224000500_mercado29.sql) reabre os eventos históricos já lidos. A [migração da triagem](supabase/migrations/20261224000600_scania_mercado.sql) preserva a evidência original e elimina repetições por dia, fonte e código ou por modelo, ano e quilometragem a partir de 10 mil km.
+
+Em uma instalação com a amostra comercial já disponível, reproduza a carga inicial com as dependências de coleta e de treino instaladas. Aplique as migrações antes de ativar a nova versão. Mantenha os arquivos do piloto. Os comandos usam a conexão administrativa apenas para as migrações e os treinos.
+
+```sh
+.venv/bin/python -m openpesados.postgres migrar
+.venv/bin/python -m openpesados.renavam --publicar
+.venv/bin/python -m openpesados.iprf
+.venv/bin/python -c 'from dotenv import load_dotenv; load_dotenv(".env.local", interpolate=False); from openpesados import validacao; print(validacao.atualizar())'
+.venv/bin/python -m openpesados.treinar_iprf --publicar
+.venv/bin/python -m openpesados.iprf_v2
+.venv/bin/python -m openpesados.taxas
+.venv/bin/python -c 'from dotenv import load_dotenv; load_dotenv(".env.local", interpolate=False); from openpesados import iprf_v3; print(iprf_v3.treinar())'
+.venv/bin/python -m openpesados.expansao diaria
+```
+
+As rotas agendadas da Vercel usam o novo catálogo após o deploy. Para a reserva local, instale o Playwright em `.local/leiloes/sodre` ou no ambiente Python e disponibilize Chrome ou Chromium. Execute `sh scripts/instalar-expansao.sh`. Às 14h35 de Brasília a estação verifica competências pendentes do IPRF, retoma os nove filtros nacionais da NaPista e atualiza o cruzamento municipal. No minuto 53 de cada hora consulta as filas de leilões com as mesmas chaves de execução usadas na nuvem. A Sodré mantém o timer separado. Confira com `systemctl --user list-timers 'openpesados-29*'`. O timer do RENAVAM continua responsável pelos ZIPs. Os treinos permanecem congelados após a carga inicial.

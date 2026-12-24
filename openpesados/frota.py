@@ -55,7 +55,11 @@ def contar(arquivo, modelos, *, por_ano=False, por_municipio=False, localidades=
 
 
 def mercado(piloto):
-    modelos = piloto.copy()
+    # O piloto guarda o identificador histórico sem espaço.
+    modelos = {
+        r: ("SCANIA/R 420" if m == "SCANIA/R420" else m, t)
+        for r, (m, t) in piloto.items()
+    }
     with open("dados/modelos_mercado.csv", encoding="utf-8") as f:
         for linha in csv.DictReader(f):
             registro = linha["registro"].encode()
@@ -75,18 +79,14 @@ def mercado(piloto):
 
 def main():
     piloto = catalogo()
-    recorte = set(piloto.values())
     with ZipFile(documento("frota.zip", URL, SHA256)) as zip_frota:
         (nome,) = zip_frota.namelist()
         with zip_frota.open(nome) as f:
             todos = contar(f, mercado(piloto), por_ano=True)
-    contagens = Counter()
+        with zip_frota.open(nome) as f:
+            contagens = contar(f, piloto)
     linhas = []
     for (modelo, tracao, estado, ano), n in sorted(todos.items()):
-        if (modelo, tracao) in recorte:
-            contagens[modelo, tracao, estado] += n
-        if modelo == "SCANIA/R420":
-            continue  # Modelo de controle, fora da seleção atual de Mercado.
         uf = SIGLAS[estado]
         linhas.append(
             {

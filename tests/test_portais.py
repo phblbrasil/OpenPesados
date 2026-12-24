@@ -15,7 +15,7 @@ class Agendamento(unittest.TestCase):
         )
         qt = [b for f, b in plano if f == "querotruck"]
         self.assertEqual(qt[:4], ["uf/BA/1", "uf/BA/2", "uf/PA/1", "uf/MA/1"])
-        self.assertEqual(len([b for b in qt if b.startswith("modelo/")]), 23)
+        self.assertEqual(len([b for b in qt if b.startswith("modelo/")]), 29)
         self.assertEqual(len([b for b in qt if b.endswith("/1")]), 16)
         self.assertEqual(len([b for _, b in plano if b.startswith("catalogo/")]), 9)
         self.assertEqual(len(plano), len(set(plano)))

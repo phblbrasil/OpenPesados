@@ -50,8 +50,8 @@ def html(s):
 
 
 class Leiloes(unittest.TestCase):
-    def test_catalogo_23_e_grafias_das_fontes(self):
-        self.assertEqual(len(l.catalogo()), 23)
+    def test_catalogo_29_e_grafias_das_fontes(self):
+        self.assertEqual(len(l.catalogo()), 29)
         for m in l.catalogo():
             self.assertEqual(l.identificar(m), m)
         for rotulo, esperado in [
@@ -60,10 +60,18 @@ class Leiloes(unittest.TestCase):
             ("VW/DELIVERY 11.180", VW),
             ("Scania R560 A6X4", "SCANIA/R560"),
             ("M.BENZ/AXOR 2545 S 6x2", "M.BENZ/AXOR 2545S"),
-            ("M.BENZ/ACCELO 817 CE", None),
+            ("M.BENZ/ACCELO 817 CE", "M.BENZ/ACCELO 817"),
             ("Actros 2545 S", None),
             ("Volvo FH 540 / FH 500", None),
-            ("Scania R 450", None),
+            ("Scania R 450", "SCANIA/R 450"),
+            ("Scania R540 A6X4 XT", "SCANIA/R 540"),
+            ("SCANIA/R420 A4X2", "SCANIA/R 420"),
+            ("VW 31320 6X4", "VW TRUCK E BUS/31.320"),
+            ("VW 30-320 CRM 8X2", "VW TRUCK E BUS/30.320"),
+            ("Accelo 817", None),
+            ("Scania R450 ou R540", None),
+            ("Scania RN450", None),
+            ("VW 31.320 / 30.320", None),
         ]:
             self.assertEqual(l.identificar(rotulo), esperado)
 

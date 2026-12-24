@@ -11,7 +11,7 @@ from threading import Lock
 from . import historico, top20
 from .amostragem import cruzar, linhas_dia
 from .buscas_regionais import consultar, plano, rede
-from .ranking import ranking
+from .ranking import segmentos_mercado
 
 CAMPOS = top20.CAMPOS + ("modelo", "segmento", "tipo_ano")
 TRIAGEM = ("codigo", "modelo", "tracao", "municipio", "motivo", "url")
@@ -105,7 +105,7 @@ def coletar(dia, feitas, ofertas, gravar, consultar_busca=consultar, janela=None
             if r["uf"] and r["prioridade"]
         }
     )
-    segmentos = {r["modelo"]: r["segmento"] for r in ranking()}
+    segmentos = segmentos_mercado()
     vistos = {(rede(r["fonte"], r["url"]), r["codigo"]) for r in ofertas}
     chaves = {assinatura(r) for r in ofertas if (r["km"] or 0) >= 10000}
     for r in ofertas:

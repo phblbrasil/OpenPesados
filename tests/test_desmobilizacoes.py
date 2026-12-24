@@ -38,7 +38,7 @@ def visita(html=HTML):
 class Leitura(unittest.TestCase):
     def test_universo(self):
         modelos = aplicacoes.modelos()
-        self.assertEqual(len(modelos), 23)
+        self.assertEqual(len(modelos), 29)
         for m in modelos:
             eixo = "6x2" if m == "M.BENZ/AXOR 2545S" else "6x4"
             self.assertEqual(s.modelo(m + " " + eixo), m)
@@ -54,7 +54,7 @@ class Leitura(unittest.TestCase):
             "MB Axor 3344 6x4",
             "MB Axor 3344 S 6x2",
             "MB Axor 2545 S 6x4",
-            "Scania R450",
+            "Scania RN450",
             "DAF XF 530 ou 480",
             "Volvo FH 460 e Volvo FH 540",
             "Volvo FMX 540",

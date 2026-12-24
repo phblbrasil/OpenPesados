@@ -159,7 +159,7 @@ class Desagio(unittest.TestCase):
             dict(VENDA, data_evento=DIA + timedelta(days=2)),
         ]
         res, pares, cob = d.cruzar(vendas, [oferta(i, 1) for i in range(5)], DIA)
-        self.assertEqual((len(res), len(pares), len(cob)), (1, 0, 23))
+        self.assertEqual((len(res), len(pares), len(cob)), (1, 0, 29))
         self.assertEqual(sum(x["vendas"] for x in cob), 1)
         self.assertEqual(sum(x["sem_referencia"] for x in cob), 1)
 

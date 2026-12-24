@@ -32,13 +32,22 @@ UFS = {
     "AP": 16,
     "RR": 14,
 }
-PRINCIPAIS = (redes.AXOR, redes.ACCELO, redes.VW, "SCANIA/R 460", "SCANIA/R560")
+SCANIA_R = (
+    "SCANIA/R 460",
+    "SCANIA/R560",
+    "SCANIA/R 420",
+    "SCANIA/R 450",
+    "SCANIA/R 540",
+)
+VW_ADICIONAIS = ("VW TRUCK E BUS/31.320", "VW TRUCK E BUS/30.320")
+ACCELO_817 = "M.BENZ/ACCELO 817"
+PRINCIPAIS = (redes.AXOR, redes.ACCELO, redes.VW, *SCANIA_R, *VW_ADICIONAIS, ACCELO_817)
 # Nomes adicionais literais. Não converter R 450 em R 460 nem RN em R.
 OUTROS = {
     f"SCANIA/{serie} {pot}"
     for serie in ("R", "G", "RN", "RH", "GN")
     for pot in (410, 420, 440, 450, 460, 480, 500, 540, 560)
-    if serie != "R" or pot not in (460, 560)
+    if serie != "R" or pot not in (420, 450, 460, 540, 560)
 }
 BRAVO = "https://seminovos.bravocm.com.br/veiculos/"
 RECHE = "https://recheseminovos.com.br/estoque?categoria=caminhao"
@@ -89,9 +98,9 @@ CONSULTAS = {
 FILTROS = {}
 for uf in UFS:
     for termo, alvos in (
-        ("scania", (*PRINCIPAIS[3:], *sorted(OUTROS))),
-        ("volkswagen", (redes.VW,)),
-        ("mercedes-benz-accelo", (redes.ACCELO,)),
+        ("scania", (*SCANIA_R, *sorted(OUTROS))),
+        ("volkswagen", (redes.VW, *VW_ADICIONAIS)),
+        ("mercedes-benz-accelo", (redes.ACCELO, ACCELO_817)),
         ("mercedes-benz-axor", (redes.AXOR,)),
     ):
         prefixo = "pesados/" if termo.startswith("mercedes") else ""

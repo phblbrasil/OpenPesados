@@ -264,13 +264,13 @@ class Estatisticas(unittest.TestCase):
             all(r["mediana"] is None and r["frequencia_maxima"] is None for r in grupos)
         )
 
-    def test_serie_23_modelos_e_lacunas(self):
+    def test_serie_29_modelos_e_lacunas(self):
         serie = indicadores.ler("serie_top20.csv")
         oficiais = ranking.ranking()
         dados = indicadores.panorama(
             oficiais, c.MODELOS, serie, indicadores.ler("frota.csv")
         )
-        self.assertEqual(len(dados), 23)
+        self.assertEqual(len(dados), 29)
         self.assertEqual(len(serie), 208)
         self.assertEqual(dados[c.AXOR]["frota"], {"6x4": 9100})
         self.assertEqual(dados[c.AXOR]["mensais"], [None] * 11)

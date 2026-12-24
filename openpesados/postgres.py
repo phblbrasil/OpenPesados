@@ -65,7 +65,7 @@ def transacao(admin=False):
     ) as db:
         if not admin:
             db.execute("SET LOCAL ROLE openpesados_app")
-        db.execute("SET LOCAL search_path = openpesados, pg_catalog")
+        db.execute("SET LOCAL search_path = mercado29, openpesados, pg_catalog")
         db.execute("SET LOCAL TIME ZONE 'America/Sao_Paulo'")
         yield db
 
@@ -354,6 +354,19 @@ def migrar(local):
                     encoding="utf-8"
                 )
             )
+        if not remoto.execute(
+            "SELECT to_regclass('mercado29.renavam_edicoes')"
+        ).fetchone()[0]:
+            remoto.execute(
+                MIGRACAO.with_name("20261224000500_mercado29.sql").read_text(
+                    encoding="utf-8"
+                )
+            )
+        remoto.execute(
+            MIGRACAO.with_name("20261224000600_scania_mercado.sql").read_text(
+                encoding="utf-8"
+            )
+        )
         conferir(local, remoto)
 
 
