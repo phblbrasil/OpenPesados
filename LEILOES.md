@@ -77,3 +77,31 @@ Os [leitores](openpesados/pregoes.py) admitem até 30 páginas de lances por lot
 As colunas `origem` e `evidencia_origem` registram a classificação atual do lote, inclusive nas exportações de lances e de observações anteriores. A [regra](openpesados/origens_leiloes.py) usa título do evento, descrição individual, modalidade ou tipo de retomada declarado. Distingue renovação, desmobilização, retomada financeira, apreensão, sinistro declarado e alienação judicial. A categoria de sinistro indica a condição declarada e não identifica o proprietário. Quando só há um nome de banco, sinais conflitantes ou nenhuma indicação, a origem permanece desconhecida. Essas classificações não identificam o arrematante.
 
 Ao comparar preços, considere a concentração de 31 das 35 vendas em uma única locadora. Consulte a [operação das rotinas](NUVEM.md) e use o relatório autenticado de arrematações para obter apenas vendas com preço confirmado.
+
+## Deságio em relação ao preço anunciado
+
+O [cálculo diário](openpesados/desagio.py) parte da última situação confirmada de cada lote vendido desde janeiro de 2025. A comparação usa o preço pedido pelo vendedor. Uma transação de varejo pode ter outro valor. A fórmula por lote é
+
+    deságio bruto (%) = 100 × (1 − arrematação / mediana dos preços anunciados)
+
+Um valor negativo indica arrematação acima da mediana. A segunda medida soma a comissão e as despesas à arrematação antes da divisão. Essa medida exige ambos os valores. Uma cobrança ausente permanece desconhecida. O cálculo não inclui transporte, reparos, tributos ou uma avaliação da condição do caminhão.
+
+### Pareamento
+
+1. O [leitor de configuração](openpesados/configuracao_leiloes.py) distingue ano-modelo, ano informado sem qualificação e data do evento. Nos pares de fabricação e modelo lê o segundo ano quando a diferença é zero ou um. A tração vem da ficha, sem presumir a configuração mais frequente de uma família.
+2. Cada venda requer o mesmo modelo, ano-modelo, tipo de veículo, tração e carroceria. Nos rígidos a carroceria é obrigatória. A falta de evidência técnica deixa a venda no relatório sem estimativa.
+3. A janela principal usa os 30 dias anteriores ao evento. Em cada janela vale a observação mais próxima do evento por fonte e código. O dia do evento fica fora porque os anúncios têm resolução diária. Dentro do grupo de comparação são excluídas quilometragens repetidas, não positivas, acima de 3 milhões ou abaixo de 10 mil em veículos com dois anos ou mais.
+4. A referência anterior exige anúncios candidatos com quilometragem, pelo menos cinco ofertas, três origens comerciais e nenhuma origem com mais de metade das ofertas. Para origens comerciais, a pesquisa separa lojas reconhecidas no portal Máquinas e agrupa por fonte nos demais casos.
+5. Se faltar amostra, o diagnóstico exploratório aceita candidatos e anúncios exploratórios com preço positivo, inclusive sem quilometragem. Exige três anúncios e duas origens comerciais. Prioriza os 30 dias anteriores. Se necessário, usa separadamente os 30 dias posteriores, até a data de corte. O campo `recorte` distingue as janelas. A referência posterior não representa o preço conhecido no pregão. Há uma segunda mediana que exclui anúncios sem quilometragem.
+6. O relatório por origem agrupa lotes por ano do evento, ano-modelo, configuração, procedência declarada e janela. Um lote pesa uma vez. A mediana do deságio usa as taxas por lote. O recorte de saída de frota só compara renovação ou desmobilização com anúncios que trazem esse indício sem vínculo posterior e que atendem aos limites de tamanho e diversidade da amostra. A procedência desconhecida permanece separada.
+
+### Leitura inicial de 24/12/2026
+
+A amostra de anúncios começa em 19/12/2026. Nenhuma das 35 arrematações alcançou referência anterior. Houve duas referências posteriores, ambas com origem do lote desconhecida. Entre os demais lotes, 31 Delivery 11.180 não informam tração, um VW 17.210 não confirma o ano-modelo e um Volvo FH 540 de 2018 está fora da janela disponível.
+
+| Lote | Arrematação | Anúncios posteriores | Mediana pedida | Deságio bruto exploratório |
+| --- | ---: | ---: | ---: | ---: |
+| [FH 460 6x2, 2013, lote 0030](https://www.sodresantoro.com.br/leilao/29405/lotes-encerrados) | R$ 60.000 | 3 | R$ 279.900 | 78,56% |
+| [FH 540 6x4, 2014, lote 0004](https://www.sodresantoro.com.br/leilao/29430/lotes-encerrados) | R$ 101.800 | 8 | R$ 307.500 | 66,89% |
+
+No FH 540, os três anúncios com quilometragem têm mediana de R$ 290.000 e diferença de 64,90%. Os valores descrevem duas vendas individuais. Não há evidência para extrapolar um desconto típico por marca ou por origem.

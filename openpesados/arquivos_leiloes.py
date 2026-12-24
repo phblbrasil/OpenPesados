@@ -168,6 +168,13 @@ def detalhe_justo(lote, rota, dia, s, visivel):
             and l.reais(final[1]) == r.atual
         ):
             r.arrematacao = r.atual
+    bloco = s.select_one(".v2-seo-snapshot h2")
+    descricao = (
+        bloco.find_next_sibling() if bloco and l.texto(bloco) == "Descrição" else None
+    )
+    r.configuracao = l.config.extrair(
+        titulo + " " + (l.texto(descricao) if descricao else ""), dia
+    )
     return l.conferir(r, lote, titulo)
 
 

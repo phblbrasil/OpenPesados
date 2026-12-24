@@ -7,6 +7,7 @@ from decimal import Decimal
 from functools import cache
 from urllib.parse import urljoin
 
+from . import configuracao_leiloes as config
 from .aplicacoes import modelos
 from .fontes_axor import texto
 from .historico import FUSO
@@ -82,6 +83,7 @@ class Leitura:
     lances: set = field(default_factory=set)
     prova: tuple | None = None
     documento: str | None = None
+    configuracao: config.Configuracao | None = None
 
 
 def reais(s):
@@ -183,7 +185,12 @@ def gutemberg(lote, s):
             texto(item.select_one(".ult_data_lance")), "%d/%m/%Y %H:%M:%S"
         ).replace(tzinfo=FUSO)
         r.lances.add((instante, reais(texto(item.select_one(".ult_valor_lance")))))
-    return conferir(r, lote, texto(s.select_one("h1:not(.float-lg-left)")))
+    titulo = texto(s.select_one("h1:not(.float-lg-left)"))
+    descricao = s.select_one(".detalhes-lote .text-justify")
+    r.configuracao = config.extrair(
+        titulo + " " + (texto(descricao) if descricao else ""), r.data_evento
+    )
+    return conferir(r, lote, titulo)
 
 
 def leilo(lote, s):
@@ -229,7 +236,9 @@ def leilo(lote, s):
             r.prova = classificar(texto(item), "tipo de retomada")
         if texto(item).startswith("Comissão"):
             taxa(r, texto(item))
-    return conferir(r, lote, texto(s.select_one("h1.nome-lote")))
+    titulo = texto(s.select_one("h1.nome-lote"))
+    r.configuracao = config.extrair(titulo, r.data_evento)
+    return conferir(r, lote, titulo)
 
 
 def descobrir_leilo(abrir):

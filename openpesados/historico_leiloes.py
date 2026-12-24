@@ -65,6 +65,7 @@ def armazenar(db, lote, r, agora):
         raise ValueError("Identidade do lote alterada")
     if ultima > agora:
         return
+    leiloes.config.gravar(db, chave, r.configuracao)
     if r.prova or lote.prova:
         origens_leiloes.aplicar(
             db,
@@ -223,6 +224,7 @@ def nuvem(_dia=None, *, manual=False):
 # leiloeiro deixar de exibi-los. O histórico reflete cada leitura sem imputar.
 BASE = """WITH historico AS (
  SELECT o.*, l.modelo, l.numero, l.ultima_leitura,l.origem,l.evidencia_origem,l.documento,
+ l.ano_modelo,l.ano_informado,l.tipo_veiculo,l.tracao,l.carroceria,
  row_number() OVER w AS pos,
  (array_agg(inicial) FILTER (WHERE inicial IS NOT NULL) OVER p)[1] AS abertura,
  (array_agg(comissao_pct) FILTER (WHERE comissao_pct IS NOT NULL) OVER p)[1] AS taxa,
@@ -264,7 +266,8 @@ def consulta(modo):
       arrematacao*0.01 AS arrematacao_brl, {taxa} AS comissao_pct,
       {fixa}*0.01 AS comissao_fixa_brl,
       CASE WHEN {fixa} IS NULL THEN round(arrematacao*{taxa}/10000,2) END AS comissao_calculada_brl,
-      {despesas}*0.01 AS despesas_brl, total_lances AS total_lances_publicado,origem,evidencia_origem,documento
+      {despesas}*0.01 AS despesas_brl, total_lances AS total_lances_publicado,origem,evidencia_origem,
+      ano_modelo,ano_informado,tipo_veiculo,tracao,carroceria,documento
     FROM historico {"WHERE pos=1" if atual else ""}
     ORDER BY fonte,evento,codigo,observado_em"""
     )

@@ -35,6 +35,7 @@
     {"source": "/painel", "destination": "/api/painel"}
   ],
   "crons": [
+    {"path": "/api/desagio_leiloes", "schedule": "48 2 * * *"},
     {"path": "/api/coletas/pregoes", "schedule": "23 * * * *"},
     {"path": "/api/coletas/arquivos_leiloes", "schedule": "39 * * * *"},
     {"path": "/api/coleta_leiloes", "schedule": "2,17,32,47 * * * *"},

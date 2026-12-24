@@ -289,3 +289,18 @@ Aplique também a [migração de origens](supabase/migrations/20261224000300_ori
 A rotina também registra uma verificação diária de disponibilidade da Superbid, Copart e Via Trucks em `leilao_coletas`, sob o prefixo `acesso_`. Os estados de bloqueio e `revisar_acesso` são sinais operacionais, sem inserção de lotes. A Via Trucks e o NaPista são fontes potenciais de anúncios. Preços pedidos ficam fora das arrematações.
 
 A Sodré Santoro usa o Chromium instalado na estação de coleta. O navegador do build recebeu HTTP 403 na verificação inicial. Para executar a rotina local com o ambiente do projeto, instale Playwright e mantenha Chromium ou Google Chrome disponível. Execute `python -m openpesados.coleta_pregoes` na raiz com `POSTGRES_URL` em `.env.local`. A estação usa o timer de usuário `openpesados-pregoes.timer` às 00h31, 04h31, 08h31, 12h31, 16h31 e 20h31 de Brasília. Cada execução processa até três eventos. O timer depende da estação e do serviço de usuário ativos. Consulte a última execução com `systemctl --user status openpesados-pregoes.service`.
+
+### Deságio de leilões
+
+Aplique a [migração de configuração e deságio](supabase/migrations/20261224000400_desagio_leiloes.sql) após as três migrações anteriores dos leilões. Os leitores gravam os atributos técnicos durante as consultas. A rota privada `/api/desagio_leiloes` atualiza a tabela `leilao_desagio_diario` às 02h48 UTC, 23h48 de Brasília. O cálculo lê a amostra de anúncios e os resultados na mesma transação. A chave por dia permite recalcular o corte sem duplicar linhas. Cortes anteriores permanecem disponíveis no banco privado.
+
+O [endpoint autenticado](api/leiloes.py) aceita quatro opções adicionais. Cada CSV traz a data de corte e a versão do cálculo.
+
+| Parâmetro | Conteúdo |
+| --- | --- |
+| `csv=desagios` | Resultados e restrições de cada venda, inclusive sem referência |
+| `csv=desagios_origem` | Grupos por origem do lote, ano, configuração e janela de anúncios |
+| `csv=comparaveis` | Evidência de cada preço usado, data e vínculo com o lote |
+| `csv=cobertura_desagios` | Todos os modelos do cadastro, incluindo os que não têm vendas ou anúncios elegíveis |
+
+A estação de coleta usa o timer de usuário `openpesados-desagio.timer` às 23h56 de Brasília. O comando `python -m openpesados.desagio` lê o ambiente em `.env.local` e executa o cálculo se ainda não houver uma atualização daquele dia a partir das 23h45. Consulte a [metodologia e os limites das janelas](LEILOES.md#deságio-em-relação-ao-preço-anunciado).

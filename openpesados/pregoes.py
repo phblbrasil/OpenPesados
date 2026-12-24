@@ -95,6 +95,7 @@ def freitas(evento, textos, hoje):
             r = l.Leitura(
                 evento, codigo, "catalogado", dia, documento=pdf(evento) + f"#page={n}"
             )
+            r.configuracao = l.config.extrair(m[0], dia, abreviado=True)
             r.prova = l.classificar(bloco, "descrição do lote")
             saida[codigo] = (lote, r)
     if not lidos:
@@ -133,6 +134,7 @@ def sodre(evento, cabecalho, linhas, hoje):
         if not nome:
             continue
         r = l.Leitura(evento, num, l.situacao(status), dia, documento=sodre_url(evento))
+        r.configuracao = l.config.extrair(titulo, dia, abreviado=True)
         r.prova = l.classificar(titulo, "descrição do lote")
         if valor not in ("", "-"):
             if re.fullmatch(r"R\$\s*(?:\d{1,3}(?:\.\d{3})+|\d+)", valor):
@@ -225,6 +227,12 @@ def mega_lote(url, codigo, vendido, abrir_html, hoje):
         return []
     if max(r.lances)[1] != r.atual or max(r.lances)[0].date() != r.data_evento:
         raise ValueError("Último lance divergente")
+    r.configuracao = l.config.extrair(
+        l.texto(s.select_one("h1"))
+        + " "
+        + l.texto(s.select_one(".tab-pane.active .content")),
+        r.data_evento,
+    )
     return [(l.Lote("mega", codigo, nome, ids[0]), r)]
 
 
