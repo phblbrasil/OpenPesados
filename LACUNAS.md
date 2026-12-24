@@ -109,6 +109,25 @@ Quando há correspondência, conferimos a ficha, a situação de venda e as tra�
 
 O [CSV de buscas](https://openpesados.pedrobrasil.com.br/api/lacunas?csv=buscas) registra as páginas, os cartões e os avisos. As correspondências entram como pistas no [CSV de resultados](https://openpesados.pedrobrasil.com.br/api/lacunas?csv=resultados) e exigem confirmação de localização e condições antes da inclusão na amostra de preços. Os [testes](tests/test_revendas_regionais.py) usam exemplos sintéticos e não dependem das vitrines ao vivo.
 
+## Desmobilizações e leilões no Norte e Nordeste
+
+A [triagem de frotas](openpesados/frotas_regionais.py) usa a mesma fila diária, com duas prioridades próprias, Axor 2545 S 6x2 e Scania R 560. Quando um dos modelos entra no roteiro, cada canal recebe uma tarefa para os modelos elegíveis. O mesmo catálogo atende vários municípios. As consultas deixam registro no CSV de buscas e as pistas seguem para revisão no CSV de resultados. Nenhum lance, avaliação de seguradora ou valor de pátio entra na série de preços.
+
+| Canal | O que acompanhamos | Registros lidos em 23/12/2026 |
+| --- | --- | ---: |
+| Combustíveis | [Fribon](https://fribontransportes.com.br/seminovos/), [Veronese](https://www.veroneseseminovos.com.br/15/Estoque.aspx) e [Pra Frente Brasil](https://prafrentebrasil.com.br/seminovos/) | 2, 4 e 4 |
+| Agronegócio | [Brambila](https://www.brambilatransportes.com.br/seminovos), [Sudoeste](https://transportadorasudoeste.com/#seminovos) e [Baggeto](https://www.transportesbaggeto.com.br/seminovos.html) | 1, 3 e 5 |
+| Mineração | [PH Intralogística](https://phintralog.com.br/seminovos-pesados/), acompanhamento de títulos na página pública | Sem inventário público estruturado. A empresa fornece a lista sob consulta. |
+| Máquinas e caminhões para mineração e agro | [Rodorental](https://rodorental.com.br/categoria-produto/movimentacao-e-transporte/caminhao/), intermediária | 40 em três páginas |
+| Leilões de renovação | [Gutemberg Araújo](https://gutembergaraujoleiloes.com.br/), agenda e lotes dos eventos em andamento de renovação e desmobilização | 66 lotes em três eventos, incluindo um vendido |
+| Leilo | Listas regionais de [Belém](https://leilo.com.br/leilao/para/belem/pesados/) e [Recife](https://leilo.com.br/leilao/pernambuco/recife/pesados/), com conferência do pátio na ficha dos modelos prioritários | 1 lote e 27 veículos ainda em pátio |
+
+O teste ao vivo leu 153 registros em 19 consultas públicas, incluindo anúncios nacionais, implementos, máquinas e veículos sem leilão. No evento de [caminhões da Grillo e Ribeiro](https://gutembergaraujoleiloes.com.br/leilao/258/lotes), os 33 lotes faziam parte dos 66 da agenda de Candeias, BA. O [R 560 de Eusébio, CE](https://leilo.com.br/veiculos/dcfc93c8-ea5d-11f0-913b-02420a000005/) apareceu como recuperado de seguradora e ainda sem leilão. Nenhum registro gerou pista regional dos dois modelos.
+
+Os catálogos comerciais podem ter abrangência nacional. Uma indicação de UF fora do recorte no título ou no campo de localização elimina o candidato. Fichas sem localização comprovada exigem revisão. O setor é o da empresa ou da vitrine e precisa de evidência adicional para caracterizar o uso da unidade. A rotina da Baggeto lê o [CSV público de caminhões](https://www.transportesbaggeto.com.br/seminovosfiles/caminhoes.csv) e ignora os links de contato.
+
+Na Leilo, exigimos código IBGE coincidente entre cartão e ficha, indicação de renovação ou desmobilização e lote com opção de lance. Na Gutemberg, confrontamos o evento, o município e a abertura para lances. O local do evento pode divergir do pátio e do emplacamento. A pista exige confirmação do local de retirada. Falhas de leitura e totais divergentes ficam registradas para nova tentativa. Os [testes dos canais](tests/test_frotas_regionais.py) usam dados sintéticos.
+
 ## Idade e potencial de renovação
 
 A [rotina de renovação](openpesados/renovacao.py) lê a distribuição de fabricação da última competência do RENAVAM no Supabase. Calculamos a idade aproximada em anos pela diferença entre o ano da competência e o de fabricação no CRV, ponderada pela quantidade em cada linha. O processamento concilia a soma com a matriz municipal de cada modelo e exclui registros sem UF. A idade média e as proporções consideram apenas anos válidos. O recorte adota 2000 como limite inferior de qualidade para estes 23 modelos e descarta anos posteriores à competência. Em outubro de 2026, dos 387.802 veículos localizados, 301 estavam sem ano e um Atego 2429 tinha o ano atípico de 1973. Os 302 permanecem no estoque.

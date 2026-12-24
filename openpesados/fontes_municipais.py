@@ -10,6 +10,7 @@ from bs4 import BeautifulSoup
 from . import (
     axor2545,
     buscas_regionais,
+    frotas_regionais,
     ofertas_marcas,
     portais_regionais,
     revendas_regionais,
@@ -27,6 +28,7 @@ from .uso import normalizar
 NAP = "https://napista.com.br/busca/pesados/pesados/"
 # Referências comerciais de prospecção. Não atribuir a cidade do vendedor ao veículo.
 CANAIS = {
+    **frotas_regionais.CANAIS,
     **revendas_regionais.CANAIS,
     "macponta": (
         "Concessionária",
