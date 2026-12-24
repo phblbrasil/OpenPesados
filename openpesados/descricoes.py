@@ -12,10 +12,13 @@ from . import (
     canais_norte,
     maquinas,
     marketplaces,
+    nacional,
     ofertas_marcas,
+    ofertas_uf,
     redes,
     setores,
     venda_direta,
+    vw30,
 )
 from .anuncios import FONTES, estoque
 from .fontes import abrir, verificar_acesso
@@ -26,6 +29,7 @@ from .uso import Resultado, classificacao
 # correspondentes. Não seguir URLs livres dos textos ou de contatos.
 ROTAS = {
     **axor_brasil.ROTAS,
+    **nacional.ROTAS,
     **canais_norte.ROTAS,
     "mercadocaminhoes": (
         "www.mercadocaminhoes.com.br",
@@ -82,6 +86,13 @@ SELETORES = {
 
 def validar_url(r):
     f, u = r["fonte"], urlsplit(r["url"])
+    if f == "truckradar":
+        vw30.origem(r)
+        return True
+    if f in ofertas_uf.FONTES:
+        return ofertas_uf.validar(r)
+    if f in nacional.ROTAS:
+        return nacional.validar(r)
     if f in redes.ROTAS:
         codigo = redes.endereco(f, r["url"])
         conferir(r["codigo"] == codigo if codigo else r["codigo"].isdecimal())
@@ -135,6 +146,14 @@ def conferir(ok):
 
 def extrair(r, pagina):
     f, codigo, url = r["fonte"], r["codigo"], r["url"]
+    if f == "truckradar":
+        item, desc = vw30.ficha_radar(url, pagina, r.get("uf"))
+        conferir(item["codigo"] == codigo)
+        return desc
+    if f in ofertas_uf.FONTES:
+        return ofertas_uf.descricao(r, pagina)
+    if f in nacional.ROTAS:
+        return nacional.descricao(r, pagina)
     if f in axor_brasil.FONTES:
         return axor_brasil.descricao(f, pagina, codigo)
     if f in venda_direta.FONTES:

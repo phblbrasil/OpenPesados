@@ -15,7 +15,10 @@ from .vitrines import CAVALO, RIGIDO
 AXOR = ofertas_marcas.AXOR
 ACCELO = "M.BENZ/ACCELO 1117"
 VW = "VW TRUCK E BUS/18.260"
-ALVOS = (AXOR, ACCELO, VW)
+ACCELO_817 = "M.BENZ/ACCELO 817"
+VW_31 = "VW TRUCK E BUS/31.320"
+VW_30 = "VW TRUCK E BUS/30.320"
+ALVOS = (AXOR, ACCELO, VW, ACCELO_817, VW_31, VW_30)
 VUC = "https://www.vuclocadora.com.br/venda-de-seminovos.html"
 LOJA = "rondonopolis/mt/loja/seminovos-botuvera"
 BOTUVERA = maquinas.BASE + LOJA + "/veiculo/9752"
@@ -32,7 +35,7 @@ FONTES = {
 }
 CONSULTAS = {
     "savar": {"marcas/savar": SAVAR},
-    "denigris": {"marcas/denigris": DENIGRIS},
+    "denigris": {"marcas/nacional/denigris": DENIGRIS},
     "ab_vw": {"marcas/ab-vw": AB},
     "maquinas": {"marcas/botuvera": BOTUVERA},
     "vuc": {"marcas/vuc": VUC},
@@ -74,6 +77,7 @@ def modelo(nome):
     if axor2545.com_marca(nome):
         return AXOR
     s = normalizar(nome.replace("×", "x")).removeprefix("caminhao ")
+    s = s.removeprefix("caminhoes ")
     s = re.sub(r"^mercedes benz mb ", "mercedes benz ", s)
     s = re.sub(r"^volkswagen vw ", "volkswagen ", s)
     # O Grupo AB repete o código comercial antes da versão pontuada.
@@ -91,6 +95,9 @@ def modelo(nome):
 
 def confirmar_familia(alvo, nome, descricao):
     s = normalizar(nome + " " + descricao)
+    if alvo == ACCELO_817:
+        conferir(re.search(r"\baccelo 817\b", s))
+        conferir(not re.search(r"\b(?:1117|atron|atego|axor|actros)\b", s))
     if alvo == ACCELO:
         # Aceitar a grafia Acello somente com o código 1117 no título e na descrição.
         conferir(

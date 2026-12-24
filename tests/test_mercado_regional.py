@@ -10,13 +10,13 @@ from openpesados.ranking import ranking
 
 
 class MercadoRegional(unittest.TestCase):
-    def test_renavam_separa_ano_uf_e_soma_23_modelos(self):
+    def test_renavam_separa_ano_uf_e_soma_29_modelos(self):
         tabela = ler("frota_mercado.csv")
         registros = set()
         oficiais = ranking()
         modelos = {r["modelo"] for r in oficiais} | set(MODELOS)
         self.assertEqual({r["modelo"] for r in tabela}, modelos)
-        self.assertEqual(len(modelos), 23)
+        self.assertEqual(len(modelos), 29)
         for r in tabela:
             chave = r["modelo"], r["tracao"], r["uf"], r["ano_fabricacao"]
             self.assertNotIn(chave, registros)
@@ -25,7 +25,7 @@ class MercadoRegional(unittest.TestCase):
             self.assertEqual(r["regiao"], REGIOES.get(r["uf"], "Sem UF"))
             self.assertIn(r["uf"], set(REGIOES) | {"NI"})
             self.assertGreater(int(r["frota"]), 0)
-        self.assertEqual(sum(int(r["frota"]) for r in tabela), 395892)
+        self.assertEqual(sum(int(r["frota"]) for r in tabela), 468147)
         visao = panorama(oficiais, MODELOS, ler("serie_top20.csv"), tabela)
         for r in ler("frota.csv"):
             if r["modelo"] in modelos:

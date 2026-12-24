@@ -18,7 +18,7 @@ from .fontes_axor import texto, valor
 from .geografia import REGIOES
 from .normalizacao import tracao
 from .portais_regionais import identificar
-from .ranking import ranking
+from .ranking import segmentos_mercado
 from .vitrines import CAVALO, INDEFINIDO, RIGIDO
 
 QT = "https://querotruck.com.br/"
@@ -51,9 +51,15 @@ TERMOS = (
     "18-260",
     "3033",
     "Axor",
+    "R 420",
+    "R 450",
+    "R 540",
+    "31-320",
+    "30-320",
+    "Accelo 817",
 )
 ALVO = re.compile(
-    r"FH|VM|XF|11[-.]?180|17[-.]?210|26[-.]?(260|320)|25[-.]?420|29[-.]?520|9[-.]?180|18[-.]?260|ATEGO|ACCELO|AXOR|R[ -]?(460|560)|METEOR|3344|2545|1719|3033|2429|1117",
+    r"FH|VM|XF|11[-.]?180|17[-.]?210|26[-.]?(260|320)|25[-.]?420|29[-.]?520|9[-.]?180|18[-.]?260|ATEGO|ACCELO|AXOR|R[ -]?(420|450|460|540|560)|3[01][-.]?320|817|METEOR|3344|2545|1719|3033|2429|1117",
     re.IGNORECASE,
 )
 
@@ -86,7 +92,7 @@ def modelo_qt(titulo, descricao):
         familias = re.findall(r"\b(ATEGO|ACCELO|AXOR)\b", marca)
         numeros = set(
             re.findall(
-                r"\b(?:ATEGO|ACCELO|AXOR)[ -]*(\d{4}(?: ?S\b)?)", descricao.upper()
+                r"\b(?:ATEGO|ACCELO|AXOR)[ -]*(\d{4}|817(?: ?S\b)?)", descricao.upper()
             )
         )
         if len(familias) == 1 and len(numeros) == 1:
@@ -94,7 +100,7 @@ def modelo_qt(titulo, descricao):
     return None
 
 
-def conferir_qt(url, cartao, ficha):
+def conferir_qt(url, cartao, ficha, *, nacional=False):
     codigo = url.rsplit("-", 1)[-1]
     titulo = texto(ficha.h1)
     corpo = texto(ficha)
@@ -103,14 +109,14 @@ def conferir_qt(url, cartao, ficha):
     if (
         not ano
         or not local
-        or local[2] not in ESTADOS
+        or local[2] not in (REGIOES if nacional else ESTADOS)
         or not cartao.endswith(f"{local[1]} - {local[2]}")
         or f"Código : {codigo}" not in corpo
         or codigo not in cartao
         or not titulo.endswith("• " + ano[1])
         or titulo.split(" • ")[0] not in cartao
         or ano[2] + " km" not in cartao
-        or "Usado" not in corpo
+        or ("Usado" not in corpo and not (nacional and "Seminovo" in corpo))
     ):
         return None
     descricao = corpo.partition("Descrição do vendedor ")[2].split(
@@ -132,7 +138,11 @@ def conferir_qt(url, cartao, ficha):
         prod = produtos[0]
         oferta = prod["offers"]
         if (
-            prod["url"] != url
+            (
+                nacional
+                and oferta.get("itemCondition") != "https://schema.org/UsedCondition"
+            )
+            or prod["url"] != url
             or str(prod["sku"]) != codigo
             or prod["name"] != titulo.split(" • ")[0]
             or oferta["availability"] != "https://schema.org/InStock"
@@ -149,7 +159,10 @@ def conferir_qt(url, cartao, ficha):
         if "Início TOCO" in corpo
         else INDEFINIDO
     )
-    return item(url, codigo, modelo, local[2], titulo, ano[1], ano[2], preco, tipo)
+    r = item(url, codigo, modelo, local[2], titulo, ano[1], ano[2], preco, tipo)
+    if nacional:
+        r["cidade"] = local[1]
+    return r
 
 
 def querotruck(pagina, ler, vistos, uf=""):
@@ -537,7 +550,7 @@ def importar(db, dia, coletas, marcador="?"):
     if not ofertas:
         raise ValueError("Execute a coleta diária antes da ampliação regional")
     feitas = {(f, b) for f, b, e in regional.anteriores(db, dia, marcador) if not e}
-    segmentos = {r["modelo"]: r["segmento"] for r in ranking()}
+    segmentos = segmentos_mercado()
     catalogo = {m for m, _ in base_frota()}
     resultado = {}
     for fonte, busca, n, itens in coletas:

@@ -217,6 +217,6 @@ class Cruzamento(unittest.TestCase):
         self.assertEqual(registros[0][:5], ("Via Dupla Transportes", 1, 1, "", ""))
         self.assertTrue(registros[1][5])
         resumo = list(csv.DictReader(io.StringIO(aplicacoes.relatorio(db))))
-        self.assertEqual(len(resumo), 23)
+        self.assertEqual(len(resumo), 29)
         self.assertEqual(sum(int(x["proprietario_citado"]) for x in resumo), 1)
         self.assertEqual(sum(int(x["anuncios"]) for x in resumo), 1)

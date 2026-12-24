@@ -54,7 +54,7 @@ def oferta(url):
 
 class Leitura(unittest.TestCase):
     def test_recorte_e_prioridade(self):
-        self.assertEqual(len(marcas.MODELOS), 11)
+        self.assertEqual(len(marcas.MODELOS), 17)
         self.assertLessEqual(marcas.MODELOS, set(aplicacoes.modelos()))
         self.assertEqual(set(marcas.CATALOGOS), set(fichas.ROTAS))
         self.assertTrue(all("2545" in k for k in list(marcas.FILTROS)[:2]))

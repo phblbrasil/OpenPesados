@@ -31,6 +31,11 @@ class Empresa:
 
 
 FONTES = {
+    "friobom": Empresa(
+        "Friobom Distribuidora",
+        "https://friobomdistribuidora.com.br/",
+        "caminhoes na frota",
+    ),
     "botuvera": Empresa(
         "Seminovos Botuverá",
         "https://botuvera.com/seminovos/",

@@ -7,10 +7,26 @@ from .geografia import REGIOES
 
 
 def vendedor(r):
-    """Separar lojas apenas em rotas com identificador de loja antes do anúncio."""
+    """Distinguir lojas por rota pública ou pelo código conferido na ficha."""
     fonte = r["fonte"]
     u = urlsplit(r.get("url") or "")
     partes = u.path.strip("/").split("/")
+    if fonte == "truckradar":
+        from .vw30 import origem
+
+        try:
+            loja, _ = origem(r)
+        except (KeyError, ValueError):
+            return fonte
+        return "denigris" if loja == "de-nigris---mb" else "maquinas/" + loja
+    if fonte in ("olx", "mercadolivre"):
+        from .ofertas_uf import vendedor as loja_publica
+
+        return loja_publica(r)
+    if fonte == "maquinalista":
+        from .nacional import loja as loja_maquinalista
+
+        return loja_maquinalista(r)
     if partes[-1] != str(r["codigo"]):
         return fonte
     if (
@@ -23,6 +39,8 @@ def vendedor(r):
         loja = partes[-2]
         if loja.upper() in REGIOES and len(partes) >= 10:
             loja = partes[-3]
+        if loja == "de-nigris---mb":
+            return "denigris"
         return "maquinas/" + loja if loja else "maquinas"
     if (
         fonte == "scvirtual"

@@ -1,4 +1,4 @@
-"""Distribuição diária de anúncios pelos 23 modelos da pesquisa e pelas UFs do Renavam."""
+"""Distribuição diária de anúncios pelos 29 modelos da pesquisa e pelas UFs do Renavam."""
 
 import argparse
 import json

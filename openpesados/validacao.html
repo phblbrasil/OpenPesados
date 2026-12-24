@@ -61,7 +61,7 @@
         <div id="rfTesteV3" class="rf-list"></div>
         <p id="rfLeituraV3" class="rf-note"></p>
         <p>A AUC mede a qualidade da ordenação. Top 10% mostra a proporção de casos positivos no primeiro décimo da fila. O intervalo de 95% compara cada AUC com a da v2 no mesmo corte.</p>
-        <div class="rf-links"><a id="rfValidacaoV3" download>Resultados dos 23 modelos em CSV</a></div>
+        <div class="rf-links"><a id="rfValidacaoV3" download>Resultados dos 29 modelos em CSV</a></div>
         <h3>Novos anúncios nos 30 dias seguintes</h3>
         <p id="rfFuturoV3"></p>
       </section>
@@ -141,7 +141,7 @@
         <p>Os períodos de um mesmo ano se sobrepõem. Clique em uma linha para mudar o período.</p>
       </section>
       <section class="quadro">
-        <div class="rf-row"><h2>Desempenho dos 23 modelos</h2><button id="rfBaixar">Baixar resultados em CSV</button></div>
+        <div class="rf-row"><h2>Desempenho dos 29 modelos</h2><button id="rfBaixar">Baixar resultados em CSV</button></div>
         <p>Selecione um modelo para detalhar a comparação. A média dá o mesmo peso a cada modelo com pelo menos dez casos com sinal e dez sem sinal.</p>
         <div class="rf-list" id="rfTabela"></div>
         <p>As contagens totais incluem todos os pares elegíveis. Modelos com poucos casos ficam fora da média. O traço indica resultado indisponível.</p>
@@ -521,7 +521,7 @@
 
          [d.v2.todos,...perfis].forEach(s=>e('Perfil').add(new Option(s,s)))
        }
-       e('Modelo').add(new Option('Todos os 23 modelos','0'));modelos.forEach((m,i)=>e('Modelo').add(new Option(label(m),i+1)));
+       e('Modelo').add(new Option('Todos os 29 modelos','0'));modelos.forEach((m,i)=>e('Modelo').add(new Option(label(m),i+1)));
        meses.forEach(m=>e('Mes').add(new Option(dt(m),m)));
        [...new Set(Object.values(d.mapa).map(x=>x[0]))].sort().forEach(u=>e('Uf').add(new Option(u,u)));
        [...new Set(d.setores.map(x=>x[2]))].sort().forEach(s=>e('FiltroSetor').add(new Option(s,s)));

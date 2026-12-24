@@ -1,0 +1,45 @@
+name: Dados públicos do RNTRC
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '43 13 * * 2'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/rntrc.yml'
+      - 'dados/cnpjs_vw30320.csv'
+      - 'openpesados/rntrc.py'
+      - 'openpesados/rntrc_vw30.py'
+      - 'dados/vw30320_renavam.csv'
+
+permissions:
+  contents: read
+
+jobs:
+  antt:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Consultar a ANTT e cruzar com o retrato municipal
+        run: python -m openpesados.rntrc_vw30
+      - name: Guardar apenas agregados e registros das empresas em investigação
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: rntrc
+          include-hidden-files: true
+          path: |
+            .local/rntrc/vw30320_rntrc.csv
+            .local/rntrc/vw30320_renavam.csv
+            .local/rntrc/municipios_antt.csv
+            .local/rntrc/composicao_antt.csv
+          retention-days: 14

@@ -24,7 +24,7 @@ def cartoes(p):
         nome = texto(card.h3)
         # O portal é multimarcas. A marca só será confirmada na ficha técnica.
         s = normalizar(nome)
-        if re.match(r"^(?:constellation )?18 ?260\b", s):
+        if re.match(r"^(?:constellation )?(?:18 ?260|30 ?320)\b", s):
             nome = "Volkswagen " + nome
         if re.match(r"^(?:axor|accelo)\b", s):
             nome = "Mercedes-Benz " + nome
@@ -47,7 +47,12 @@ def ficha(codigo, nome, card, p):
     marca = normalizar(campos["marca"])
     alvo = redes.modelo(nome)
     conferir(
-        marca in (("vw", "volkswagen") if alvo == redes.VW else ("mercedes benz", "mb"))
+        marca
+        in (
+            ("vw", "volkswagen")
+            if alvo in (redes.VW, redes.VW_30)
+            else ("mercedes benz", "mb")
+        )
     )
     if not re.match(r"^(?:vw|volkswagen|mercedes benz|mb)\b", normalizar(titulo)):
         titulo = marca + " " + titulo

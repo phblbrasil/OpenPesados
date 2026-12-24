@@ -78,15 +78,15 @@ class Amostragem(unittest.TestCase):
     def test_csvs_publicos_fecham_por_modelo_e_regiao(self):
         ufs = ler("amostra_uf.csv")
         regioes = ler("amostra_regiao.csv")
-        self.assertEqual(len(ufs), 23 * 28)
-        self.assertEqual(len(regioes), 23 * 6)
+        self.assertEqual(len(ufs), 29 * 28)
+        self.assertEqual(len(regioes), 29 * 6)
         self.assertEqual(len({(r["modelo"], r["uf"]) for r in ufs}), len(ufs))
         self.assertEqual(len({r["dia"] for r in ufs + regioes}), 1)
         self.assertFalse(
             set(ufs[0])
             & {"codigo", "url", "km", "valor_exibido_brl", "preco_anunciado_brl"}
         )
-        self.assertEqual(sum(int(r["frota"]) for r in ufs), 395892)
+        self.assertEqual(sum(int(r["frota"]) for r in ufs), 468147)
         for r in regioes:
             linhas = [
                 a

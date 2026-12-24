@@ -5,6 +5,14 @@
   "outputDirectory": "public",
   "regions": ["gru1"],
   "functions": {
+    "api/coletas/pregoes.py": {
+      "maxDuration": 300,
+      "includeFiles": "{dados/*.csv,openpesados/*.crt,openpesados/navegador/*}"
+    },
+    "api/coletas/arquivos_leiloes.py": {
+      "maxDuration": 300,
+      "includeFiles": "{dados/*.csv,openpesados/*.crt,openpesados/navegador/*}"
+    },
     "api/coletas/marcas.py": {
       "maxDuration": 300,
       "includeFiles": "{dados/*.csv,openpesados/*.crt,openpesados/navegador/*}"
@@ -27,6 +35,10 @@
     {"source": "/painel", "destination": "/api/painel"}
   ],
   "crons": [
+    {"path": "/api/desagio_leiloes", "schedule": "48 2 * * *"},
+    {"path": "/api/coletas/pregoes", "schedule": "23 * * * *"},
+    {"path": "/api/coletas/arquivos_leiloes", "schedule": "39 * * * *"},
+    {"path": "/api/coleta_leiloes", "schedule": "2,17,32,47 * * * *"},
     {"path": "/api/coletas/municipios", "schedule": "0,10,20,30,40,50 20 * * *"},
     {"path": "/api/atualizar_iprf", "schedule": "45 10,13 * * *"},
     {"path": "/api/atualizar_renavam", "schedule": "15 9 * * *"},

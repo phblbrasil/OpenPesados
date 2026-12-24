@@ -13,12 +13,21 @@ from . import frotistas, historico
 from .estoques import sessao
 from .marketplaces import texto
 from .normalizacao import tracao
+from .ranking import EXPANSAO
 
 AXOR = "M.BENZ/AXOR 3344S"
 SEM_SUFIXO = "M.BENZ/AXOR 3344"
 METEOR = "VW TRUCK E BUS/METEOR 29.520"
 CONSTELLATION = "VW TRUCK E BUS/25.420"
 MODELOS = {AXOR: "Axor 3344 S", CONSTELLATION: "VW 25.420", METEOR: "VW Meteor 29.520"}
+MODELOS.update(
+    {
+        m: m.replace("VW TRUCK E BUS/", "VW ")
+        .replace("M.BENZ/", "MB ")
+        .replace("/", " ")
+        for m in EXPANSAO
+    }
+)
 ROTAS = {
     "unidas": r"https://seminovospesados\.unidas\.com\.br/pesados/[a-z0-9-]+",
     "vamos": r"https://vamos\.com\.br/seminovo/[a-z0-9-]+-\d+",

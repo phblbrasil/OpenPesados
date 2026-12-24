@@ -89,11 +89,11 @@ class Validacao(unittest.TestCase):
     def test_pendencias_e_idempotencia(self):
         db = Mock()
         rows = [
-            (m, False, list(range(23)), None) for m in v.renavam.sequencia("2025-02")
+            (m, False, list(range(29)), None) for m in v.renavam.sequencia("2025-02")
         ]
         db.execute.return_value.fetchall.return_value = rows
         self.assertEqual(v.pendentes(db)[1], ["2025-01", "2025-02"])
-        rows[-1] = ("2025-02", True, list(range(23)), None)
+        rows[-1] = ("2025-02", True, list(range(29)), None)
         with self.assertRaises(ValueError):
             v.pendentes(db)
         rows.pop()

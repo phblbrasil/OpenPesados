@@ -95,7 +95,7 @@ class Cruzamento(unittest.TestCase):
                 x["modelo"] for x in l.ler("compras_frotas") + l.ler("monitor_regional")
             )
         )
-        self.assertEqual(len(modelos), 23)
+        self.assertEqual(len(modelos), 24)
         refs = l.referencias(modelos)
         self.assertEqual(len({r["organizacao"] for r in refs if r["compra"]}), 19)
         self.assertEqual(len({r["modelo"] for r in refs if r["compra"]}), 14)

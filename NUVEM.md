@@ -204,17 +204,17 @@ A [gravação](openpesados/desmobilizacoes.py) usa a mesma trava transacional do
 
 No painel privado, `/api/painel?csv=desmobilizacoes` resume cada tentativa. `/api/painel?csv=triagem_setorial` identifica as fichas e o motivo da decisão. As duas rotas aceitam `&dia=AAAA-MM-DD`. Consulte a [interpretação dos campos](MERCADO.md#catálogos-de-transportadoras-por-setor). Para atualizar a réplica e os relatórios, execute os comandos habituais de sincronização e conferência.
 
-## Monitor dos 23 modelos
+## Monitor dos 29 modelos
 
-O mesmo cron de compradores atende aos 23 modelos. O [cadastro com as fontes](dados/compras_frotas.csv) é distribuído com os demais CSVs do projeto. A [triagem nacional](openpesados/lotes.py) usa a lista de modelos de mercado e procura nomes e variações comerciais das organizações no cadastro.
+O mesmo cron de compradores atende aos 29 modelos. O [cadastro com as fontes](dados/compras_frotas.csv) é distribuído com os demais CSVs do projeto. A [triagem nacional](openpesados/lotes.py) usa a lista de modelos de mercado e procura nomes e variações comerciais das organizações no cadastro.
 
 O painel privado e a exportação do SQLite oferecem sete relatórios.
 
 | CSV no painel | Conteúdo |
 |---|---|
-| `mapa_compradores` | Os 23 modelos com volumes por ano e lacunas explícitas. Uma célula em branco indica ausência de volume confirmado. |
+| `mapa_compradores` | Os 29 modelos com volumes por ano e lacunas explícitas. Uma célula em branco indica ausência de volume confirmado. |
 | `compras_frotas` | Compradores, operadores, fontes, ano de referência e critério de inclusão. |
-| `monitor_regional` | Vínculos a investigar para os nove modelos, com fonte e canal direto quando disponível. |
+| `monitor_regional` | Vínculos a investigar para dez modelos, com fonte e canal direto quando disponível. |
 | `prioridades_regionais` | Frota por região e municípios prioritários para coleta. |
 | `frota_polos` | Estoque por modelo e município em três edições do RENAVAM, com saldo líquido e recorte 6x4. |
 | `canais_polos` | Evidências e páginas para as buscas de VM 360, R 560 e Axor 3344 S nos sete municípios. |
@@ -224,11 +224,11 @@ Em 22/12/2026 são 55 consultas diárias, com seis consultas de vitrines ou fich
 
 Nos sites institucionais, a rotina identifica sinais de venda, leilões, desfazimento e renovação. Em [JE Leilões](https://www.jeleiloes.com.br/) e [Mega Leilões](https://www.megaleiloes.com.br/veiculos/caminhoes), avalia cada cartão da página consultada isoladamente. Nos feeds de Agência Transporta Brasil, Blog do Caminhoneiro e Caminhões e Carretas, confere cada notícia separadamente. O monitor cobre o conteúdo disponível nessas páginas e feeds, sem garantia de capturar todos os editais ou ofertas do país.
 
-A [lista regional](dados/monitor_regional.csv) acrescenta 18 nomes às buscas compartilhadas. Quatorze também têm página própria na rotina. Quando `canal_direto` está vazio, a cobertura depende de menções nos canais compartilhados. Os links de evidência são referências para conferência manual. A rotina não acessa perfis profissionais nem segue os links dos leiloeiros encontrados nas páginas.
+A [lista regional](dados/monitor_regional.csv) reúne 34 organizações nas buscas compartilhadas. Dessas, 26 têm ao menos um canal próprio na rotina. Quando `canal_direto` está vazio, a cobertura depende de menções nos canais compartilhados. Os links de evidência são referências para conferência manual. A rotina não acessa perfis profissionais nem segue os links dos leiloeiros encontrados nas páginas.
 
 A Rodojunior sinaliza modelos na vitrine quando a mensagem de estoque vazio desaparece. A AMAGGI sinaliza links de leilão ou balcão de vendas, descartando prazos vencidos pela data de São Paulo. Costa Rica e Aracati exigem evidência no próprio edital. As demais páginas institucionais são verificadas por menção a venda ou renovação da frota.
 
-Em [Lance Leilões](https://www.lanceleiloes.com.br/lotes/veiculo), JE e Mega, um dos nove modelos sem organização reconhecida gera `revisar_lote_sem_vinculo`. Na [Rodomano](https://www.rodomano.com.br/15/Satisfacao.aspx), o mesmo depoimento deve conter o modelo e uma única organização reconhecida para gerar `revisar_entrega`. A rotina guarda um identificador derivado do conteúdo, sem copiar o depoimento. Conferir versão, volume e data. O dia da leitura pode ser posterior à entrega.
+Em [Lance Leilões](https://www.lanceleiloes.com.br/lotes/veiculo), JE e Mega, um dos dez modelos sem organização reconhecida gera `revisar_lote_sem_vinculo`. Na [Rodomano](https://www.rodomano.com.br/15/Satisfacao.aspx), o mesmo depoimento deve conter o modelo e uma única organização reconhecida para gerar `revisar_entrega`. A rotina guarda um identificador derivado do conteúdo, sem copiar o depoimento. Conferir versão, volume e data. O dia da leitura pode ser posterior à entrega.
 
 O [cadastro dos sete polos](dados/canais_polos.csv) usa `modelo_procurado` para delimitar cada busca. A rotina de compradores verifica também Reche, Prefeitura de Caetité, Comber, Transpanorama, notícias da Vale, Vamos Parauapebas e GC Transportes. Faz a leitura da página configurada de Gutemberg Araújo, Leilões Judiciais e Casa de Leilões. A cobertura se limita aos cartões e notícias visíveis em cada endereço. O monitor de Parauapebas usa o identificador original da Vamos para detectar alterações e não reinsere o anúncio na amostra de preços.
 
@@ -241,7 +241,7 @@ Leia o campo `sinal` antes de contar os anúncios. Uma possível desmobilizaçã
 A [migração do monitor](supabase/migrations/20261222000700_monitor_frotas.sql) guarda as leituras em `monitor_frotas` no esquema privado. A [rotina autenticada](api/compradores.py) roda às 14h10 de Brasília. Às 14h40 retoma apenas canais pendentes, respeitando bloqueios. A [lista de lotes](dados/compradores_axor.csv) é revisada manualmente. Para incluir outra empresa, verifique o vínculo da vitrine, acrescente o canal em [compradores.py](openpesados/compradores.py) e teste o leitor.
 
 - [4K](https://4kcaminhoes.com.br/vender/) e [K Log](https://klogcaminhoes.com.br/vender/) identificam a Kothe como origem. Conferimos a declaração e percorremos os catálogos até a última página. O identificador é o do anúncio em cada portal. Os links apontam à vitrine para evitar placas no endereço das fichas.
-- A loja Seminovos Botuverá no Máquinas de Construção exige o código 9752, veículo ativo, publicado e à venda. A vitrine (`maquinas`) pode estar incompleta. A consulta `botuvera_fichas` verifica diretamente as fichas encontradas na pesquisa inicial e na coleta dos 23 modelos, inclusive em leituras anteriores. Para contar anúncios da empresa, deduplique esses dois canais pelo código do portal. O monitor também procura indicações de venda no [site da empresa](https://botuvera.com/seminovos/).
+- A loja Seminovos Botuverá no Máquinas de Construção exige o código 9752, veículo ativo, publicado e à venda. A vitrine (`maquinas`) pode estar incompleta. A consulta `botuvera_fichas` verifica diretamente as fichas encontradas na pesquisa inicial e na coleta dos 29 modelos, inclusive em leituras anteriores. Para contar anúncios da empresa, deduplique esses dois canais pelo código do portal. O monitor também procura indicações de venda no [site da empresa](https://botuvera.com/seminovos/).
 - Para a [GTS de Betim](https://www.gtstransportes.com.br/), consultamos a página inicial e o [índice do blog](https://www.gtstransportes.com.br/blog). Menções a renovação, venda, leilão ou desmobilização e links para seminovos geram sinais para revisão. Até haver um canal de estoque verificado, a disponibilidade é desconhecida.
 
 O painel oferece `/api/painel?csv=compradores_axor`, com filtro opcional `&dia=AAAA-MM-DD`. Cada linha compara a oferta com a última leitura válida do mesmo canal. O relatório indica primeira leitura, entrada, mudança, reaparecimento e ausência. Falhas ficam explícitas e preservam a referência anterior. Uma ausência não comprova venda. O sinal de Axor exige versão S e tração 6x2 explícitas no cartão. Grafias incompletas vão para revisão. Os preços estão em centavos e os cartões podem aparecer em outros portais. O monitor não grava ofertas na amostra de preços.
@@ -254,7 +254,7 @@ Das [164 consultas](openpesados/marcas.py), 85 fazem parte da [ampliação no No
 
 A De Nigris publica várias páginas e a Savar carrega mais veículos durante a rolagem. A rotina confere os totais antes da seleção. Savar, Rodoeverton, Peres Diesel, VolksConfia e a rede Scania compartilham o limite de um navegador por vez. A consulta `marcas/botuvera` identifica a loja no portal Máquinas de Construção e conserva o código do portal para comparação com a coleta nacional. Na VUC, a âncora identifica o bloco individual do veículo na página do catálogo.
 
-O relatório privado `ampliacao_marcas.csv` mostra cada tentativa, o endereço consultado, os cartões examinados e os anúncios incluídos. A coluna `incluidas` conta as inclusões nos 23 modelos. A coluna `scania_fora_recorte` soma as ofertas registradas separadamente. As colunas `axor_2545s`, `accelo_1117` e `vw_18260` contam inclusões após deduplicação. A coluna `revisao_km` conta leituras acima de 3 milhões de km ou abaixo de 10 mil km em veículos com dois anos-modelo ou mais. Confira a coluna `erro` antes de interpretar um zero. Para localizar as fichas, filtre o campo `busca` pelo prefixo `marcas/` em `ofertas_regionais.csv`. Os dados usam as tabelas existentes. A [metodologia](MERCADO.md#ampliação-de-mercedes-benz-scania-e-volkswagen) detalha o recorte e suas limitações.
+O relatório privado `ampliacao_marcas.csv` mostra cada tentativa, o endereço consultado, os cartões examinados e os anúncios incluídos. A coluna `incluidas` conta as inclusões nos 29 modelos. A coluna `scania_fora_recorte` soma as ofertas registradas separadamente. As colunas `axor_2545s`, `accelo_1117` e `vw_18260` contam inclusões após deduplicação. A coluna `revisao_km` conta leituras acima de 3 milhões de km ou abaixo de 10 mil km em veículos com dois anos-modelo ou mais. Confira a coluna `erro` antes de interpretar um zero. Para localizar as fichas, filtre o campo `busca` pelo prefixo `marcas/` em `ofertas_regionais.csv`. Os dados usam as tabelas existentes. A [metodologia](MERCADO.md#ampliação-de-mercedes-benz-scania-e-volkswagen) detalha o recorte e suas limitações.
 
 ### Canais do Norte e Nordeste
 
@@ -262,7 +262,7 @@ Aplique a [migração da tabela complementar da Scania](supabase/migrations/2026
 
 Os filtros com prefixo `marcas/norte/` rodam na fila de cada domínio. O [catálogo da Scania](openpesados/seminovos_scania.py) usa o Chromium incluído na função. O processo abre as páginas públicas em sequência, aceita apenas cookies técnicos e verifica o total exibido. A aplicação lê as fichas individuais fora da transação.
 
-O relatório privado [Scania no Norte e Nordeste](https://openpesados.vercel.app/api/painel?csv=scania_regionais) aceita `&dia=AAAA-MM-DD`. A sincronização também gera `scania_regionais.csv`. O preço exibido está em centavos. As ofertas desse arquivo não entram nas estatísticas dos 23 modelos. A [metodologia](MERCADO.md#ofertas-no-norte-e-nordeste) explica os critérios de localização e de revisão.
+O relatório privado [Scania no Norte e Nordeste](https://openpesados.vercel.app/api/painel?csv=scania_regionais) aceita `&dia=AAAA-MM-DD`. A sincronização também gera `scania_regionais.csv`. O preço exibido está em centavos. O arquivo preserva a triagem antiga. R 420, R 450 e R 540 passaram ao mercado após deduplicação. Não some a triagem à amostra. A [metodologia](MERCADO.md#ofertas-no-norte-e-nordeste) explica os critérios de localização e de revisão.
 
 ### Venda direta nacional e bancos
 
@@ -272,8 +272,142 @@ As dez consultas com prefixo `marcas/direta/` usam os mesmos horários da busca 
 
 Consulte o [relatório de triagem](https://openpesados.vercel.app/api/painel?csv=triagem_direta) com `&dia=AAAA-MM-DD`. O campo `exibido_centavos` guarda preços de venda direta em centavos. Os lotes bancários ficam sem preço. A triagem contém também as inclusões, então não some as suas linhas às de `ofertas_regionais`. Para distinguir uma busca vazia de uma falha, confira `ampliacao_marcas.csv` pelo mesmo dia, fonte e busca. A [metodologia](MERCADO.md#venda-direta-e-lotes-de-bancos-no-brasil) explica os critérios e os limites de cobertura.
 
+### Histórico de leilões dos 29 modelos
+
+A [rotina de leilões](LEILOES.md) usa tabelas privadas no Supabase, separadas das séries de anúncios. Aplique as migrações de [lotes](supabase/migrations/20261224000100_leiloes.sql) e [arquivos](supabase/migrations/20261224000200_arquivos_leiloes.sql) pelo comando de migração do projeto antes de ativar os crons. A coleta ao vivo roda a cada 15 minutos. A fila de arquivos roda a cada hora em `/api/coletas/arquivos_leiloes` e usa o Chromium do build para o Lance Justo. As duas rotinas e os quatro relatórios exigem autenticação. A réplica SQLite de anúncios não inclui estas tabelas.
+
 ### Busca nacional por Axor 2545 S 6x2
 
 Os [dez catálogos e cinco termos adicionais](openpesados/axor_brasil.py) rodam na fila diária de marcas. No [CSV privado de buscas](https://openpesados.vercel.app/api/painel?csv=ampliacao_marcas), filtre pelo prefixo `marcas/axor-br/` para as vitrines e pelos cinco caminhos de `TERMOS` precedidos de `marcas/` para o NaPista. O portal pode alterar a ordem das palavras ao redirecionar. Conferimos o termo da página final. A loja GTS usa a chave da fonte MF Rural para evitar repetir um anúncio do mesmo portal. A coluna `axor_2545s` conta inclusões após a verificação da versão e a deduplicação. Um catálogo vazio precisa informar essa condição. Uma falha de leitura fica na coluna `erro`.
 
 A rotina utiliza as tabelas de buscas e ofertas regionais existentes. Consulte a [metodologia](MERCADO.md#axor-2545-s-6x2-no-brasil) para as regras de identificação e os limites da cobertura.
+
+### Pesquisa de pregões encerrados
+
+Aplique também a [migração de origens](supabase/migrations/20261224000300_origens_leiloes.sql) e instale as dependências de `requirements.txt`. O endpoint privado `/api/coletas/pregoes` executa no minuto 23 de cada hora. Consulta até duas páginas da Mega e um catálogo da Freitas por execução. A fila revisita diariamente as quatro primeiras páginas da Mega, além dos eventos recentes. O restante volta em 30 dias. A primeira consulta do dia inclui a agenda da Freitas e até 120 posições do arquivo da Mega. Para incorporar um catálogo histórico da Freitas que já saiu da agenda, valide o link público e inclua seu identificador em `CATALOGOS`.
+
+A rotina também registra uma verificação diária de disponibilidade da Superbid, Copart e Via Trucks em `leilao_coletas`, sob o prefixo `acesso_`. Os estados de bloqueio e `revisar_acesso` são sinais operacionais, sem inserção de lotes. A Via Trucks e o NaPista são fontes potenciais de anúncios. Preços pedidos ficam fora das arrematações.
+
+A Sodré Santoro usa o Chromium instalado na estação de coleta. O navegador do build recebeu HTTP 403 na verificação inicial. Para executar a rotina local com o ambiente do projeto, instale Playwright e mantenha Chromium ou Google Chrome disponível. Execute `python -m openpesados.coleta_pregoes` na raiz com `POSTGRES_URL` em `.env.local`. A estação usa o timer de usuário `openpesados-pregoes.timer` às 00h31, 04h31, 08h31, 12h31, 16h31 e 20h31 de Brasília. Cada execução processa até três eventos. O timer depende da estação e do serviço de usuário ativos. Consulte a última execução com `systemctl --user status openpesados-pregoes.service`.
+
+### Deságio de leilões
+
+Aplique a [migração de configuração e deságio](supabase/migrations/20261224000400_desagio_leiloes.sql) após as três migrações anteriores dos leilões. Os leitores gravam os atributos técnicos durante as consultas. A rota privada `/api/desagio_leiloes` atualiza a tabela `leilao_desagio_diario` às 02h48 UTC, 23h48 de Brasília. O cálculo lê a amostra de anúncios e os resultados na mesma transação. A chave por dia permite recalcular o corte sem duplicar linhas. Cortes anteriores permanecem disponíveis no banco privado.
+
+O [endpoint autenticado](api/leiloes.py) aceita quatro opções adicionais. Cada CSV traz a data de corte e a versão do cálculo.
+
+| Parâmetro | Conteúdo |
+| --- | --- |
+| `csv=desagios` | Resultados e restrições de cada venda, inclusive sem referência |
+| `csv=desagios_origem` | Grupos por origem do lote, ano, configuração e janela de anúncios |
+| `csv=comparaveis` | Evidência de cada preço usado, data e vínculo com o lote |
+| `csv=cobertura_desagios` | Todos os modelos do cadastro, incluindo os que não têm vendas ou anúncios elegíveis |
+
+A estação de coleta usa o timer de usuário `openpesados-desagio.timer` às 23h56 de Brasília. O comando `python -m openpesados.desagio` lê o ambiente em `.env.local` e executa o cálculo se ainda não houver uma atualização daquele dia a partir das 23h45. Consulte a [metodologia e os limites das janelas](LEILOES.md#deságio-em-relação-ao-preço-anunciado).
+
+## Catálogo de 29 modelos
+
+O catálogo ampliado tem um esquema privado próprio, `mercado29`. O primeiro esquema no caminho de busca contém a série municipal, os treinos, os testes, as taxas, as fotografias e as filas municipais. Os índices de modelo nos dados compactados dependem da ordem de cada catálogo. A série anterior fica disponível em `openpesados`. Anúncios e leilões continuam compartilhados por identificador textual. A [migração da série](supabase/migrations/20261224000500_mercado29.sql) reabre os eventos históricos já lidos. A [migração da triagem](supabase/migrations/20261224000600_scania_mercado.sql) preserva a evidência original e elimina repetições por dia, fonte e código ou por modelo, ano e quilometragem a partir de 10 mil km.
+
+Em uma instalação com a amostra comercial já disponível, reproduza a carga inicial com as dependências de coleta e de treino instaladas. Aplique as migrações antes de ativar a nova versão. Mantenha os arquivos do piloto. Os comandos usam a conexão administrativa apenas para as migrações e os treinos.
+
+```sh
+.venv/bin/python -m openpesados.postgres migrar
+.venv/bin/python -m openpesados.renavam --publicar
+.venv/bin/python -m openpesados.iprf
+.venv/bin/python -c 'from dotenv import load_dotenv; load_dotenv(".env.local", interpolate=False); from openpesados import validacao; print(validacao.atualizar())'
+.venv/bin/python -m openpesados.treinar_iprf --publicar
+.venv/bin/python -m openpesados.iprf_v2
+.venv/bin/python -m openpesados.taxas
+.venv/bin/python -c 'from dotenv import load_dotenv; load_dotenv(".env.local", interpolate=False); from openpesados import iprf_v3; print(iprf_v3.treinar())'
+.venv/bin/python -m openpesados.expansao diaria
+```
+
+As rotas agendadas da Vercel usam o novo catálogo após o deploy. Para a reserva local, instale o Playwright em `.local/leiloes/sodre` ou no ambiente Python e disponibilize Chrome ou Chromium. Execute `sh scripts/instalar-expansao.sh`. Às 14h35 de Brasília a estação verifica competências pendentes do IPRF, retoma os nove filtros nacionais da NaPista e atualiza o cruzamento municipal. No minuto 53 de cada hora consulta as filas de leilões com as mesmas chaves de execução usadas na nuvem. A Sodré mantém o timer separado. Confira com `systemctl --user list-timers 'openpesados-29*'`. O timer do RENAVAM continua responsável pelos ZIPs. Os treinos permanecem congelados após a carga inicial.
+
+### Busca nacional de VW 31.320, VW 30.320, Accelo 817 e Axor 2545 S
+
+O cron existente de `/api/coletas/marcas` e a reserva local das 14h35 de Brasília compartilham as 21 consultas `marcas/nacional/` no Supabase. O [plano](openpesados/nacional.py) inclui a De Nigris, que passou a aceitar o 817, e complementa as buscas da NaPista. O relatório privado `ampliacao_marcas.csv` mostra cartões, inclusões e erros por consulta. Veja os [critérios de conferência](MERCADO.md#busca-nacional-de-usados-em-24122026).
+
+A Maquinalista é consultada por marca em blocos de sete páginas, com o último bloco seguindo até o fim do estoque, limitado a 50 páginas por marca. A Maggi percorre até dez páginas renderizadas. O QueroTruck e o Máquinas de Construção usam a primeira página por filtro. O coletor respeita a janela de execução, interrompe o domínio em caso de restrição e retoma as consultas pendentes. Uma visita concluída sem inclusão também encerra aquele filtro no dia. Use a rotina diária acima para retomar uma execução interrompida.
+
+### Frotistas do Axor e diversidade por UF
+
+O cron de compradores e a reserva local leem os mapas públicos de [4K](https://4kcaminhoes.com.br/carros-sitemap.xml), [K Log](https://klogcaminhoes.com.br/carros-sitemap.xml), [Botuverá](https://botuvera.com/wp-sitemap-posts-classificados-1.xml) e [GTS](https://www.gtstransportes.com.br/blog-posts-sitemap.xml). As consultas de um mesmo domínio rodam em série. Um mapa com mais de 90 endereços requer revisão. A comparação histórica ignora visitas incompletas.
+
+No relatório de compradores, `4k_fichas` e `klog_fichas` complementam os cartões com a versão e a tração do texto. Apenas dúvidas e confirmações de 2545 entram nesses dois canais. Os códigos podem ser cruzados com os das vitrines respectivas. Guardamos a URL do mapa porque os endereços de algumas fichas contêm placas. O canal `botuvera_direto` observa os classificados e `gts_publicacoes` registra somente possíveis desmobilizações no texto dos artigos. O monitor não inclui preços na amostra de mercado.
+
+A [fila de marcas](openpesados/marcas.py) inclui 54 buscas estaduais da NaPista, uma de Volkswagen e outra de Accelo por UF, além dos filtros nacionais de pesados de 2024 e 2025. A OLX usa duas buscas nacionais. O Mercado Livre acompanha a primeira página pública de caminhões Volkswagen e duas fichas de 30.320 já identificadas. As buscas usam a primeira página de cada filtro e não garantem cobertura integral. Se houver uma conta comercial identificável, a coleta de OLX e Mercado Livre usa uma chave derivada por portal na contagem de origens. A chave não vincula contas entre portais.
+
+A reserva das 14h35 de Brasília usa as mesmas chaves por dia, fonte e consulta da nuvem. Ela retoma os canais pendentes do Axor antes das buscas de anúncios. Veja os [resultados e limites](MERCADO.md#frotistas-do-axor-e-cobertura-estadual-em-24122026).
+
+### VW 30.320 nas três regiões com menor cobertura
+
+O cron de marcas e a reserva das 14h35 compartilham 52 consultas com prefixo `marcas/vw30/`. O [plano por UF](openpesados/vw30.py) ordena as buscas de cada fonte pelo número de origens comerciais e pela frota. Truck Radar percorre até 12 páginas por UF e Vamos até oito por catálogo. Paginação incompleta gera erro. OLX e Mercado Caminhões usam a primeira página estadual. Uma restrição de acesso interrompe o canal no dia. As consultas concluídas são reutilizadas. A reserva também retoma as visitas pendentes da Bravo, Reche e Cavalheiro.
+
+No relatório privado `ampliacao_marcas.csv`, `vw_30320` conta inclusões após a deduplicação. Para as consultas `marcas/vw30/alertas`, confira a coluna `alertas_vw_30320` e abra o catálogo se houver sinal. Essas três consultas registram em `buscas_regionais.cartoes` apenas os títulos correspondentes e deixam a coluna geral de cartões em branco no relatório. Consulte os [limites e resultados da rodada](MERCADO.md#vw-30320-no-norte-nordeste-e-centro-oeste-em-24122026).
+
+### Canais de frotistas do VW 30.320
+
+A [triagem](openpesados/compras_vw30.py) usa as consultas diárias de `/api/compradores` às 14h10 e 14h40 de Brasília após a publicação. A reserva local das 14h35 retoma os canais pendentes do modelo, do Axor e das fontes compartilhadas. Cada canal concluído recebe uma chave por dia no Supabase. Uma restrição de acesso suspende o domínio no dia. O histórico compara apenas consultas concluídas do mesmo canal.
+
+Os dez canais iniciais de empresas são três vitrines da Vamos, uma da LM, duas páginas do Grupo Rio Branco, o mapa de páginas da Masterboi e os sites de Friobom, Mônaco Diesel e Transoeste. A LM usa os cartões visíveis na primeira página com localização em Salvador. A Vamos reaproveita a validação da ficha. Os demais canais sinalizam publicações ou pontos de venda a conferir. O monitor da Transoeste observa a presença do link comercial no site e não lê o Instagram. A cobertura da Transbahia depende de menções públicas.
+
+O [recorte setorial](MERCADO.md#vw-30320-em-mata-de-são-joão-recife-e-bacabal) acrescenta cinco páginas das próprias empresas e uma da Friato. Na Friato, o monitor valida o nome da TMC e o atendimento a Mata de São João no mesmo cartão. Se o distribuidor desaparecer ou mudar, a leitura falha para revisão. A página não representa estoque da TMC. Nos sites de alimentos e combustíveis, uma oferta genérica de venda direta de produtos não gera alerta.
+
+As dez empresas do recorte também entram na rotina nacional de seis leiloeiros, três fontes de notícias e um canal de entregas. Para relacionar uma empresa ao 30.320 nas notícias, a rotina exige nome, modelo e ação no título. Uma referência só no resumo não basta. Nos lotes nacionais, exige nome e versão no mesmo cartão. Diante de mais de uma empresa cadastrada ou modelo reconhecido, mantém a triagem genérica. Os sinais `revisar_noticia_de_compra` e `revisar_lote_empresa` exigem conferência humana. Nenhum deles altera os preços ou as compras confirmadas.
+
+Os oito filtros de leilões consultam BA, PE, MT e MA no [EU Leilão](https://euleilao.com.br/leiloes/caminhoes/ba) e no [HBX](https://hbxleiloes.com.br/leiloes-de-caminhoes/mt). A rotina lê até 24 cartões públicos por UF no primeiro e até oito páginas no segundo. O alerta exige a empresa e o modelo no mesmo cartão para associá-los. Uma menção isolada à empresa indica revisão, sem atribuir o modelo. Uma versão sem empresa identificável gera `revisar_lote_sem_vinculo`. A rotina não grava títulos, placas ou contatos. A saída de uma oferta da página não comprova venda. O relatório `compradores_23` mantém o nome histórico e abrange os 29 modelos.
+
+Para reproduzir o [recorte municipal](dados/vw30320_municipios.csv), com as edições mensais do RENAVAM já processadas em `.local/renavam29`, execute `python -m openpesados.polos_vw30`. O arquivo usa a última competência de 2026 disponível na estação e verifica o total do modelo por município contra o detalhamento por ano de fabricação. Consulte as [fontes mensais](dados/renavam_fontes.csv) e os [critérios do mapeamento](MERCADO.md#compradores-do-vw-30320-em-ba-pe-mt-e-ma).
+
+### RNTRC e frota municipal
+
+Execute `python -m openpesados.rntrc_vw30` na raiz. O instalador `sh scripts/instalar-rntrc.sh` cria o timer de usuário `openpesados-rntrc.timer` para as 12h35 de Brasília, diariamente. A rotina usa a edição local mais recente do RENAVAM após validar os totais. Sem a série local, usa a [edição de referência](dados/vw30320_renavam.csv) com a data explícita. Após o merge, o [GitHub Actions](.github/workflows/rntrc.yml) consulta as fontes às terças às 13h43 UTC com o retrato municipal do repositório e mantém os resultados disponíveis por 14 dias.
+
+Os relatórios locais ficam em `.local/rntrc/`. A pasta `mensal/AAAA-MM/` mantém a última leitura por competência do RENAVAM. A data do registro de transporte fica em coluna própria.
+
+| Arquivo | Unidade de análise |
+|---|---|
+| `vw30320_renavam.csv` | Um município por linha, para totalizar a frota por ano de fabricação. |
+| `vw30320_rntrc.csv` | Uma pista por CNPJ, com origem, referência, situação e localização do cadastro. |
+| `municipios_antt.csv` | ETC ativas por município e equiparação. Disponível após baixar o cadastro oficial. |
+| `composicao_antt.csv` | Agregados estaduais de todas as marcas, por categoria do transportador, tipo de veículo, carroceria e ano. Disponível após baixar o recurso de veículos. |
+
+O [coletor](openpesados/rntrc.py) verifica os metadados CKAN e reutiliza edições já processadas. Usa arquivos temporários para os CSVs nacionais, ignora autônomos no cadastro e guarda apenas agregados e empresas da lista. Cada recurso tem cache independente. Em falha, preserva a cópia anterior e registra o erro. Sem cadastro disponível ou sem correspondência, consulta o Guia do TRC pelo CNPJ completo e indica a data da ficha. Restrições interrompem as consultas ao domínio. Uma resposta 404 não prova ausência no RNTRC. A execução parcial sinaliza a lacuna e tenta novamente na próxima rodada. Veja a [leitura dos resultados](MERCADO.md#cadastro-de-transportadores-e-frota-municipal-do-vw-30320).
+
+### Monitoramento da Friobom
+
+O [monitor](openpesados/friobom.py) acrescenta a [busca do Maranhão Hoje](https://mahoje.com.br/?s=friobom) e o [blog da Mônaco Diesel](https://www.monacodiesel.com.br/blog) aos 24 canais do VW 30.320. Reaproveita o site da Friobom, os oito filtros estaduais e as fontes nacionais. Examina os cartões visíveis e os títulos dos feeds. Nas fichas novas, a descrição precisa declarar vínculo com a frota. Nomes de clientes ou anúncios no mesmo município são insuficientes. A distribuidora e a B & M Transportes têm CNPJs diferentes. Uma menção à marca sem identificação da pessoa jurídica permanece em revisão.
+
+O relatório de compradores no Supabase distingue entrega e possível desmobilização. O rótulo com o número 77 exige menção aos 77 veículos, à Mônaco e a 2025 ou aos 25 anos. A classificação é uma pista para conferência humana. Os alertas não alteram preços ou compras confirmadas.
+
+O timer local das 14h35 de Brasília atualiza duas saídas em `.local/rntrc/` depois da coleta. O arquivo `triagem_friobom.csv` prioriza possíveis vendas do 30.320 e omite permanências diárias. A data é a de observação. O desaparecimento de um cartão não comprova venda. O arquivo `municipios_friobom.csv` acompanha os estoques municipais totais e a variação dos fabricados em 2025. Para refazer somente a série com as edições locais do RENAVAM, execute `python -m openpesados.serie_friobom`.
+
+#### Cruzamento com ofertas de usados e leilões
+
+A rotina diária das 14h35 também executa o [monitor local](openpesados/ofertas_friobom.py). Para rodar separadamente com o RENAVAM já importado, use `python -m openpesados.ofertas_friobom` na raiz do projeto. A [extração](openpesados/saidas_friobom.py) verifica o SHA-256 de cada ZIP contra a edição importada, baixa o original do catálogo quando necessário e reutiliza contagens locais por edição e seleção de registros. A janela de apuração permanece fixa e as novas competências estendem o acompanhamento. Os arquivos ficam em `.local/rntrc/saidas_friobom/`.
+
+- `variacoes.csv` atualiza a [amostra de quedas](MERCADO.md#caminhões-anteriores-à-renovação-da-friobom) sem somar recuos mensais.
+- `fontes.csv` detalha a última tentativa. O monitor lê a primeira página estadual da OLX e do EU Leilão e as primeiras páginas municipais do PopAgro e da Leilo. Na Leilo, confere a localização do bem na ficha e ignora estoque sem leilão. Uma falha de acesso fica registrada e a próxima tentativa ocorre no dia seguinte. A cobertura é parcial.
+- `ofertas.csv` preserva primeira e última observação por URL e atributos do veículo. O cruzamento exige o mesmo município do Maranhão, modelo e ano, respeitando a versão quando indicada. O ano informado exige revisão. A data de leitura não substitui a data do evento. A janela cobre outubro de 2025 a janeiro de 2026 após o estoque inicial de setembro. Uma menção à empresa abre revisão mesmo sem queda líquida.
+- `referencias.csv` reaplica os critérios ao [levantamento histórico](dados/referencias_friobom.csv), separado das ofertas vivas. Links podem expirar. Os resultados não entram no cálculo de preços nem confirmam transações. A série pública é um retrato revisado, sem publicação automática das observações locais.
+
+#### Refrigerados de 2021 e Mônaco Diesel
+
+A mesma execução diária das 14h35 no horário de Brasília chama a [triagem de refrigerados](openpesados/refrigerados.py) e o [monitor da rede](openpesados/monaco.py). Para repetir toda a rodada local, execute `python -m openpesados.ofertas_friobom`. Os relatórios ficam em `.local/rntrc/saidas_friobom/`.
+
+- `refrigerados.csv` recebe as pistas municipais de OLX, PopAgro, EU Leilão e Leilo, além de seis buscas nacionais da OLX, três do Busca Acelerada, a vitrine da Vanlex, uma ficha de controle no Mercado Livre e o catálogo Volkswagen do Maquinalista. Usamos a primeira página de cada busca. No Maquinalista, o monitor abre também até três páginas antigas em rodízio e verifica as descrições dos três modelos anunciados como 2021 ou 2022. Para reproduzir a varredura inicial, o gerador `maquinas(abrir, dia, todo=True)` percorre o catálogo completo.
+- A triagem distingue fabricação declarada, ano único a confirmar, divergência e exclusão. A indicação 2021/22 é uma declaração do anúncio. Uma ocorrência isolada de 2021 pode ser o ano-modelo. Baú isotérmico ou menção apenas ao equipamento exige revisão. A coincidência de município, modelo, preço e quilometragem com uma oferta de fabricação incompatível sinaliza possível duplicidade na rodada. A rotina conserva as duas URLs separadas.
+- `monaco.csv` registra páginas com divulgação de seminovos, possíveis trocas ou menções a recompra. A rotina consulta as unidades de Bacabal e São Luís e o [mapa da Mônaco Diesel](https://www.monacodiesel.com.br/sitemap.xml). Lê até 12 páginas da rede por rodada, priorizando URLs comerciais. Os sinais exigem revisão humana.
+- Os históricos guardam a primeira e a última observação de cada conjunto de atributos. `fontes_refrigerados.csv` informa itens processados e erros por consulta. Os totais podem incluir cartões repetidos, elementos das páginas da rede e páginas sem ofertas. Uma falha de leitura não apaga registros. Os resultados são locais e o [retrato público](dados/refrigerados_2021.csv) é revisado separadamente.
+
+#### Triagem visual local
+
+O timer local das 14h35 chama `openpesados.fotos_friobom` depois das ofertas. A estação usa o modelo local `qwen3.5:9b` do Ollama, Tesseract com inglês e Pillow. Em outra instalação, instale `requirements-visual.txt` no ambiente do projeto e disponibilize o modelo no Ollama local. A rotina consulta exclusivamente `127.0.0.1:11434`, sem serviço de inferência externo. A instalação do painel não exige GPU. Para repetir a etapa com a fila do dia, execute `python -m openpesados.fotos_friobom`.
+
+A [coleta de refrigerados](openpesados/refrigerados.py) alimenta `fila_visual.csv` também com veículos de 2021 do Maquinalista sem menção textual à refrigeração. O [monitor](openpesados/fotos_friobom.py) lê a capa dessas fichas, as ofertas refrigeradas observadas no dia e a primeira página Volkswagen do Trucadão. Quando disponíveis, usa até duas imagens por anúncio e 36 tentativas por rodada. Verifica os domínios e caminhos das fotos, as regras de acesso, o tamanho e o formato. Portais sem galeria compatível, acessos restritos e dependências ausentes ficam em `fontes_visuais.csv` no diretório `.local/rntrc/saidas_friobom/`.
+
+A [classificação](openpesados/visual_friobom.py) não recebe o nome da empresa anunciante, o título ou o preço. Examina pintura, lateral do baú e posição da refrigeração. A leitura de texto busca Friobom, Carrier, Frigoking e Thermo King. Para aparelhos frontais, uma segunda leitura tenta identificar a marca sem sugerir nomes. Uma divergência entre as leituras abre revisão. As comparações com o Constellation no vídeo, os Accelo nas docas e as cabines da entrega são independentes. Não há estimativa de probabilidade de propriedade.
+
+O histórico `visual.csv` registra cada foto com hash, versão do método, datas, atributos e sinais de revisão. O cache de atributos usa hash da imagem, versão do modelo e instruções. A rotina não grava fotografias, transcrições integrais, placas ou rostos. A [amostra revisada](dados/visual_friobom.csv) guarda o hash da primeira foto ou do vídeo de referência. Uma foto frontal pode ocultar o implemento e o classificador confundiu algumas caçambas com chassi exposto. O OCR também deixou de reconhecer a marca no quadro noturno. Os resultados automáticos são experimentais, sem efeito em preços, transações ou vínculos de propriedade.

@@ -13,7 +13,7 @@ from . import axor2545
 from .analise import REGIOES
 from .marketplaces import texto
 from .normalizacao import preco_brl, tracao
-from .ranking import ranking
+from .ranking import segmentos_mercado
 
 UNIDAS = "https://seminovospesados.unidas.com.br/estoque"
 VAMOS = "https://vamos.com.br/seminovos-vamos"
@@ -56,7 +56,7 @@ def identificar(marca, titulo, segmentos):
         codigos = {
             f"{a} {b}{s}"
             for a, b, s in re.findall(
-                r"\b(ATEGO|ACCELO|AXOR|ATRON|ACTROS)[ -]*(\d{4})(?:[ -]*(S)\b)?\b",
+                r"\b(ATEGO|ACCELO|AXOR|ATRON|ACTROS)[ -]*(\d{4}|817)(?:[ -]*(S)\b)?\b",
                 texto,
             )
         }
@@ -259,10 +259,10 @@ def cartao_vamos(a):
     return r
 
 
-def listar_vamos(ler):
+def listar_vamos(ler, base=VAMOS, *, limite=64):
     total = None
-    url = VAMOS
-    for i in range(1, 65):
+    url = base
+    for i in range(1, limite + 1):
         x = BeautifulSoup(ler(url), "html.parser")
         faixa = re.search(
             r"\b([\d.]+) veículos encontrados\b", " ".join(x.stripped_strings)
@@ -276,10 +276,11 @@ def listar_vamos(ler):
         yield [cartao_vamos(a) for a in itens]
         if 48 * i >= total:
             return
-        prox = x.select_one(f'a[href="/seminovos-vamos/pagina/{i + 1}"]')
+        caminho = base.removeprefix("https://vamos.com.br")
+        prox = x.select_one(f'a[href="{caminho}/pagina/{i + 1}"]')
         if not prox:
             raise ValueError("Página seguinte ausente na Vamos")
-        url = urljoin(VAMOS, prox["href"])
+        url = urljoin(base, prox["href"])
     raise ValueError("Estoque acima do limite de páginas")
 
 
@@ -417,7 +418,7 @@ def coletar(fonte, ler):
         len({r[k] for r in itens}) != len(itens) for k in ("codigo", "url")
     ):
         raise ValueError("Paginação vazia ou anúncio repetido no estoque")
-    segmentos = {r["modelo"]: r["segmento"] for r in ranking()}
+    segmentos = segmentos_mercado()
     for r in itens:
         conferir(r, segmentos, ler, parser)
     marcar_repeticoes(itens)

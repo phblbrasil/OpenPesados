@@ -1,0 +1,4 @@
+codigo_ibge,uf,municipio,mes_renavam,vw30320_municipio,ate_2024,ano_2025,ano_2026,apos_2026,sem_ano,fonte_renavam
+2921005,BA,Mata de São João,2026-10,11,0,0,10,0,1,https://dados.transportes.gov.br/dataset/12686da0-3d71-4499-b432-d270f785c907/resource/453f37c0-f01a-4193-b7ac-7b0c38901be7/download/i_frota_por_uf_municipio_marca_e_modelo_ano_outubro_2026.zip
+2611606,PE,Recife,2026-10,22,4,10,8,0,0,https://dados.transportes.gov.br/dataset/12686da0-3d71-4499-b432-d270f785c907/resource/453f37c0-f01a-4193-b7ac-7b0c38901be7/download/i_frota_por_uf_municipio_marca_e_modelo_ano_outubro_2026.zip
+2101202,MA,Bacabal,2026-10,31,16,6,8,0,1,https://dados.transportes.gov.br/dataset/12686da0-3d71-4499-b432-d270f785c907/resource/453f37c0-f01a-4193-b7ac-7b0c38901be7/download/i_frota_por_uf_municipio_marca_e_modelo_ano_outubro_2026.zip
