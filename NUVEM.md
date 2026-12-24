@@ -324,3 +324,9 @@ Em uma instalação com a amostra comercial já disponível, reproduza a carga i
 ```
 
 As rotas agendadas da Vercel usam o novo catálogo após o deploy. Para a reserva local, instale o Playwright em `.local/leiloes/sodre` ou no ambiente Python e disponibilize Chrome ou Chromium. Execute `sh scripts/instalar-expansao.sh`. Às 14h35 de Brasília a estação verifica competências pendentes do IPRF, retoma os nove filtros nacionais da NaPista e atualiza o cruzamento municipal. No minuto 53 de cada hora consulta as filas de leilões com as mesmas chaves de execução usadas na nuvem. A Sodré mantém o timer separado. Confira com `systemctl --user list-timers 'openpesados-29*'`. O timer do RENAVAM continua responsável pelos ZIPs. Os treinos permanecem congelados após a carga inicial.
+
+### Busca nacional de VW 31.320, VW 30.320, Accelo 817 e Axor 2545 S
+
+O cron existente de `/api/coletas/marcas` e a reserva local das 14h35 de Brasília compartilham as 21 consultas `marcas/nacional/` no Supabase. O [plano](openpesados/nacional.py) inclui a De Nigris, que passou a aceitar o 817, e complementa as buscas da NaPista. O relatório privado `ampliacao_marcas.csv` mostra cartões, inclusões e erros por consulta. Veja os [critérios de conferência](MERCADO.md#busca-nacional-de-usados-em-24122026).
+
+A Maquinalista é consultada por marca em blocos de sete páginas, com o último bloco seguindo até o fim do estoque, limitado a 50 páginas por marca. A Maggi percorre até dez páginas renderizadas. O QueroTruck e o Máquinas de Construção usam a primeira página por filtro. O coletor respeita a janela de execução, interrompe o domínio em caso de restrição e retoma as consultas pendentes. Uma visita concluída sem inclusão também encerra aquele filtro no dia. Use a rotina diária acima para retomar uma execução interrompida.

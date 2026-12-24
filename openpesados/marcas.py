@@ -2,6 +2,7 @@
 
 import csv
 import io
+import os
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from http.client import HTTPException
@@ -17,6 +18,7 @@ from . import (
     canais_norte,
     complementares,
     desmobilizacoes,
+    nacional,
     norte_nordeste,
     portais_regionais,
     redes,
@@ -25,6 +27,7 @@ from . import (
     volksconfia,
 )
 from . import ofertas_marcas as ofertas
+from .alocacao import vendedor
 from .amostragem import linhas_dia
 from .chromium import navegador
 from .descricoes import ler_ficha
@@ -150,6 +153,8 @@ CONSULTAS.update(venda_direta.CONSULTAS)
 CONSULTAS.update(axor_brasil.CONSULTAS)
 for fonte, filtros in canais_norte.CONSULTAS.items():
     CONSULTAS.setdefault(fonte, {}).update(filtros)
+for fonte, filtros in nacional.CONSULTAS.items():
+    CONSULTAS.setdefault(fonte, {}).update(filtros)
 NAVEGADOR = Lock()
 JANELA = 200
 
@@ -178,7 +183,9 @@ def ler_publica(url):
 
 def estoque_dinamico(url):
     verificar_acesso(url)
-    with NAVEGADOR, navegador(empacotado=True) as browser:
+    qt = url in nacional.CONSULTAS["querotruck"].values()
+    empacotado = (url != nacional.MAGGI and not qt) or bool(os.getenv("VERCEL"))
+    with NAVEGADOR, navegador(empacotado=empacotado) as browser:
         pagina = browser.new_page()
         pagina.route(
             "**/*",
@@ -193,6 +200,13 @@ def estoque_dinamico(url):
             raise PermissionError
         if not resposta or resposta.status != 200 or pagina.url != url:
             raise ValueError("Resposta de estoque inválida")
+        if qt:
+            pagina.locator(
+                'a[href^="/anuncio/"], :text("Nenhum resultado encontrado")'
+            ).first.wait_for(state="attached", timeout=15000)
+            return pagina.content()
+        if url == nacional.MAGGI:
+            return nacional.render_maggi(pagina)
         if url == volksconfia.BASE:
             return volksconfia.coletar(pagina)
         if url == canais_norte.SCANIA:
@@ -223,6 +237,11 @@ def pesquisar(
         visita.paginas[url] = html
         return html
 
+    if busca.startswith(nacional.PREFIXO) and fonte != "denigris":
+        html = render(base) if fonte in ("maggi", "querotruck") else ler(base)
+        visita.cartoes, visita.itens = nacional.pesquisar(fonte, busca, html, detalhe)
+        visita.paginas = {r["url"]: visita.paginas[r["url"]] for r in visita.itens}
+        return visita
     if base == volksconfia.BASE:
         visita.cartoes, visita.itens, visita.paginas = render(base)
         return visita
@@ -370,6 +389,39 @@ def coletar(
 
 
 def repetida(fonte, r, atuais):
+    if fonte == "maquinalista" and any(a.get("url") == r["url"] for a in atuais):
+        return True
+    if fonte in ("denigris", "maquinas", "rodorental", "maquinalista"):
+        loja = vendedor(dict(r, fonte=fonte))
+        if loja in ("denigris", "rodorental"):
+            for a in atuais:
+                if (
+                    a["fonte"] == fonte
+                    or a["modelo"] != r["modelo"]
+                    or a["ano_informado"] != r["ano_informado"]
+                ):
+                    continue
+                if vendedor(a) != loja:
+                    continue
+                preco = a.get("exibido_centavos")
+                if preco is None and a.get("valor_exibido_brl"):
+                    preco = round(a["valor_exibido_brl"] * 100)
+                if not preco or preco != r["exibido_centavos"]:
+                    continue
+                if (
+                    loja == "denigris"
+                    and a["km"]
+                    and r["km"]
+                    and abs(a["km"] - r["km"]) <= 100
+                ):
+                    return True
+                if (
+                    loja == "rodorental"
+                    and not a["km"]
+                    and not r["km"]
+                    and a["uf"] == r["uf"]
+                ):
+                    return True
     if fonte == "rodoeverton" and any(
         a["fonte"] == "maquinas"
         and a["codigo"] == r["codigo"]
@@ -397,6 +449,7 @@ def salvar(db, dia, visitas, marcador="?"):
         (f, b) for f, b, erro in regional.anteriores(db, dia, marcador) if erro is None
     }
     resultado = {}
+    locais = []
     paginas = {}
     for v in visitas:
         if (v.fonte, v.busca) in prontas:
@@ -466,7 +519,22 @@ def salvar(db, dia, visitas, marcador="?"):
         else:
             prontas.add((v.fonte, v.busca))
             resultado[chave] = len(aceitas) + len(adicionais)
+        if marcador == "%s" and v.busca.startswith(nacional.PREFIXO):
+            from .locais_anuncios import ibge
+
+            locais.extend(
+                (v.fonte, r["codigo"], r["modelo"], r["url"], r["uf"], dia, geo)
+                for r in aceitas
+                if r.get("cidade") and (geo := ibge(r["uf"], r["cidade"]))
+            )
         paginas.update({r["url"]: v.paginas[r["url"]] for r in aceitas})
+    if locais:
+        with db.cursor() as cur:
+            cur.executemany(
+                """INSERT INTO locais_anuncios(fonte,codigo,modelo,url,uf,dia,codigo_ibge)
+                VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
+                locais,
+            )
     desmobilizacoes.classificar(db, dia, paginas, marcador)
     return resultado
 
@@ -481,7 +549,7 @@ def nuvem(dia, janela=JANELA, *, somente_expansao=False):
             "UNION ALL SELECT fonte,codigo FROM scania_regionais WHERE dia=%s AND fonte='napista'",
             (dia, dia),
         ).fetchall()
-    opcoes = {"plano": expansao()} if somente_expansao else {}
+    opcoes = {"plano": nacional.CONSULTAS | expansao()} if somente_expansao else {}
     visitas = coletar(feitas, janela=janela, existentes=existentes, **opcoes)
     if not visitas:
         return {}

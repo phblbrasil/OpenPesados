@@ -453,3 +453,25 @@ O [leitor de grafias](openpesados/axor2545.py) considera formas como `MB AXOR254
 A busca não aplica filtro de UF. A contagem inclui outros modelos e repetições entre canais. Na primeira rodada, nenhuma das 302 ocorrências confirmou a versão. Esse resultado se limita às vitrines consultadas. A loja GTS é identificada pelo catálogo do portal. Não atribuímos um proprietário ou uma operação de transporte pela coincidência do nome.
 
 A Del Rico e a Joanini mostram as unidades na própria página. Cada bloco recebe uma chave derivada de seu texto normalizado. Blocos idênticos contam uma vez e mudanças de conteúdo podem alterar a chave entre dias. Nessas fontes, uma ficha elegível sem preço permanece com valor nulo e fica fora das estatísticas de preço.
+
+## Busca nacional de usados em 24/12/2026
+
+A [coleta nacional](openpesados/nacional.py) examinou 1.530 cartões em 21 consultas, sem restrição de UF. Esse volume inclui outros modelos e repetições entre canais. Das 63 fichas selecionadas, quatro eram prováveis republicações. As 59 inclusões levaram a amostra do dia de 936 a 995 anúncios nos 29 modelos monitorados.
+
+| Modelo | Antes | Inclusões | Após a busca | Origens comerciais | Maior origem |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| VW 31.320 | 1 | 49 | 50 | 22 | 15 de 50 |
+| VW 30.320 | 1 | 5 | 6 | 5 | 2 de 6 |
+| Mercedes-Benz Accelo 817 | 2 | 5 | 7 | 4 | 3 de 7 |
+| Mercedes-Benz Axor 2545 S 6x2 | 0 | 0 | 0 | 0 | Sem amostra |
+
+Há 28 origens comerciais no conjunto. Algumas aparecem em mais de um modelo. A [medida de diversidade](openpesados/alocacao.py) usa o canal direto ou a loja pública validada. Quando a loja não pode ser separada, o portal inteiro conta uma vez. Essa aproximação não identifica proprietários ou CNPJs. A ORX concentra 30% dos anúncios do 31.320.
+
+Dos 63 anúncios ao fim da busca, 58 têm UF e 23 têm ano-modelo e quilometragem. O ano isolado de 37 anúncios permanece como informado. Os preços são pedidos de venda. A distribuição pode ser consultada [por UF](dados/amostra_uf.csv) e [por região](dados/amostra_regiao.csv). A busca cobriu todas as regiões, com concentração em São Paulo e Minas Gerais. A ausência do Axor se limita às fichas verificadas.
+
+### Conferência dos canais
+
+- [De Nigris](https://www.denigris.com.br/seminovos) e [ACV Caminhões](https://acvcaminhoes.com.br/?page_id=456) entram pela vitrine de usados. A localização depende do anúncio. A sede da loja pode ficar em outra UF.
+- [Máquinas de Construção](https://www.maquinasdeconstrucao.com.br/venda/caminhao/volkswagen/vw%2030320/modelo/26459), [Maquinalista](https://www.maquinalista.com/caminhoes/volkswagen/) e [QueroTruck](https://querotruck.com.br/anuncios?page=1&titleContains=817) exigem conferência das fichas. Um 30.320 anunciado como 26.320 no texto ficou fora. O Axor precisa de identificação da versão S e tração 6x2. Equipamentos com horas de trabalho no campo de km não entram como leituras de odômetro.
+- [Maggi Mobility](https://maggimobility.com.br/seminovos) e [Rodorental](https://rodorental.com.br/categoria-produto/movimentacao-e-transporte/caminhao/) são canais de venda de locadoras. A oferta agrupada de quatro caminhões da Rodorental conta uma vez pelo preço unitário. O canal, por si só, não comprova desmobilização nem operação anterior.
+- Além da deduplicação por anúncio e por modelo, ano e quilometragem a partir de 10 mil km, comparamos canais da mesma loja. Na De Nigris, mesmo modelo, ano e preço, com diferença de até 100 km, sinalizam provável republicação. Na Rodorental, comparamos modelo, ano, preço e UF quando faltam os dois odômetros. São regras conservadoras que podem juntar caminhões distintos do mesmo lote.

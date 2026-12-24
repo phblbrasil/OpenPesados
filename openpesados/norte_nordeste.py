@@ -100,7 +100,7 @@ def modelo_qt(titulo, descricao):
     return None
 
 
-def conferir_qt(url, cartao, ficha):
+def conferir_qt(url, cartao, ficha, *, nacional=False):
     codigo = url.rsplit("-", 1)[-1]
     titulo = texto(ficha.h1)
     corpo = texto(ficha)
@@ -109,14 +109,14 @@ def conferir_qt(url, cartao, ficha):
     if (
         not ano
         or not local
-        or local[2] not in ESTADOS
+        or local[2] not in (REGIOES if nacional else ESTADOS)
         or not cartao.endswith(f"{local[1]} - {local[2]}")
         or f"Código : {codigo}" not in corpo
         or codigo not in cartao
         or not titulo.endswith("• " + ano[1])
         or titulo.split(" • ")[0] not in cartao
         or ano[2] + " km" not in cartao
-        or "Usado" not in corpo
+        or ("Usado" not in corpo and not (nacional and "Seminovo" in corpo))
     ):
         return None
     descricao = corpo.partition("Descrição do vendedor ")[2].split(
@@ -138,7 +138,11 @@ def conferir_qt(url, cartao, ficha):
         prod = produtos[0]
         oferta = prod["offers"]
         if (
-            prod["url"] != url
+            (
+                nacional
+                and oferta.get("itemCondition") != "https://schema.org/UsedCondition"
+            )
+            or prod["url"] != url
             or str(prod["sku"]) != codigo
             or prod["name"] != titulo.split(" • ")[0]
             or oferta["availability"] != "https://schema.org/InStock"
@@ -155,7 +159,10 @@ def conferir_qt(url, cartao, ficha):
         if "Início TOCO" in corpo
         else INDEFINIDO
     )
-    return item(url, codigo, modelo, local[2], titulo, ano[1], ano[2], preco, tipo)
+    r = item(url, codigo, modelo, local[2], titulo, ano[1], ano[2], preco, tipo)
+    if nacional:
+        r["cidade"] = local[1]
+    return r
 
 
 def querotruck(pagina, ler, vistos, uf=""):

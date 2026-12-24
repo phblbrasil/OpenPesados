@@ -12,6 +12,7 @@ from . import (
     canais_norte,
     maquinas,
     marketplaces,
+    nacional,
     ofertas_marcas,
     redes,
     setores,
@@ -26,6 +27,7 @@ from .uso import Resultado, classificacao
 # correspondentes. Não seguir URLs livres dos textos ou de contatos.
 ROTAS = {
     **axor_brasil.ROTAS,
+    **nacional.ROTAS,
     **canais_norte.ROTAS,
     "mercadocaminhoes": (
         "www.mercadocaminhoes.com.br",
@@ -82,6 +84,8 @@ SELETORES = {
 
 def validar_url(r):
     f, u = r["fonte"], urlsplit(r["url"])
+    if f in nacional.ROTAS:
+        return nacional.validar(r)
     if f in redes.ROTAS:
         codigo = redes.endereco(f, r["url"])
         conferir(r["codigo"] == codigo if codigo else r["codigo"].isdecimal())
@@ -135,6 +139,8 @@ def conferir(ok):
 
 def extrair(r, pagina):
     f, codigo, url = r["fonte"], r["codigo"], r["url"]
+    if f in nacional.ROTAS:
+        return nacional.descricao(r, pagina)
     if f in axor_brasil.FONTES:
         return axor_brasil.descricao(f, pagina, codigo)
     if f in venda_direta.FONTES:
