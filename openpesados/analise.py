@@ -129,6 +129,11 @@ def preparar(dados):
         REGIONAIS | MARCAS | REDES | NORTE | DIRETAS | BRASIL | NACIONAIS | VITRINES
     ).items():
         fontes[chave] = {"nome": nome, "canal": canal, "exclusiva_regional": True}
+    fontes["truckradar"] = {
+        "nome": "Truck Radar",
+        "canal": "Marketplace",
+        "exclusiva_regional": True,
+    }
     for chave, ref in TRANSPORTADORAS.items():
         fontes[chave] = {
             "nome": ref.nome,

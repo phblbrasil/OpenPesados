@@ -18,6 +18,7 @@ from . import (
     redes,
     setores,
     venda_direta,
+    vw30,
 )
 from .anuncios import FONTES, estoque
 from .fontes import abrir, verificar_acesso
@@ -85,6 +86,9 @@ SELETORES = {
 
 def validar_url(r):
     f, u = r["fonte"], urlsplit(r["url"])
+    if f == "truckradar":
+        vw30.origem(r)
+        return True
     if f in ofertas_uf.FONTES:
         return ofertas_uf.validar(r)
     if f in nacional.ROTAS:
@@ -142,6 +146,10 @@ def conferir(ok):
 
 def extrair(r, pagina):
     f, codigo, url = r["fonte"], r["codigo"], r["url"]
+    if f == "truckradar":
+        item, desc = vw30.ficha_radar(url, pagina, r.get("uf"))
+        conferir(item["codigo"] == codigo)
+        return desc
     if f in ofertas_uf.FONTES:
         return ofertas_uf.descricao(r, pagina)
     if f in nacional.ROTAS:

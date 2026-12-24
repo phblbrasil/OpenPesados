@@ -490,3 +490,20 @@ As buscas estaduais e nacionais examinaram 518 cartões adicionais em 59 consult
 SP concentra cinco dos dez VW 30.320. Dois VW e três Accelo continuam sem UF confirmada. Das vinte ofertas, 14 têm ano-modelo e quilometragem. A amostra ainda é pequena para comparar preços entre estados. Há 13 origens comerciais estimadas no conjunto. Uma origem pode aparecer nos dois modelos, e um portal sem identificador de loja pode representar vários vendedores.
 
 O [coletor de marketplaces](openpesados/ofertas_uf.py) confere preço, localidade e identificação do veículo. Na OLX, a leitura de 100 km de um Accelo usado ficou sem quilometragem aproveitável. Ofertas de ágio, preços diferentes por configuração e anúncios pausados ou finalizados ficaram fora. O ano isolado permanece como informado.
+
+## VW 30.320 no Norte, Nordeste e Centro-Oeste em 24/12/2026
+
+As 52 consultas adicionais cobriram as 20 UFs. As três concessionárias não sinalizaram o modelo. As outras 49 consultas retornaram 550 cartões de diversas marcas e versões. Eles podem incluir republicações entre portais. Nenhuma oferta adicional do 30.320 passou pela conferência. A amostra nacional permaneceu em dez anúncios de sete origens comerciais estimadas. Rio Verde (GO) segue como a única localização confirmada no recorte. Dois anúncios nacionais continuam sem UF.
+
+| Região | Frota do modelo em outubro | Truck Radar | OLX | Vamos | Mercado Caminhões | Novas ofertas válidas |
+|---|---:|---:|---:|---:|---:|---:|
+| Norte | 189 | 26 | 3 | 15 | já monitorado | 0 |
+| Nordeste | 680 | 164 | 31 | 17 | já monitorado | 0 |
+| Centro-Oeste | 458 | 201 | 26 | 67 | 0 | 0 |
+
+Os volumes por portal são cartões examinados nesta ampliação. A [frota do RENAVAM por UF](dados/amostra_uf.csv) serve para ordenar as buscas. O [coletor](openpesados/vw30.py) começa pelas UFs com menos origens comerciais do modelo e, em caso de empate, pela maior frota. A ordem de hoje começa por BA, PE, MT e MA. A falta de anúncios confirmados nessas páginas não estima o estoque total de usados.
+
+- O [Truck Radar](https://truckradarapp.com.br/caminhoes/estado/ba) agrega ofertas. A entrada exige uma ficha com loja e código de origem identificáveis de Caminhões e Carretas, além de concordância de versão, município, UF, ano, preço e km. O código original evita contar outra vez o anúncio de Máquinas ou Caminhões e Carretas. A mesma loja mantém a mesma origem comercial.
+- Na [OLX](https://www.olx.com.br/autos-e-pecas/caminhoes/estado-df?q=bitruck), o filtro estadual de bitruck encontrou um ágio no DF, excluído da amostra. Uma busca exploratória adicional por 30320 recebeu HTTP 403 e foi interrompida. Os quatro filtros do [Mercado Caminhões](https://www.mercadocaminhoes.com.br/buscar?state_id=52) completam a cobertura estadual anterior.
+- A [Vamos](https://vamos.com.br/caminhoes-usados) conta como uma origem nos cinco catálogos de Goiânia, Cuiabá, Primavera do Leste, Recife e Parauapebas. A cidade da ficha pode diferir do nome do catálogo. Goiânia inclui Aparecida de Goiânia e Recife inclui Jaboatão dos Guararapes. A venda por uma locadora não comprova o antigo proprietário nem a aplicação do caminhão.
+- [Belcar](https://www.belcarcaminhoes.com.br/estoque), [Granfer](https://www.granfercaminhoes.com.br/seminovos/) e [Rezende](https://www.rezendecaminhoes.com.br/seminovos) geram alertas para conferir manualmente quando o modelo aparecer. A Belcar exibiu preços sob consulta. Granfer e Rezende informaram estoque vazio. Mantemos os alertas fora da amostra. A VolksConfia também reconhece o cartão sem marca quando a ficha confirma a Volkswagen.

@@ -26,10 +26,11 @@ from . import (
     regional,
     venda_direta,
     volksconfia,
+    vw30,
 )
 from . import ofertas_marcas as ofertas
 from .alocacao import vendedor
-from .amostragem import linhas_dia
+from .amostragem import base_frota, linhas_dia
 from .chromium import navegador
 from .descricoes import ler_ficha
 from .fontes import verificar_acesso
@@ -171,6 +172,11 @@ CONSULTAS.update(ofertas_uf.CONSULTAS)
 PLANO_UF = ofertas_uf.CONSULTAS | {
     "napista": {"marcas/" + k: CONSULTAS["napista"]["marcas/" + k] for k in ROTAS_UF}
 }
+for fonte, filtros in vw30.CONSULTAS.items():
+    CONSULTAS[fonte] = CONSULTAS.get(fonte, {}) | filtros
+    PLANO_UF[fonte] = PLANO_UF.get(fonte, {}) | filtros
+for fonte in ("bravo_ba", "reche_am", "cavalheiro"):
+    PLANO_UF[fonte] = canais_norte.CONSULTAS[fonte]
 NAVEGADOR = Lock()
 JANELA = 200
 
@@ -200,7 +206,9 @@ def ler_publica(url):
 def estoque_dinamico(url):
     verificar_acesso(url)
     qt = url in nacional.CONSULTAS["querotruck"].values()
-    empacotado = (url != nacional.MAGGI and not qt) or bool(os.getenv("VERCEL"))
+    empacotado = (url not in (nacional.MAGGI, vw30.BELCAR) and not qt) or bool(
+        os.getenv("VERCEL")
+    )
     with NAVEGADOR, navegador(empacotado=empacotado) as browser:
         pagina = browser.new_page()
         pagina.route(
@@ -216,6 +224,11 @@ def estoque_dinamico(url):
             raise PermissionError
         if not resposta or resposta.status != 200 or pagina.url != url:
             raise ValueError("Resposta de estoque inválida")
+        if url == vw30.BELCAR:
+            pagina.locator(".product-list a[data-car-link-id]").first.wait_for(
+                state="attached", timeout=16000
+            )
+            return pagina.content()
         if qt:
             pagina.locator(
                 'a[href^="/anuncio/"], :text("Nenhum resultado encontrado")'
@@ -253,6 +266,10 @@ def pesquisar(
         visita.paginas[url] = html
         return html
 
+    if busca.startswith(vw30.PREFIXO):
+        visita.cartoes, visita.itens = vw30.pesquisar(fonte, busca, detalhe, render)
+        visita.paginas = {r["url"]: visita.paginas[r["url"]] for r in visita.itens}
+        return visita
     if fonte in ofertas_uf.FONTES:
         html = detalhe(base)
         visita.cartoes, visita.itens = ofertas_uf.pesquisar(fonte, base, html, detalhe)
@@ -410,7 +427,19 @@ def coletar(
 
 
 def repetida(fonte, r, atuais):
-    if fonte in ("maquinalista", *ofertas_uf.FONTES) and any(
+    if fonte == "truckradar":
+        _, numero = vw30.origem(r)
+        if any(
+            a["fonte"] in ("maquinas", "carretas") and str(a["codigo"]) == numero
+            for a in atuais
+        ):
+            return True
+    if fonte in ("maquinas", "carretas") and any(
+        a["fonte"] == "truckradar" and vw30.origem(a)[1] == str(r["codigo"])
+        for a in atuais
+    ):
+        return True
+    if fonte in ("maquinalista", "truckradar", "vamos", *ofertas_uf.FONTES) and any(
         a.get("url") == r["url"] for a in atuais
     ):
         return True
@@ -574,12 +603,13 @@ def nuvem(dia, janela=JANELA, *, somente_expansao=False):
             "UNION ALL SELECT fonte,codigo FROM scania_regionais WHERE dia=%s AND fonte='napista'",
             (dia, dia),
         ).fetchall()
-    opcoes = {}
+        cobertura = list(linhas_dia(db, dia, "%s"))
+    plano = CONSULTAS
     if somente_expansao:
         plano = nacional.CONSULTAS | PLANO_UF
         plano["napista"] = expansao()["napista"] | PLANO_UF["napista"]
-        opcoes["plano"] = plano
-    visitas = coletar(feitas, janela=janela, existentes=existentes, **opcoes)
+    plano = vw30.priorizar(plano, cobertura, base_frota())
+    visitas = coletar(feitas, janela=janela, existentes=existentes, plano=plano)
     if not visitas:
         return {}
     with transacao() as db:
@@ -605,6 +635,8 @@ def relatorio(db, dia=None, marcador="?"):
             "catalogo",
             "revisao_km",
             "scania_fora_recorte",
+            "vw_30320",
+            "alertas_vw_30320",
         )
     )
     filtro = f" AND b.dia={marcador}" if dia else ""
@@ -641,7 +673,7 @@ def relatorio(db, dia=None, marcador="?"):
                 data,
                 f,
                 b,
-                n,
+                "" if f in vw30.LOJAS else n,
                 novas,
                 modelos.count(ofertas.AXOR),
                 modelos.count(redes.ACCELO),
@@ -651,6 +683,8 @@ def relatorio(db, dia=None, marcador="?"):
                 CONSULTAS.get(f, {}).get(b, ""),
                 sum(alerta for _, alerta in itens),
                 adicionais.get((data, f, b, t), 0),
+                modelos.count(redes.VW_30),
+                n if f in vw30.LOJAS and not erro else "",
             )
         )
     return destino.getvalue()

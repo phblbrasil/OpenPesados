@@ -259,10 +259,10 @@ def cartao_vamos(a):
     return r
 
 
-def listar_vamos(ler):
+def listar_vamos(ler, base=VAMOS, *, limite=64):
     total = None
-    url = VAMOS
-    for i in range(1, 65):
+    url = base
+    for i in range(1, limite + 1):
         x = BeautifulSoup(ler(url), "html.parser")
         faixa = re.search(
             r"\b([\d.]+) veículos encontrados\b", " ".join(x.stripped_strings)
@@ -276,10 +276,11 @@ def listar_vamos(ler):
         yield [cartao_vamos(a) for a in itens]
         if 48 * i >= total:
             return
-        prox = x.select_one(f'a[href="/seminovos-vamos/pagina/{i + 1}"]')
+        caminho = base.removeprefix("https://vamos.com.br")
+        prox = x.select_one(f'a[href="{caminho}/pagina/{i + 1}"]')
         if not prox:
             raise ValueError("Página seguinte ausente na Vamos")
-        url = urljoin(VAMOS, prox["href"])
+        url = urljoin(base, prox["href"])
     raise ValueError("Estoque acima do limite de páginas")
 
 

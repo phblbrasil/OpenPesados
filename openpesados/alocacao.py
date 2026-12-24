@@ -11,6 +11,14 @@ def vendedor(r):
     fonte = r["fonte"]
     u = urlsplit(r.get("url") or "")
     partes = u.path.strip("/").split("/")
+    if fonte == "truckradar":
+        from .vw30 import origem
+
+        try:
+            loja, _ = origem(r)
+        except (KeyError, ValueError):
+            return fonte
+        return "denigris" if loja == "de-nigris---mb" else "maquinas/" + loja
     if fonte in ("olx", "mercadolivre"):
         from .ofertas_uf import vendedor as loja_publica
 

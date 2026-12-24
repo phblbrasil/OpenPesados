@@ -141,7 +141,7 @@ def ficha(fonte, url, p, card=None):
     conferir(alvo and compativel(alvo, nome, desc))
     conferir(
         not re.search(
-            r"\b(?:agio|entrada de|repasse de financiamento|assumir parcelas|cota de consorcio)\b",
+            r"\b(?:agio|para locacao|para aluguel|entrada de|repasse de financiamento|assumir parcelas|cota de consorcio)\b",
             normalizar(nome + " " + desc),
         )
     )
@@ -223,7 +223,7 @@ def ficha(fonte, url, p, card=None):
             not re.search(r"\baccelo[ -]?(?:815|816|915|1016|1117)\b", desc.casefold())
         )
     if alvo == redes.VW_30:
-        conferir(not re.search(r"\b(?:26|31)[. -]?320\b", desc))
+        conferir(not re.search(r"\b(?:(?:26|31)[. -]?320|30[. -]?280)\b", desc))
     if len(set(re.findall(r"R\$\s*([\d.]+)(?:,\d{2})?", desc))) > 1:
         raise ValueError("Várias configurações com preços diferentes")
     eixo = tracao(nome + " " + desc, False)
@@ -235,14 +235,21 @@ def ficha(fonte, url, p, card=None):
     return dict(r, modelo=alvo, tipo_ano="informado", cidade=cidade)
 
 
-def pesquisar(fonte, base, html, ler):
+def pesquisar(fonte, base, html, ler, *, uf_vw=None):
     p = BeautifulSoup(html, "html.parser")
     if fonte == "olx":
         cards = {
             a["href"]: a.find_parent("section")
             for a in p.select('section.olx-adcard a[href*="/caminhoes/"]:has(h2)')
         }
-        conferir(cards or "nenhum resultado" in normalizar(texto(p)))
+        vazio = normalizar(texto(p))
+        conferir(
+            cards
+            or "nenhum resultado" in vazio
+            or "nenhum anuncio foi encontrado" in vazio
+        )
+        if uf_vw:
+            conferir(normalizar(texto(p.h1)).endswith(" " + normalizar(ESTADOS[uf_vw])))
     elif base == VW:
         cards = {
             a["href"].partition("#")[0]: a
@@ -253,6 +260,16 @@ def pesquisar(fonte, base, html, ler):
         cards = {base: None}
     itens = []
     for url, card in cards.items():
+        if uf_vw:
+            titulo = texto(card.select_one("h2"))
+            if (
+                modelo(titulo) != redes.VW_30
+                or urlsplit(url).hostname != uf_vw.lower() + ".olx.com.br"
+                or re.search(
+                    r"\b(?:agio|aluguel|locacao|leilao|entrada)\b", normalizar(titulo)
+                )
+            ):
+                continue
         if card and not modelo(
             texto(card.select_one("h2") if fonte == "olx" else card)
         ):
