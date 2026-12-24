@@ -187,6 +187,8 @@ def justo(rota, abrir, render, hoje):
             codigo = re.fullmatch("/lote/" + ROTA, a["href"])[1]
             lote = l.Lote("lance_justo", codigo, nome, evento)
             r = detalhe_justo(lote, rota, dia, abrir(lote.url), render(lote.url))
+            if descricao := s.select_one(".v2-seo-snapshot p"):
+                r.prova = l.classificar(l.texto(descricao), "descrição do evento")
             leituras.append((lote, r))
     return leituras
 
@@ -214,7 +216,7 @@ def registrar(db, fonte, agenda):
 
 
 def concluir(db, fonte, rota, leituras, agora, erro=None):
-    prazo = timedelta(days=30)
+    prazo = timedelta(days=1 if fonte == "mega" and int(rota) <= 4 else 30)
     for lote, r in leituras:
         h.armazenar(db, lote, r, agora)
         if fonte != "gutemberg":
@@ -252,7 +254,17 @@ def bloqueado(exc):
     )
 
 
-def coletar(fonte, agora, limite, ler=ler_ficha, render=renderizar):
+def coletar(
+    fonte,
+    agora,
+    limite,
+    ler=ler_ficha,
+    render=renderizar,
+    *,
+    descoberta=agenda,
+    leitor=None,
+    tamanho=6,
+):
     def abrir(url):
         if monotonic() >= limite:
             raise TimeoutError
@@ -278,7 +290,7 @@ def coletar(fonte, agora, limite, ler=ler_ficha, render=renderizar):
     parar = False
     if descobrir:
         try:
-            itens = agenda(fonte, abrir, agora.date())
+            itens = descoberta(fonte, abrir, agora.date())
             with transacao() as db:
                 registrar(db, fonte, itens)
             catalogo = True
@@ -288,15 +300,19 @@ def coletar(fonte, agora, limite, ler=ler_ficha, render=renderizar):
     with transacao() as db:
         fila = db.execute(
             """SELECT rota FROM leilao_arquivos WHERE fonte=%s AND rever_em<=now()
-            ORDER BY prioridade,rever_em,rota LIMIT 6""",
-            (fonte,),
+            ORDER BY prioridade,rever_em,rota LIMIT %s""",
+            (fonte, tamanho),
         ).fetchall()
     fichas = falhas = 0
     for (rota,) in fila:
         if parar or monotonic() >= limite:
             break
         try:
-            leituras = evento(fonte, rota, abrir, agora.date(), render)
+            leituras = (
+                leitor(fonte, rota, abrir, agora.date(), limite)
+                if leitor
+                else evento(fonte, rota, abrir, agora.date(), render)
+            )
             with transacao() as db:
                 concluir(db, fonte, rota, leituras, datetime.now(FUSO))
             fichas += len(leituras)

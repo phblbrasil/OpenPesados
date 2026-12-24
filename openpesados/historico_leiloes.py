@@ -11,7 +11,7 @@ from urllib.error import HTTPError
 from bs4 import BeautifulSoup
 from psycopg import DataError, IntegrityError
 
-from . import leiloes
+from . import leiloes, origens_leiloes
 from .descricoes import ler_ficha
 from .historico import FUSO
 from .postgres import transacao
@@ -65,6 +65,17 @@ def armazenar(db, lote, r, agora):
         raise ValueError("Identidade do lote alterada")
     if ultima > agora:
         return
+    if r.prova or lote.prova:
+        origens_leiloes.aplicar(
+            db,
+            leiloes.Lote(lote.fonte, lote.codigo, lote.modelo, r.evento),
+            r.prova or lote.prova,
+        )
+    if r.documento:
+        db.execute(
+            "UPDATE leilao_lotes SET documento=%s WHERE (fonte,evento,codigo)=(%s,%s,%s)",
+            (r.documento, *chave),
+        )
     anterior = db.execute(
         f"""SELECT {CAMPOS} FROM leilao_observacoes
         WHERE (fonte,evento,codigo)=(%s,%s,%s) ORDER BY observado_em DESC LIMIT 1""",
@@ -211,7 +222,7 @@ def nuvem(_dia=None, *, manual=False):
 # O resumo conserva o lance inicial e os encargos já observados se o
 # leiloeiro deixar de exibi-los. O histórico reflete cada leitura sem imputar.
 BASE = """WITH historico AS (
- SELECT o.*, l.modelo, l.numero, l.ultima_leitura,
+ SELECT o.*, l.modelo, l.numero, l.ultima_leitura,l.origem,l.evidencia_origem,l.documento,
  row_number() OVER w AS pos,
  (array_agg(inicial) FILTER (WHERE inicial IS NOT NULL) OVER p)[1] AS abertura,
  (array_agg(comissao_pct) FILTER (WHERE comissao_pct IS NOT NULL) OVER p)[1] AS taxa,
@@ -227,7 +238,7 @@ IDENTIDADE = "fonte,evento,codigo,numero,modelo"
 def consulta(modo):
     if modo == "lances":
         return f"""SELECT {IDENTIDADE}, ocorrido_em, (valor*0.01)::numeric(16,2) AS lance_brl,
-                   observado_em FROM leilao_lances JOIN leilao_lotes USING(fonte,evento,codigo)
+                   observado_em,origem,evidencia_origem,documento FROM leilao_lances JOIN leilao_lotes USING(fonte,evento,codigo)
                    ORDER BY fonte,evento,codigo,ocorrido_em,valor"""
     if modo == "arrematacoes":
         return f"""SELECT * FROM ({consulta("lotes")}) AS lotes
@@ -253,7 +264,7 @@ def consulta(modo):
       arrematacao*0.01 AS arrematacao_brl, {taxa} AS comissao_pct,
       {fixa}*0.01 AS comissao_fixa_brl,
       CASE WHEN {fixa} IS NULL THEN round(arrematacao*{taxa}/10000,2) END AS comissao_calculada_brl,
-      {despesas}*0.01 AS despesas_brl, total_lances AS total_lances_publicado
+      {despesas}*0.01 AS despesas_brl, total_lances AS total_lances_publicado,origem,evidencia_origem,documento
     FROM historico {"WHERE pos=1" if atual else ""}
     ORDER BY fonte,evento,codigo,observado_em"""
     )
@@ -263,10 +274,12 @@ def relatorio(db, modo):
     cursor = db.execute(consulta(modo))
     saida = io.StringIO()
     writer = csv.writer(saida, lineterminator="\n")
-    writer.writerow([c.name for c in cursor.description] + ["url"])
+    writer.writerow([c.name for c in cursor.description[:-1]] + ["url"])
     for linha in cursor:
         fonte, evento, codigo, _, modelo = linha[:5]
-        writer.writerow([*linha, leiloes.Lote(fonte, codigo, modelo, evento).url])
+        writer.writerow(
+            [*linha[:-1], linha[-1] or leiloes.Lote(fonte, codigo, modelo, evento).url]
+        )
     return saida.getvalue()
 
 

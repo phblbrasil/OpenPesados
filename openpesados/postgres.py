@@ -321,6 +321,16 @@ def migrar(local):
                 )
             )
         if not remoto.execute(
+            """SELECT 1 FROM information_schema.columns
+               WHERE table_schema='openpesados' AND table_name='leilao_lotes'
+               AND column_name='origem'"""
+        ).fetchone():
+            remoto.execute(
+                MIGRACAO.with_name("20261224000300_origens_leiloes.sql").read_text(
+                    encoding="utf-8"
+                )
+            )
+        if not remoto.execute(
             "SELECT to_regclass('openpesados.roteiros_municipais')"
         ).fetchone()[0]:
             remoto.execute(

@@ -11,6 +11,7 @@ from .aplicacoes import modelos
 from .fontes_axor import texto
 from .historico import FUSO
 from .ofertas_marcas import modelo
+from .origens_leiloes import classificar
 from .uso import normalizar
 
 GUT = "https://gutembergaraujoleiloes.com.br/"
@@ -51,6 +52,7 @@ class Lote:
     codigo: str
     modelo: str
     evento: str = ""
+    prova: tuple | None = None
 
     @property
     def url(self):
@@ -78,6 +80,8 @@ class Leitura:
     despesas: int | None = None
     total_lances: int | None = None
     lances: set = field(default_factory=set)
+    prova: tuple | None = None
+    documento: str | None = None
 
 
 def reais(s):
@@ -221,6 +225,8 @@ def leilo(lote, s):
             r.arrematacao = reais(valor)
             r.situacao = "vendido"
     for item in s.select('[class*="informacoes-lote-"][class*="__item"]'):
+        if texto(item).startswith("Tipo Retomada"):
+            r.prova = classificar(texto(item), "tipo de retomada")
         if texto(item).startswith("Comissão"):
             taxa(r, texto(item))
     return conferir(r, lote, texto(s.select_one("h1.nome-lote")))
@@ -282,6 +288,7 @@ def catalogo_evento(fonte, evento, abrir):
         if not m or total not in (None, int(m[1])):
             raise ValueError("Total do evento divergente")
         total = int(m[1])
+        prova = origem_evento(s)
         for item in s.select(".card-body"):
             if not item.select_one('a[href*="/item/"]'):
                 # Cartões desativados também entram no total da página.
@@ -302,10 +309,15 @@ def catalogo_evento(fonte, evento, abrir):
                 raise ValueError("Lote inválido ou repetido")
             vistos.add(rota[1])
             if nome:
-                yield Lote(fonte, rota[1], nome, evento)
+                yield Lote(fonte, rota[1], nome, evento, prova)
         if len(vistos) == total:
             break
         if not s.find("a", href=base + f"?page={pagina + 1}"):
             raise ValueError("Evento incompleto")
     else:
         raise ValueError("Limite de páginas")
+
+
+def origem_evento(s):
+    campos = s.select("h1")
+    return classificar(" ".join(texto(x) for x in campos), "descrição do evento")

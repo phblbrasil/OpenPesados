@@ -60,3 +60,20 @@ O corte dos eventos de 2025 até 24/12/2026 reuniu 147 lotes de cinco modelos. H
 | 2026 até 24/12 | 133 | 31 | VW Delivery 11.180 |
 
 As 31 vendas do Delivery vêm de eventos da mesma locadora na Gutemberg. O [FH 540](https://lancejusto.com.br/lote/293) pertence a um leilão de veículos apreendidos. A concentração por modelo, origem e modalidade limita as comparações. A ausência de resultados para um modelo significa que a pesquisa ainda não encontrou vendas confirmadas nos catálogos consultados.
+
+## Resultados e origem dos lotes
+
+Na ampliação de 24/12/2026, a pesquisa dos 23 modelos chegou a 188 lotes de 14 modelos no período iniciado em janeiro de 2025. São 35 vendas com preço confirmado, 95 sem venda, uma condicional, 28 encerrados sem resultado e 29 presentes apenas no catálogo. Outros 20 lotes têm data futura. Os resultados representam lotes, e um mesmo veículo pode participar de mais de um leilão.
+
+| Fonte | Recorte inicial | Tratamento |
+| --- | --- | --- |
+| [Mega Leilões](https://www.megaleiloes.com.br/leiloes-realizados) | 90 páginas do arquivo, uma venda | O cartão precisa indicar arrematação. A ficha encerrada deve confirmar código, preço e último lance. A coleta confere a contagem dos lances e usa a data do lance vencedor. |
+| [Sodré Santoro](https://www.sodresantoro.com.br/leilao?auctions=encerrados) | Nove tabelas de resultados, 11 lotes dos modelos pesquisados | A data é a da sessão, indicada no começo do intervalo. Só a linha individual marcada como vendida com lance positivo confirma preço. O quadro de encerrados tem uma janela curta e não oferece os dois anos completos. |
+| [Freitas](https://www.freitasleiloeiro.com.br/) | 21 catálogos, 29 lotes dos modelos pesquisados | O catálogo confirma a programação do lote. A data é a do pregão na capa e o endereço leva à página do PDF. A situação `catalogado` não confirma participação, preço ou venda. |
+| [Superbid](https://www.superbid.net/) e [Copart](https://www.copart.com.br/) | Acesso indisponível ao coletor | Verificação diária de disponibilidade. Sem importação de resultados enquanto não houver acesso público verificável. |
+
+Os [leitores](openpesados/pregoes.py) admitem até 30 páginas de lances por lote da Mega, 1.500 lotes por evento da Sodré e PDFs de até 300 páginas e menos de 45 MiB na Freitas. A fila da Mega guarda posições de página e pode mudar com novas publicações. Não some páginas como se fossem leilões. O código do lote e o evento identificam cada registro. O horário no histórico da Mega tem precisão de minuto. A comissão na linha vencedora é o valor publicado em reais. O valor de uma praça não substitui o lance inicial.
+
+As colunas `origem` e `evidencia_origem` registram a classificação atual do lote, inclusive nas exportações de lances e de observações anteriores. A [regra](openpesados/origens_leiloes.py) usa título do evento, descrição individual, modalidade ou tipo de retomada declarado. Distingue renovação, desmobilização, retomada financeira, apreensão, sinistro declarado e alienação judicial. A categoria de sinistro indica a condição declarada e não identifica o proprietário. Quando só há um nome de banco, sinais conflitantes ou nenhuma indicação, a origem permanece desconhecida. Essas classificações não identificam o arrematante.
+
+Ao comparar preços, considere a concentração de 31 das 35 vendas em uma única locadora. Consulte a [operação das rotinas](NUVEM.md) e use o relatório autenticado de arrematações para obter apenas vendas com preço confirmado.
