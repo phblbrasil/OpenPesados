@@ -360,3 +360,18 @@ As dez empresas do recorte também entram na rotina nacional de seis leiloeiros,
 Os oito filtros de leilões consultam BA, PE, MT e MA no [EU Leilão](https://euleilao.com.br/leiloes/caminhoes/ba) e no [HBX](https://hbxleiloes.com.br/leiloes-de-caminhoes/mt). A rotina lê até 24 cartões públicos por UF no primeiro e até oito páginas no segundo. O alerta exige a empresa e o modelo no mesmo cartão para associá-los. Uma menção isolada à empresa indica revisão, sem atribuir o modelo. Uma versão sem empresa identificável gera `revisar_lote_sem_vinculo`. A rotina não grava títulos, placas ou contatos. A saída de uma oferta da página não comprova venda. O relatório `compradores_23` mantém o nome histórico e abrange os 29 modelos.
 
 Para reproduzir o [recorte municipal](dados/vw30320_municipios.csv), com as edições mensais do RENAVAM já processadas em `.local/renavam29`, execute `python -m openpesados.polos_vw30`. O arquivo usa a última competência de 2026 disponível na estação e verifica o total do modelo por município contra o detalhamento por ano de fabricação. Consulte as [fontes mensais](dados/renavam_fontes.csv) e os [critérios do mapeamento](MERCADO.md#compradores-do-vw-30320-em-ba-pe-mt-e-ma).
+
+### RNTRC e frota municipal
+
+Execute `python -m openpesados.rntrc_vw30` na raiz. O instalador `sh scripts/instalar-rntrc.sh` cria o timer de usuário `openpesados-rntrc.timer` para as 12h35 de Brasília, diariamente. A rotina usa a edição local mais recente do RENAVAM após validar os totais. Sem a série local, usa a [edição de referência](dados/vw30320_renavam.csv) com a data explícita. Após o merge, o [GitHub Actions](.github/workflows/rntrc.yml) consulta as fontes às terças às 13h43 UTC com o retrato municipal do repositório e mantém os resultados disponíveis por 14 dias.
+
+Os relatórios locais ficam em `.local/rntrc/`. A pasta `mensal/AAAA-MM/` mantém a última leitura por competência do RENAVAM. A data do registro de transporte fica em coluna própria.
+
+| Arquivo | Unidade de análise |
+|---|---|
+| `vw30320_renavam.csv` | Um município por linha, para totalizar a frota por ano de fabricação. |
+| `vw30320_rntrc.csv` | Uma pista por CNPJ, com origem, referência, situação e localização do cadastro. |
+| `municipios_antt.csv` | ETC ativas por município e equiparação. Disponível após baixar o cadastro oficial. |
+| `composicao_antt.csv` | Agregados estaduais de todas as marcas, por categoria do transportador, tipo de veículo, carroceria e ano. Disponível após baixar o recurso de veículos. |
+
+O [coletor](openpesados/rntrc.py) verifica os metadados CKAN e reutiliza edições já processadas. Usa arquivos temporários para os CSVs nacionais, ignora autônomos no cadastro e guarda apenas agregados e empresas da lista. Cada recurso tem cache independente. Em falha, preserva a cópia anterior e registra o erro. Sem cadastro disponível ou sem correspondência, consulta o Guia do TRC pelo CNPJ completo e indica a data da ficha. Restrições interrompem as consultas ao domínio. Uma resposta 404 não prova ausência no RNTRC. A execução parcial sinaliza a lacuna e tenta novamente na próxima rodada. Veja a [leitura dos resultados](MERCADO.md#cadastro-de-transportadores-e-frota-municipal-do-vw-30320).

@@ -1,5 +1,6 @@
 """Dados públicos da ANTT. Nunca guardar a relação nacional de transportadores."""
 
+import codecs
 import csv
 import io
 import json
@@ -7,6 +8,7 @@ import os
 import re
 from collections import Counter
 from datetime import date
+from http.client import HTTPException
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryFile
 from urllib.request import urlopen
@@ -87,19 +89,21 @@ def resposta(url):
 
 
 def tabela(arq):
-    inicio = arq.read(4096)
+    inicio = arq.read(65536)
     arq.seek(0)
     try:
-        inicio.decode("utf-8-sig")
+        codecs.getincrementaldecoder("utf-8-sig")().decode(inicio, final=False)
         encoding = "utf-8-sig"
     except UnicodeDecodeError:
-        encoding = "cp1252"
+        encoding = "latin-1"
     linha = inicio.splitlines()[0] if inicio else b""
     separador = max((";", ",", "\t"), key=lambda s: linha.count(s.encode()))
     reader = csv.reader(
         io.TextIOWrapper(arq, encoding=encoding), delimiter=separador, strict=True
     )
     campos = [normalizar(x).replace(" ", "_") for x in next(reader, [])]
+    if campos and campos[-1] == "":
+        campos[-1] = "separador_final"
     if not campos or len(set(campos)) != len(campos):
         raise ValueError("Cabeçalho inválido")
     return campos, reader
@@ -130,6 +134,8 @@ def transportadores(arq, alvos):
             continue
         sigla = r[uf].strip().upper()
         cnpj = re.sub(r"[./\s-]", "", r[doc])
+        if not re.fullmatch(r"\d{14}", cnpj):
+            continue
         if sigla not in UFS and cnpj not in alvos:
             continue
         local = r[cidade].strip()
@@ -227,7 +233,7 @@ def baixar(url, analisar, alvos):
         return analisar(tmp, alvos)
 
 
-ERROS = (OSError, ValueError, csv.Error, KeyError, TypeError)
+ERROS = (HTTPException, OSError, ValueError, csv.Error, KeyError, TypeError)
 
 
 def atualizar(tipo, alvos, pasta=PASTA):
@@ -263,6 +269,8 @@ def coletar(pasta=PASTA):
             estado = type(exc).__name__
             cache = pasta / (tipo + ".json")
             dados = json.loads(cache.read_text()) if cache.exists() else {}
+            if dados:
+                dados["erro"] = estado
         print(tipo, estado, dados.get("coleta", "sem cópia"))
         resultados[tipo] = dados
         for nome in ("municipios", "composicao"):

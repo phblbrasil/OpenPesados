@@ -550,3 +550,23 @@ O [estoque municipal](dados/vw30320_municipios.csv) do [RENAVAM](https://dados.t
 Hiper Mata Gás e G Lacerda têm referências públicas de registro de transportador e atividade secundária de produtos perigosos. Esses cadastros não comprovam a carga efetiva nem o porte da frota. As duas dependem das buscas compartilhadas.
 
 A [rotina diária](NUVEM.md#canais-de-frotistas-do-vw-30320) passou de 18 para 24 consultas específicas. As seis novas páginas não trouxeram anúncios ou notícias de compra do modelo na primeira leitura. A nova conferência dos canais compartilhados e dos filtros estaduais também não encontrou vínculo entre o 30.320 e essas empresas.
+
+## Cadastro de transportadores e frota municipal do VW 30.320
+
+Em 24/12/2026, o cruzamento partiu de [15 CNPJs candidatos](dados/cnpjs_vw30320.csv) para dez empresas. Cada linha identifica a relação pesquisada. Matriz e filial exigem correspondência pelo CNPJ completo. A cidade pesquisada vem do cadastro de locais. A cidade do RNTRC pode ser diferente. Somar o estoque municipal repetido em cada linha produziria dupla contagem.
+
+| RENAVAM de outubro de 2026 | Até 2024 | Fabricação 2025 | Fabricação 2026 | Ano ausente | Total |
+|---|---:|---:|---:|---:|---:|
+| Mata de São João | 0 | 0 | 10 | 1 | 11 |
+| Recife | 4 | 10 | 8 | 0 | 22 |
+| Bacabal | 16 | 6 | 8 | 1 | 31 |
+
+As 42 unidades de fabricação recente correspondem a 65,6% dos 64 veículos da [base municipal](dados/vw30320_renavam.csv). O ano de fabricação não identifica a data de aquisição. A ANTT disponibiliza o [cadastro de transportadores](https://dados.antt.gov.br/dataset/rntrc) e a [composição dos veículos](https://dados.antt.gov.br/dataset/rntrc-veiculos) separadamente. O primeiro informa a equiparação de empresas de transporte de cargas (ETC) com até três automotores. O segundo agrega por UF, categoria, tipo, carroceria e ano, sem município, CNPJ ou modelo. A [ANTT esclarece](https://www.gov.br/antt/pt-br/assuntos/cargas/rntrc-1/perguntas-frequentes-rntrc) que quem transporta exclusivamente carga própria não precisa se registrar.
+
+A primeira coleta direta da ANTT ficou indisponível. As [sete fichas complementares](dados/rntrc_referencias.csv) do Guia do TRC indicam atualização em 18/06/2026. O porte cadastral se refere à empresa. A faixa de automotores permanece em branco até consulta ao arquivo oficial.
+
+- **Bacabal.** O [Grupo Mônaco](https://pt.linkedin.com/posts/grupomonaco_o-grupo-m%C3%B4naco-teve-a-satisfa%C3%A7%C3%A3o-de-participar-activity-7399580049999532032-joUI) divulgou a entrega simbólica de 77 Volkswagen à Friobom, [noticiada em novembro de 2025](https://mahoje.com.br/grupo-monaco-celebra-25-anos-da-friobom-com-entrega-de-77-caminhoes-volkswagen/). A versão e a distribuição entre bases continuam desconhecidas. A [B & M Transportes](https://guiadotrc.com.br/transportadora/51462874000100) usa Friobom Transportes como nome fantasia e tem CNPJ próprio. Não atribuímos a ela os caminhões da distribuidora. A ficha de G Lacerda indicava RNTRC pendente.
+- **Recife.** A Masterboi aparece com registro no município. A Rodar aparece pela matriz em Barueri. Os dois cadastros com o nome Deolog em Guarulhos permanecem sem identificação conclusiva com a filial pesquisada.
+- **Mata de São João.** A Hiper Mata Gás aparece com registro local. A identificação da TMC que atende a cidade continua pendente. O registro de duas hipóteses da mesma raiz de CNPJ não comprova operação local.
+
+Consulte a [rotina de atualização](NUVEM.md#rntrc-e-frota-municipal). Nenhuma pista muda automaticamente o mapa de compras confirmadas.
