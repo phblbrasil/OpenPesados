@@ -11,7 +11,7 @@ from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
-from . import compras_vw30, friobom, leiloes, ofertas_uf, rntrc
+from . import compras_vw30, friobom, leiloes, ofertas_uf, refrigerados, rntrc
 from .descricoes import ler_ficha
 from .fontes_axor import texto
 from .historico import FUSO
@@ -79,7 +79,17 @@ def modelo(titulo):
     return achados[0] if len(achados) == 1 else ""
 
 
-def oferta(fonte, url, cidade, titulo, ano, tipo="informado", evento="", vendedor=""):
+def oferta(
+    fonte,
+    url,
+    cidade,
+    titulo,
+    ano,
+    tipo="informado",
+    evento="",
+    vendedor="",
+    descricao="",
+):
     m = modelo(titulo)
     if (
         cidade not in CIDADES
@@ -93,13 +103,28 @@ def oferta(fonte, url, cidade, titulo, ano, tipo="informado", evento="", vendedo
     versao = " ".join(
         re.findall(r"\b(?:[468]x[24]|rob|worker|crm|drc|4p)\b", normalizar(titulo))
     )
-    return dict(
+    registro = dict(
         zip(
             CAMPOS,
             (fonte, url, cidade, m, ano, tipo, evento, origem, versao),
             strict=True,
         )
     )
+
+    frio = refrigerados.pista(
+        fonte,
+        url,
+        titulo,
+        ano,
+        cidade,
+        "MA",
+        descricao,
+        fabricacao=tipo == "fabricacao",
+        vendedor=vendedor,
+    )
+    if frio:
+        registro["_frio"] = frio
+    return registro
 
 
 def olx(abrir):
@@ -197,6 +222,7 @@ def lote(url, p):
         "fabricacao",
         evento,
         texto(vendedor) if vendedor else "",
+        " ".join(x for x in campos if x.startswith("Descrição ")),
     )
 
 
@@ -259,7 +285,7 @@ def cruzar(r, quedas):
     )
 
 
-def coletar(ler=ler_ficha):
+def coletar(ler=ler_ficha, *, frios=None):
     def abrir(url):
         return BeautifulSoup(ler(url), "html.parser")
 
@@ -275,6 +301,9 @@ def coletar(ler=ler_ficha):
             for item in itens:
                 n += 1
                 if item:
+                    frio = item.pop("_frio", None)
+                    if frio and frios is not None:
+                        frios.append(frio)
                     ofertas.append(item)
             erro = ""
         except HTTPError as exc:
@@ -304,7 +333,8 @@ def historico(pasta, novas, dia, quedas):
 
 def monitorar(dia):
     quedas = atualizar()
-    novas, status = coletar()
+    frios = []
+    novas, status = coletar(frios=frios)
     rntrc.salvar_csv(
         PASTA / "fontes.csv", [dict(dia=dia, fonte=f, **s) for f, s in status.items()]
     )
@@ -314,6 +344,7 @@ def monitorar(dia):
     auditoria = [cruzar(r, quedas) for r in referencias]
     rntrc.salvar_csv(PASTA / "referencias.csv", auditoria)
     return {
+        "refrigerados": refrigerados.monitorar(dia, frios),
         "quedas": len(quedas),
         "cartoes": sum(x["cartoes"] for x in status.values()),
         "falhas": [f for f, s in status.items() if s["erro"]],

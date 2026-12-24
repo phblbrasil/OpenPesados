@@ -1,0 +1,6 @@
+fonte,url,modelo,uf,municipio,ano_anuncio,ano_evidencia,carroceria,mencao,prioridade,km,preco_brl,primeira_observacao,ultima_observacao
+olx,https://sp.olx.com.br/sao-paulo-e-regiao/autos-e-pecas/caminhoes/vw-17190-2021-refrigerado-bau-carrier-diesel-toco-4x2-1434607526,17.190,SP,SAO BERNARDO DO CAMPO,2021,ano_informado,bau_refrigerado,,revisar_possivel_duplicata,399000,379000,2026-12-24,2026-12-24
+olx,https://df.olx.com.br/distrito-federal-e-regiao/autos-e-pecas/caminhoes/vw-17-190-bau-refrigerado-toco-4x2-1559146489,17.190,DF,BRASILIA,2021,ano_informado,bau_refrigerado,,referencia_nacional,264000,396000,2026-12-24,2026-12-24
+olx,https://mg.olx.com.br/belo-horizonte-e-regiao/autos-e-pecas/caminhoes/vw-24280-bau-refrigerado-frigorifico-gancheira-21-22-cabine-leito-1518125054,24.280,MG,CONTAGEM,2022,fabricacao_declarada,bau_refrigerado,,referencia_nacional,474000,530000,2026-12-24,2026-12-24
+vanlex,https://www.vanlexcaminhoes.com.br/15/DetalhesVeiculo.aspx?veiculo=1309900,17.190,SP,SAO BERNARDO DO CAMPO,2021,outro_ano,bau_refrigerado,,excluir_ano,399000,379000,2026-12-24,2026-12-24
+mercadolivre,https://caminhao.mercadolivre.com.br/MLB-6071134718-vw-24280-2021-bau-refrigerado-frigorifico-6x2-n-atego-24260-_JM,24.280,,,2021,outro_ano,bau_refrigerado,,excluir_ano,,,2026-12-24,2026-12-24
